@@ -10,8 +10,8 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="module" crossorigin src="./assets/index-PilP90UR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-LJ5Trq04.css">
+    <script type="module" crossorigin src="./assets/index-c5sAwhLT.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CphaWkNs.css">
   </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -209,7 +209,18 @@
         </main>
       </div>
       <div class="site-controls" role="group" aria-label="Controles do site">
-        
+        <button
+          type="button"
+          id="discord-login-open"
+          aria-haspopup="dialog"
+          hidden
+        >
+          Entrar
+        </button>
+        <button type="button" id="sign-out" hidden>Sair</button>
+        <button type="button" id="player-area" aria-haspopup="dialog">
+          Área do Jogador
+        </button>
         <button
           id="menu-open"
           aria-haspopup="dialog"
@@ -245,6 +256,49 @@
           ><button data-close aria-label="Fechar mapa">✕</button>
         </div>
         <nav class="star-map" aria-label="Constelações"></nav>
+      </dialog>
+      <dialog
+        id="discord-login"
+        class="discord-login"
+        aria-labelledby="discord-login-title"
+      >
+        <div class="access-card celestial-frame">
+          <button
+            class="discord-login-close"
+            type="button"
+            data-close
+            aria-label="Fechar login"
+          >
+            ✕
+          </button>
+          <img
+            src="./assets/logo-rpg-celestial-C_OMEHU3.svg"
+            alt="N.A.M.E.S"
+            width="64"
+            height="64"
+          />
+          <h2 id="discord-login-title" tabindex="-1">Entrar com Discord</h2>
+          <p>
+            Seu perfil de jogador é criado automaticamente no primeiro acesso.
+          </p>
+          <p id="discord-login-status" role="status"></p>
+          <button
+            class="primary"
+            id="discord-login-submit"
+            type="button"
+            disabled
+          >
+            Continuar com Discord
+          </button>
+          <a
+            class="primary"
+            id="discord-login-tab"
+            target="_blank"
+            rel="noopener"
+            hidden
+            >Abrir em nova aba</a
+          >
+        </div>
       </dialog>
       <dialog id="records" aria-labelledby="records-title">
         <div class="records-shell celestial-frame">
