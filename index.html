@@ -10,8 +10,8 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="module" crossorigin src="./assets/index-Beyk-s5d.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DTHnXhxo.css">
+    <script type="module" crossorigin src="./assets/index-Dv0em6ba.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-LJ5Trq04.css">
   </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -218,7 +218,21 @@
           aria-pressed="false"
         ></button>
       </div>
-      
+      <button
+        class="floating records-launcher"
+        title="Os Registros"
+        aria-haspopup="dialog"
+        aria-controls="records"
+        data-records
+      >
+        <img
+          src="./assets/records-celestial-k8n-lhlr.svg"
+          width="500"
+          height="530"
+          alt=""
+        />
+        <span class="sr-name">Abrir fichas de personagens</span>
+      </button>
       <dialog id="star-drawer" aria-label="Observatório">
         <div class="dialog-head">
           <span class="rail-label">Observatório</span
@@ -226,7 +240,32 @@
         </div>
         <nav class="star-map" aria-label="Constelações"></nav>
       </dialog>
-      
+      <dialog id="records" aria-labelledby="records-title">
+        <div class="records-shell celestial-frame">
+          <div class="records-scroll" data-lenis-prevent>
+            <header class="records-header">
+              <h2 id="records-title" tabindex="-1">Fichas de personagens</h2>
+              <button
+                type="button"
+                id="records-back"
+                data-view="catalog"
+                hidden
+              >
+                ‹ Todas as fichas
+              </button>
+              <button type="button" data-close aria-label="Fechar registros">
+                ✕
+              </button>
+            </header>
+            <div id="records-tabs" aria-label="Escolher registros" hidden>
+              <button type="button" data-view="mine">Minha ficha</button>
+              <button type="button" data-view="catalog">Todas as fichas</button>
+            </div>
+            <p id="records-status" role="status"></p>
+            <div id="records-body"></div>
+          </div>
+        </div>
+      </dialog>
       <dialog id="ruling" aria-label="Aviso do Tribunal Vivo">
         <div class="drawer">
           <div class="overline">TRIBUNAL VIVO</div>

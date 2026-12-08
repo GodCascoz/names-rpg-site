@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="530" viewBox="0 0 500 530" role="img">
+<title>Cabeça de Celestial</title>
+<defs><linearGradient id="metal" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0.0%" stop-color="#b36965"/><stop offset="25.0%" stop-color="#502934"/><stop offset="50.0%" stop-color="#251924"/><stop offset="75.0%" stop-color="#4e2934"/><stop offset="100.0%" stop-color="#120f19"/></linearGradient><linearGradient id="panel" x1="13%" y1="0%" x2="78%" y2="100%"><stop offset="0.0%" stop-color="#784850"/><stop offset="25.0%" stop-color="#352331"/><stop offset="50.0%" stop-color="#19141e"/><stop offset="75.0%" stop-color="#4d2c38"/><stop offset="100.0%" stop-color="#1b141d"/></linearGradient><linearGradient id="rim" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0.0%" stop-color="#e29a83"/><stop offset="33.3%" stop-color="#a04c55"/><stop offset="66.7%" stop-color="#4a2938"/><stop offset="100.0%" stop-color="#ba6570"/></linearGradient><linearGradient id="light" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0.0%" stop-color="#fff4c9"/><stop offset="50.0%" stop-color="#ffb078"/><stop offset="100.0%" stop-color="#f45a64"/></linearGradient><linearGradient id="teal" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0.0%" stop-color="#d5ffff"/><stop offset="50.0%" stop-color="#6ad9df"/><stop offset="100.0%" stop-color="#316273"/></linearGradient><linearGradient id="dark" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0.0%" stop-color="#3b2632"/><stop offset="50.0%" stop-color="#110f18"/><stop offset="100.0%" stop-color="#35222c"/></linearGradient><radialGradient id="aura"><stop stop-color="#c34858" stop-opacity=".58"/><stop offset=".60" stop-color="#a23652" stop-opacity=".25"/><stop offset="1" stop-color="#8e293a" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="250" cy="260" rx="238" ry="247" fill="url(#aura)" opacity=".57"/>
+<path d="M154 125 174 80 230 48h46l62 34 28 45 34 17v160l-29 51-17 58-64 59-73-5-64-48-27-53-31-47V151Z" fill="#131019" stroke="#a45b61" stroke-width="2"/>
+<path d="m124 159-39-51-22 18-19 76 13 84 54 42 20-81Zm251 0 40-51 22 18 19 76-13 84-54 42-20-81Z" fill="url(#dark)" stroke="url(#rim)" stroke-width="2"/>
+<path d="m90 123-18 17-15 65 11 67 41 37 9-26-27-25-10-53 10-51 13-12Zm320 0 18 17 15 65-11 67-41 37-9-26 27-25 10-53-10-51-13-12Z" fill="url(#metal)" stroke="#743744"/>
+<path d="m79 151-14 55 11 54 28 26m317-135 14 55-11 54-28 26" fill="none" stroke="#d04c60" stroke-width="6" opacity=".43"/>
+<path d="m79 151-14 55 11 54 28 26m317-135 14 55-11 54-28 26" fill="none" stroke="url(#light)" stroke-width="2"/>
+<path d="M250 33 314 53l41 39 30 80v134l-38 77-25 47-72 67-72-67-25-47-38-77V172l30-80 41-39Z" fill="url(#metal)" stroke="url(#rim)" stroke-width="2.3"/>
+<path d="M250 43 299 62l31 35-43 26h-74l-43-26 31-35Z" fill="url(#panel)" stroke="#b66a68"/>
+<path d="m250 53 37 15 19 24-29 13h-54l-29-13 19-24Z" fill="#17131d" stroke="#633844"/>
+<path d="m250 61 33 13 11 14-23 9h-42l-23-9 11-14Z" fill="#a44151" opacity=".83"/>
+<path d="m250 65 29 11 5 8-16 6h-36l-16-6 5-8Z" fill="url(#light)"/>
+<path d="m145 97 23 8-18 50 13 32-4 143 19 44 11 42-23-22-25-49-19-48V177Zm210 0-23 8 18 50-13 32 4 143-19 44-11 42 23-22 25-49 19-48V177Z" fill="url(#panel)" stroke="#af6265" stroke-width="1.6"/>
+<path d="m145 145-12 34v106l13 36m209-176 12 34v106l-13 36" fill="none" stroke="#f06b68" stroke-width="2"/>
+<path d="m138 208 12 10v79l-9-15Zm224 0-12 10v79l9-15Z" fill="url(#teal)" opacity=".76"/>
+<path d="m174 114 38 19h76l38-19 20 46-11 38 4 116-27 80-62 57-62-57-27-80 4-116-11-38Z" fill="url(#dark)" stroke="#98515c" stroke-width="1.7"/>
+<path d="M174 146 204 158h92l30-12 7 18-14 16-29 9h-80l-29-9-14-16Z" fill="url(#panel)" stroke="#99515a"/>
+<path d="M178 199 209 208h82l31-9 7 27-29 14H200l-29-14Zm0 62 30 9h84l30-9 7 31-30 14h-98l-30-14Zm2 65 33 9h74l33-9 4 28-29 17h-90l-29-17Z" fill="url(#metal)" stroke="#844553" stroke-width="1.5"/>
+<path d="M190 212 219 220h17v16h-23l-25-8Zm120 0-29 8h-17v16h23l25-8ZM190 276l24 8h22v16h-25l-23-9Zm120 0-24 8h-22v16h25l23-9ZM194 340l24 8h18v16h-23l-21-10Zm112 0-24 8h-18v16h23l21-10Z" fill="#f55c64" stroke="#fc816c" stroke-width="10" opacity=".29"/>
+<path d="M190 212 219 220h17v16h-23l-25-8Zm120 0-29 8h-17v16h23l25-8ZM190 276l24 8h22v16h-25l-23-9Zm120 0-24 8h-22v16h25l23-9ZM194 340l24 8h18v16h-23l-21-10Zm112 0-24 8h-18v16h23l21-10Z" fill="url(#light)"/>
+<path d="m250 186 13 14v153l-13 23-13-23V200Z" fill="url(#metal)" stroke="#a36b68"/>
+<path d="M250 210v88m0 12v28" stroke="#eb6b70" stroke-width="2" opacity=".66"/>
+<path d="M198 382h35l17 15 17-15h35l-17 34-35 27-35-27Z" fill="url(#metal)" stroke="#b66569"/>
+<path d="M221 412h58m-51 8h44m-38 8h32" stroke="#d08176" opacity=".71"/>
+<path d="m182 435 68 55 68-55m-121 9 53 40 53-40" fill="none" stroke="#f07169" opacity=".74"/>
+<path d="M184 169h16m10 5h22m36 0h22m10-5h16" stroke="#8ccdd2" stroke-width="2" opacity=".74"/>
+</svg>
