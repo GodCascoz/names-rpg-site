@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="module" crossorigin src="./assets/index-BEmXT16s.js"></script>
+    <script type="module" crossorigin src="./assets/index-BWNzhTWb.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BJUKIeA8.css">
   </head>
   <body>
@@ -80,48 +80,48 @@
             id="chronicle"
             class="chronicle"
             tabindex="-1"
-            aria-label="Cronologia da Terra-616"
+            aria-labelledby="chronicle-title"
             hidden
           >
-            <header class="chronicle-heading">
-              <div>
+            <div class="chronicle-heading">
+              <img
+                src="./assets/atlas-eternidade-BtluNvvk.webp"
+                alt=""
+                width="764"
+                height="252"
+              />
+              <div class="chronicle-heading-text">
                 <p>Biblioteca dos Mundos</p>
-                <h1>Annales Terrae</h1>
-              </div>
-              <span>Volume I<br />O Fim da Antiga Era</span>
-            </header>
-            <div class="chronicle-toolbar">
-              <label class="chronicle-index"
-                >Índice
-                <select
-                  id="chapter-index"
-                  aria-label="Ir para um capítulo"
-                ></select>
-              </label>
-              <div class="chronicle-controls">
-                <button
-                  id="previous-spread"
-                  type="button"
-                  aria-label="Voltar duas páginas"
-                >
-                  ‹
-                </button>
-                <output id="spread-position" aria-live="polite"></output>
-                <button
-                  id="next-spread"
-                  type="button"
-                  aria-label="Avançar duas páginas"
-                >
-                  ›
-                </button>
+                <h1 id="chronicle-title">Annales Terrae</h1>
+                <p>Cronologia da Terra-616</p>
               </div>
             </div>
-            <div id="book-spread" class="book-spread"></div>
-            <div class="book-colophon" aria-hidden="true">
-              <span id="book-chapter"></span
-              ><span class="book-track"><i></i></span>
+            <p id="chronicle-status" role="status">Consultando o arquivo…</p>
+            <div id="chronicle-reader" hidden>
+              <details class="chronicle-index" id="chapter-index">
+                <summary>
+                  Índice de capítulos <span id="chapter-position"></span>
+                </summary>
+                <nav aria-label="Capítulos da cronologia">
+                  <ol id="chapter-list"></ol>
+                </nav>
+              </details>
+              <article
+                class="chronicle-record"
+                id="chapter-entry"
+                aria-labelledby="chapter-title"
+              ></article>
+              <nav
+                class="chronicle-navigation"
+                aria-label="Navegação entre capítulos"
+              >
+                <a id="previous-chapter" rel="prev" hidden></a>
+                <a id="next-chapter" rel="next" hidden></a>
+                <button id="chapter-index-return" type="button">
+                  Voltar ao índice
+                </button>
+              </nav>
             </div>
-            <p id="chronicle-status" role="status">Abrindo o volume…</p>
           </section>
           <article
             class="folio"
@@ -155,7 +155,7 @@
         </main>
       </div>
       <div class="site-controls" role="group" aria-label="Controles do site">
-
+        
         <button
           id="menu-open"
           aria-haspopup="dialog"
@@ -170,7 +170,7 @@
           aria-pressed="false"
         ></button>
       </div>
-
+      
       <dialog id="star-drawer" aria-label="Observatório">
         <div class="dialog-head">
           <span class="rail-label">Observatório</span
@@ -178,7 +178,7 @@
         </div>
         <nav class="star-map" aria-label="Constelações"></nav>
       </dialog>
-
+      
       <dialog id="ruling" aria-label="Aviso do Tribunal Vivo">
         <div class="drawer">
           <div class="overline">TRIBUNAL VIVO</div>
