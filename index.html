@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0b0a11" />
+    <title>N.A.M.E.S</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
+    />
+    <script type="module" crossorigin src="./assets/index-BEmXT16s.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BJUKIeA8.css">
+  </head>
+  <body>
+      <a class="skip" href="#conteudo">Ir ao conteúdo</a>
+      <div class="firmament" aria-hidden="true"></div>
+      <div id="nebula" aria-hidden="true"></div>
+      <aside id="rail">
+        <div class="rail-inner">
+          <nav class="star-map" aria-label="Constelações do Panteão"></nav>
+        </div>
+      </aside>
+      <div id="stage">
+        <main id="conteudo" class="celestial-frame" tabindex="-1">
+          <a
+            class="site-emblem"
+            href="#ambientacao"
+            aria-label="N.A.M.E.S, início"
+          >
+            <img
+              src="./assets/logo-rpg-celestial-C_OMEHU3.svg"
+              alt=""
+              width="92"
+              height="92"
+            />
+          </a>
+          <section
+            id="world-atlas"
+            class="folio world-atlas"
+            tabindex="-1"
+            aria-labelledby="world-title"
+            hidden
+          >
+            <div class="folio-heading">
+              <div class="folio-meta">
+                <span class="rule"></span><span>Domínio de Infinito</span>
+              </div>
+              <h1 class="sr-name" id="world-title">Ambientação</h1>
+              <p class="subtitle">Bibliotheca Mundorum</p>
+            </div>
+            <figure class="celestial-plate">
+              <img
+                src="./assets/atlas-infinito-CR2ApfPH.webp"
+                alt="Galáxias azuis nas profundezas do espaço"
+              />
+              <div class="orbit-ink" aria-hidden="true"></div>
+            </figure>
+            <p id="world-status" role="status">Abrindo os arquivos…</p>
+            <div class="world-reader" hidden>
+              <div class="world-toolbar">
+                <label
+                  >Seção
+                  <select id="world-index"></select
+                ></label>
+                <button id="world-mode" type="button" aria-pressed="false">
+                  Ler na íntegra
+                </button>
+              </div>
+              <div class="world-entry" id="world-entry"></div>
+              <div class="world-navigation" aria-label="Navegação pelas seções">
+                <button id="world-prev" type="button">‹ Seção anterior</button>
+                <output id="world-progress" aria-live="polite"></output>
+                <button id="world-next" type="button">Próxima seção ›</button>
+              </div>
+            </div>
+          </section>
+          <section
+            id="chronicle"
+            class="chronicle"
+            tabindex="-1"
+            aria-label="Cronologia da Terra-616"
+            hidden
+          >
+            <header class="chronicle-heading">
+              <div>
+                <p>Biblioteca dos Mundos</p>
+                <h1>Annales Terrae</h1>
+              </div>
+              <span>Volume I<br />O Fim da Antiga Era</span>
+            </header>
+            <div class="chronicle-toolbar">
+              <label class="chronicle-index"
+                >Índice
+                <select
+                  id="chapter-index"
+                  aria-label="Ir para um capítulo"
+                ></select>
+              </label>
+              <div class="chronicle-controls">
+                <button
+                  id="previous-spread"
+                  type="button"
+                  aria-label="Voltar duas páginas"
+                >
+                  ‹
+                </button>
+                <output id="spread-position" aria-live="polite"></output>
+                <button
+                  id="next-spread"
+                  type="button"
+                  aria-label="Avançar duas páginas"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+            <div id="book-spread" class="book-spread"></div>
+            <div class="book-colophon" aria-hidden="true">
+              <span id="book-chapter"></span
+              ><span class="book-track"><i></i></span>
+            </div>
+            <p id="chronicle-status" role="status">Abrindo o volume…</p>
+          </section>
+          <article
+            class="folio"
+            id="folio"
+            tabindex="-1"
+            aria-labelledby="title"
+          >
+            <div class="folio-heading">
+              <div class="folio-meta">
+                <span class="rule"></span
+                ><span id="domain">O PANTEÃO ABSTRATO</span
+                ><span class="rule"></span>
+              </div>
+              <h1 class="sr-name" id="title" tabindex="-1">Ambientação</h1>
+              <p class="subtitle" id="subtitle"></p>
+            </div>
+            <figure class="celestial-plate">
+              <img id="realm-image" alt="" fetchpriority="high" />
+              <div class="orbit-ink" aria-hidden="true"></div>
+            </figure>
+            <section class="prose" aria-labelledby="passage">
+              <div class="passage-head">
+                <i data-icon="star"></i>
+                <h2 id="passage"></h2>
+                <span></span>
+              </div>
+              <div class="ink" tabindex="0"><p id="intro"></p></div>
+              <button id="hero-action" class="primary"></button>
+            </section>
+          </article>
+        </main>
+      </div>
+      <div class="site-controls" role="group" aria-label="Controles do site">
+
+        <button
+          id="menu-open"
+          aria-haspopup="dialog"
+          aria-label="Abrir mapa celeste"
+        >
+          <i data-icon="menu"></i>
+        </button>
+        <button id="mode" aria-pressed="false"></button>
+        <button
+          id="sound"
+          aria-label="Ativar som ambiente"
+          aria-pressed="false"
+        ></button>
+      </div>
+
+      <dialog id="star-drawer" aria-label="Observatório">
+        <div class="dialog-head">
+          <span class="rail-label">Observatório</span
+          ><button data-close aria-label="Fechar mapa">✕</button>
+        </div>
+        <nav class="star-map" aria-label="Constelações"></nav>
+      </dialog>
+
+      <dialog id="ruling" aria-label="Aviso do Tribunal Vivo">
+        <div class="drawer">
+          <div class="overline">TRIBUNAL VIVO</div>
+          <h2>A voz do Tribunal</h2>
+          <p>
+            O selo foi apresentado ao Tribunal. Confirme sua leitura para
+            encerrar a audiência.
+          </p>
+          <button class="primary" data-close>Confirmar leitura</button>
+        </div>
+      </dialog>
+      <div id="veil"></div>
+      <dialog id="loader" aria-label="Abertura de N.A.M.E.S">
+        <div class="scene-frame" aria-hidden="true">
+          <div class="celestial-camera">
+            <img
+              id="celestial"
+              src="./assets/celestial-BfraK6U1.webp"
+              alt=""
+              fetchpriority="high"
+            /><b class="eye" style="--x: 37.793%; --y: 31.7904%"></b
+            ><b class="eye" style="--x: 40.7715%; --y: 33.4498%"></b
+            ><b class="eye" style="--x: 37.5977%; --y: 34.3231%"></b
+            ><b class="eye" style="--x: 40.4297%; --y: 35.9825%"></b
+            ><b class="eye" style="--x: 37.3535%; --y: 37.0306%"></b
+            ><b class="eye" style="--x: 40.1367%; --y: 38.6026%"></b>
+          </div>
+        </div>
+        <div class="scene-mist" aria-hidden="true"></div>
+        <button id="access-gate" type="button" disabled data-state="loading">
+          <span>Carregando</span>
+        </button>
+      </dialog></body>
+</html>
