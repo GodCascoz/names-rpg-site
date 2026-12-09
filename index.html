@@ -10,8 +10,8 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="module" crossorigin src="./assets/index-BbEY8SLb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bgl-5k_N.css">
+    <script type="module" crossorigin src="./assets/index-fisxP3QO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CttkAF4x.css">
   </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -208,32 +208,58 @@
           </article>
         </main>
       </div>
-      <div class="site-controls" role="group" aria-label="Controles do site">
+      <div class="site-account" role="group" aria-label="Conta">
         <button
           type="button"
           id="discord-login-open"
+          class="account-button account-login"
+          aria-label="Logar"
           aria-haspopup="dialog"
           hidden
         >
-          Entrar
-        </button>
-        <button type="button" id="sign-out" hidden>Sair</button>
-        <button type="button" id="player-area" aria-haspopup="dialog">
-          Área do Jogador
+          <img src="./assets/account-login-C6APNVaa.webp" alt="" />
         </button>
         <button
+          type="button"
+          id="player-area"
+          class="account-button account-player"
+          aria-label="Área do Jogador"
+          aria-haspopup="dialog"
+          hidden
+        >
+          <img src="./assets/account-player-iTS7V_-R.webp" alt="" />
+        </button>
+        <button
+          type="button"
+          id="admin-area"
+          class="account-button account-admin"
+          aria-label="Área do Administrador"
+          aria-haspopup="dialog"
+          hidden
+        >
+          <img src="./assets/account-admin-QKFvNmb4.webp" alt="" />
+        </button>
+      </div>
+      <div class="site-controls" role="group" aria-label="Controles do site">
+        <button
+          type="button"
+          id="sign-out"
+          class="account-button account-logout"
+          aria-label="Sair"
+          hidden
+        >
+          <img src="./assets/account-logout-BGWROFWB.webp" alt="" />
+        </button>
+        <span class="sr-name" id="sign-out-status" role="status"></span>
+        <button
           id="menu-open"
+          type="button"
           aria-haspopup="dialog"
           aria-label="Abrir mapa celeste"
         >
           <i data-icon="menu"></i>
         </button>
-        <button id="mode" aria-pressed="false"></button>
-        <button
-          id="sound"
-          aria-label="Ativar som ambiente"
-          aria-pressed="false"
-        ></button>
+        <button id="mode" type="button" aria-pressed="false">Modo Caos</button>
       </div>
       <button
         class="floating records-launcher"
@@ -303,10 +329,10 @@
               <button
                 type="button"
                 id="records-back"
-                data-view="catalog"
+                class="celestial-button"
                 hidden
               >
-                ‹ Todas as fichas
+                Voltar
               </button>
               <button type="button" data-close aria-label="Fechar registros">
                 ✕
