@@ -10,8 +10,8 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="module" crossorigin src="./assets/index-CPk9Oi0A.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B64ccRj0.css">
+    <script type="module" crossorigin src="./assets/index-DSuGuuPu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bkbtq2dr.css">
   </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -43,13 +43,15 @@
             aria-labelledby="world-title"
             hidden
           >
-            <div class="folio-heading">
-              <div class="folio-meta">
-                <span class="rule"></span><span>Domínio de Infinito</span>
+            <header class="folio-heading celestial-heading">
+              <h1 class="celestial-title" id="world-title">
+                Bibliotheca Mundorum
+              </h1>
+              <div class="celestial-tags">
+                <span class="celestial-tag">Ambientação</span>
+                <span class="celestial-tag">Domínio de Infinito</span>
               </div>
-              <h1 class="sr-name" id="world-title">Ambientação</h1>
-              <p class="subtitle">Bibliotheca Mundorum</p>
-            </div>
+            </header>
             <figure class="celestial-plate">
               <img
                 src="./assets/atlas-infinito-CR2ApfPH.webp"
@@ -83,7 +85,7 @@
             aria-labelledby="chronicle-title"
             hidden
           >
-            <div class="chronicle-heading">
+            <div class="chronicle-heading celestial-heading">
               <img
                 src="./assets/atlas-eternidade-BtluNvvk.webp"
                 alt=""
@@ -91,9 +93,13 @@
                 height="252"
               />
               <div class="chronicle-heading-text">
-                <p>Biblioteca dos Mundos</p>
-                <h1 id="chronicle-title">Annales Terrae</h1>
-                <p>Cronologia da Terra-616</p>
+                <h1 class="celestial-title" id="chronicle-title">
+                  Annales Terrae
+                </h1>
+                <div class="celestial-tags">
+                  <span class="celestial-tag">Biblioteca dos Mundos</span>
+                  <span class="celestial-tag">Cronologia da Terra-616</span>
+                </div>
               </div>
             </div>
             <p id="chronicle-status" role="status">Consultando o arquivo…</p>
@@ -130,10 +136,12 @@
             aria-labelledby="factions-title"
             hidden
           >
-            <header class="faction-heading">
-              <p class="folio-meta">Domínio do Tribunal Vivo</p>
-              <h1 id="factions-title">Facções</h1>
-              <p>Arquivo da convocação de Nova Orleans</p>
+            <header class="faction-heading celestial-heading">
+              <h1 class="celestial-title" id="factions-title">Facções</h1>
+              <div class="celestial-tags">
+                <span class="celestial-tag">Domínio do Tribunal Vivo</span>
+                <span class="celestial-tag">Convocação de Nova Orleans</span>
+              </div>
             </header>
             <p id="faction-status" role="status">Abrindo os dossiês…</p>
             <div id="faction-reader" hidden>
@@ -184,28 +192,16 @@
             aria-labelledby="encyclopedia-title"
             hidden
           >
-            <header class="folio-heading">
-              <h1 id="encyclopedia-title">Enciclopédia</h1>
+            <header class="folio-heading celestial-heading">
+              <h1 class="celestial-title" id="encyclopedia-title">
+                Enciclopédia
+              </h1>
             </header>
             <nav
               class="encyclopedia-nav"
               aria-label="Seções da enciclopédia"
             ></nav>
             <div class="encyclopedia-content"></div>
-            <dialog
-              class="encyclopedia-dialog celestial-frame"
-              aria-labelledby="species-dialog-title"
-            >
-              <div class="encyclopedia-dialog-scroll" data-lenis-prevent>
-                <header>
-                  <h2 id="species-dialog-title"></h2>
-                  <button type="button" class="celestial-button" autofocus>
-                    Fechar
-                  </button>
-                </header>
-                <div class="encyclopedia-dialog-content"></div>
-              </div>
-            </dialog>
           </section>
           <article
             class="folio"
@@ -213,15 +209,17 @@
             tabindex="-1"
             aria-labelledby="title"
           >
-            <div class="folio-heading">
-              <div class="folio-meta">
-                <span class="rule"></span
-                ><span id="domain">O PANTEÃO ABSTRATO</span
-                ><span class="rule"></span>
+            <header class="folio-heading celestial-heading">
+              <h1 class="celestial-title" id="title" tabindex="-1">
+                Ambientação
+              </h1>
+              <div class="celestial-tags">
+                <span class="celestial-tag" id="domain"
+                  >O Panteão Abstrato</span
+                >
+                <span class="celestial-tag" id="subtitle"></span>
               </div>
-              <h1 class="sr-name" id="title" tabindex="-1">Ambientação</h1>
-              <p class="subtitle" id="subtitle"></p>
-            </div>
+            </header>
             <figure class="celestial-plate">
               <img id="realm-image" alt="" fetchpriority="high" />
               <div class="orbit-ink" aria-hidden="true"></div>
@@ -238,6 +236,23 @@
           </article>
         </main>
       </div>
+      <dialog
+        id="species-dialog"
+        class="encyclopedia-dialog"
+        aria-labelledby="species-dialog-title"
+      >
+        <div class="encyclopedia-dialog-shell celestial-frame">
+          <div class="encyclopedia-dialog-scroll" data-lenis-prevent>
+            <header class="encyclopedia-dialog-header">
+              <h2 class="celestial-title" id="species-dialog-title"></h2>
+              <button type="button" class="celestial-button" autofocus>
+                Fechar
+              </button>
+            </header>
+            <div class="encyclopedia-dialog-content"></div>
+          </div>
+        </div>
+      </dialog>
       <div class="site-account" role="group" aria-label="Conta">
         <button
           type="button"

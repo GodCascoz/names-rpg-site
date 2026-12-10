@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 152" preserveAspectRatio="none">
+  <style>
+    .eye-halo { opacity: .46; }
+    @media (prefers-reduced-motion: no-preference) {
+      .eye-halo { animation: eye-halo 5s ease-in-out infinite alternate; }
+      .eye-halo.second { animation-delay: -.8s; }
+      .eye-halo.third { animation-delay: -1.6s; }
+    }
+    @keyframes eye-halo { from { opacity: .36; } to { opacity: .95; } }
+  </style>
+  <defs>
+    <linearGradient id="crown-fill" x1="0%" x2="0%" y1="0%" y2="100%">
+      <stop stop-color="#291d2b"/>
+      <stop offset="1" stop-color="#1b1822"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" x2=".7" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#73434a"/>
+      <stop offset=".27" stop-color="#2e1b25"/>
+      <stop offset=".64" stop-color="#1b131d"/>
+      <stop offset="1" stop-color="#0b0b12"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#b26b6a"/>
+      <stop offset=".34" stop-color="#4a2833"/>
+      <stop offset="1" stop-color="#1c131b"/>
+    </linearGradient>
+    <linearGradient id="ember">
+      <stop stop-color="#ae1d23"/>
+      <stop offset=".46" stop-color="#ff7753"/>
+      <stop offset=".7" stop-color="#ffd3a4"/>
+      <stop offset="1" stop-color="#c52d26"/>
+    </linearGradient>
+    <radialGradient id="eye">
+      <stop stop-color="#fff1c8"/>
+      <stop offset=".18" stop-color="#ffca86"/>
+      <stop offset=".38" stop-color="#ff6240"/>
+      <stop offset=".68" stop-color="#e72c2599"/>
+      <stop offset="1" stop-color="#e72c2500"/>
+    </radialGradient>
+    <g id="shoulder">
+      <path d="M404 63 352 55 326 60 297 58 263 67 220 66 182 76 164 72 130 83 144 72 111 80 85 93 53 102 31 125 20 151 48 143 58 128 65 151h35l18-23 33-11 29-2 31-13 47-2 43-9 60 7 43-3Z" fill="url(#metal)" stroke="#27121d" stroke-width="2"/>
+      <path d="M21 151 35 125 58 105 86 96 72 114 57 126 47 145Z" fill="#1b151e" stroke="#603642"/>
+      <path d="m33 126 20-24 33-12 26-11 32-7-16 13-26 10-13 17-34 11-17 19Z" fill="url(#ridge)" stroke="#6b3945"/>
+      <path d="m111 93 37-15 23-4 14 2-19 12-34 6-18 14-33 11 10-13Z" fill="#351f29" stroke="#794249"/>
+      <path d="m77 121 28-11 26-11 44-5-32 16-28 9-22 20-11 13H66l5-16Z" fill="url(#metal)" stroke="#3d252f"/>
+      <path d="m170 87 34-17 33-4 24 2-16 11-32 3-34 11-24 7-23-1Z" fill="url(#ridge)" stroke="#69404b"/>
+      <path d="m225 83 36-9 27-12 38-3-12 10-36 11-18 9-22 3-37 8-19-5Z" fill="url(#metal)" stroke="#70424b"/>
+      <path d="m307 77 28-17 26-2 36 7 8 21-45-4-23 8-43-2-17 7Z" fill="url(#ridge)" stroke="#6c3a48"/>
+      <path d="m95 140 24-15 34-11 25-3 30-12 51-3 40-8 59 7 43-2" fill="none" stroke="#161019" stroke-width="7"/>
+      <path d="m83 137 8-12 13-3 13-11 18-2 16-9m31-9 19-8 14-2 11-5 21-3m32 7 12-7 13 1 13-8 15-2m27 11 11-6 23 5" fill="none" stroke="#ff4928" stroke-width="4" opacity=".22"/>
+      <path d="m83 137 8-12 13-3 13-11 18-2 16-9m31-9 19-8 14-2 11-5 21-3m32 7 12-7 13 1 13-8 15-2m27 11 11-6 23 5" fill="none" stroke="url(#ember)" stroke-width="1.45"/>
+      <path d="m33 130 21-24 28-11m79-12 25-7m26-1 18-5m60-6 25-4m-195 58 13-7 10-2m164-28 12 1 17-6" fill="none" stroke="#bd7474" stroke-width=".65" opacity=".7"/>
+      <path d="m44 138 11-9m9-7 11-4m9-18 13-5m47 1 18-6m117 1 12-2m66-8 9-3" stroke="#241720" fill="none"/>
+    </g>
+  </defs>
+  <path d="M44 134 91 102 161 86 229 77 294 68 354 71 410 79 466 71 526 68 591 77 659 86 729 102 776 134 771 152H49Z" fill="url(#crown-fill)"/>
+  <use href="#shoulder"/>
+  <use href="#shoulder" transform="translate(820 0) scale(-1 1)"/>
+  <path d="M352 75 366 63 366 42 378 23 400 14h20l22 9 12 19v21l14 12-8 21-15 9-35 13-35-13-15-9Z" fill="#110d14" stroke="#5c2d39" stroke-width="2"/>
+  <path d="m365 68 5-29 12-16 22-8-6 13-12 12-5 34 7 25-14-7Z" fill="url(#ridge)" stroke="#71414a"/>
+  <path d="m455 68-5-29-12-16-22-8 6 13 12 12 5 34-7 25 14-7Z" fill="url(#ridge)" stroke="#71414a"/>
+  <path d="m387 33 15-11 8 4 8-4 15 11 7 47-15 20-15 10-15-10-15-20Z" fill="url(#metal)" stroke="#54303d"/>
+  <path d="m404 23 6 5 6-5 5 54-4 25-7 8-7-8-4-25Z" fill="#15121a" stroke="#502c35"/>
+  <path d="m371 42 9-13 17-9m52 22-9-13-17-9m-53 51 4 15 13 12m63-27-4 15-13 12" fill="none" stroke="url(#ember)" opacity=".62"/>
+  <path d="m383 34 11-8m-13 51 7 16m49-59-11-8m13 51-7 16" fill="none" stroke="#ae535b" stroke-width=".75"/>
+  <g fill="url(#eye)">
+    <circle class="eye-halo" cx="390" cy="45" r="16"/><circle class="eye-halo" cx="430" cy="45" r="16"/>
+    <circle class="eye-halo second" cx="389" cy="62" r="16"/><circle class="eye-halo second" cx="431" cy="62" r="16"/>
+    <circle class="eye-halo third" cx="390" cy="79" r="16"/><circle class="eye-halo third" cx="430" cy="79" r="16"/>
+  </g>
+  <g fill="url(#eye)">
+    <circle cx="390" cy="45" r="9"/><circle cx="389" cy="62" r="9"/><circle cx="390" cy="79" r="9"/>
+    <circle cx="430" cy="45" r="9"/><circle cx="431" cy="62" r="9"/><circle cx="430" cy="79" r="9"/>
+  </g>
+</svg>
