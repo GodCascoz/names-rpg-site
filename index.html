@@ -10,8 +10,8 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="module" crossorigin src="./assets/index-Dhb9N5TR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bkbtq2dr.css">
+    <script type="module" crossorigin src="./assets/index-DgR5JMHi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DfIMjdgy.css">
   </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -19,23 +19,77 @@
       <div id="nebula" aria-hidden="true"></div>
       <aside id="rail">
         <div class="rail-inner">
-          <nav class="star-map" aria-label="Constelações do Panteão"></nav>
-        </div>
-      </aside>
-      <div id="stage">
-        <main id="conteudo" class="celestial-frame" tabindex="-1">
           <a
             class="site-emblem"
             href="#ambientacao"
             aria-label="N.A.M.E.S, início"
           >
+            <span class="emblem-corona" aria-hidden="true"></span>
             <img
               src="./assets/logo-rpg-celestial-C_OMEHU3.svg"
               alt=""
-              width="92"
-              height="92"
+              width="132"
+              height="132"
             />
           </a>
+          <nav class="star-map" aria-label="Constelações do Panteão"></nav>
+        </div>
+      </aside>
+      <div id="stage">
+        <div class="site-account" role="group" aria-label="Conta">
+          <button
+            type="button"
+            id="discord-login-open"
+            class="account-button account-login"
+            aria-label="Entrar com Discord"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <i data-icon="login" aria-hidden="true"></i
+            ><span>Entrar com Discord</span>
+          </button>
+          <button
+            type="button"
+            id="player-area"
+            class="account-button account-player"
+            aria-label="Área do Jogador"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <i data-icon="user" aria-hidden="true"></i
+            ><span>Área do Jogador</span>
+          </button>
+          <button
+            type="button"
+            id="admin-area"
+            class="account-button account-admin"
+            aria-label="Área da Administração"
+            aria-haspopup="dialog"
+            hidden
+          >
+            <i data-icon="tribunal" aria-hidden="true"></i
+            ><span>Administração</span>
+          </button>
+          <button
+            type="button"
+            id="sign-out"
+            class="account-button account-logout"
+            aria-label="Sair"
+            hidden
+          >
+            <i data-icon="logout" aria-hidden="true"></i><span>Sair</span>
+          </button>
+          <button
+            type="button"
+            id="notifications-open"
+            class="notification-launcher"
+            aria-label="Notificações"
+            aria-haspopup="dialog"
+            hidden
+          ></button>
+          <span class="sr-name" id="sign-out-status" role="status"></span>
+        </div>
+        <main id="conteudo" class="celestial-frame" tabindex="-1">
           <section
             id="world-atlas"
             class="folio world-atlas"
@@ -253,56 +307,6 @@
           </div>
         </div>
       </dialog>
-      <div class="site-account" role="group" aria-label="Conta">
-        <button
-          type="button"
-          id="discord-login-open"
-          class="account-button account-login"
-          aria-label="Logar"
-          aria-haspopup="dialog"
-          hidden
-        >
-          <img src="./assets/account-login-C6APNVaa.webp" alt="" />
-        </button>
-        <button
-          type="button"
-          id="player-area"
-          class="account-button account-player"
-          aria-label="Área do Jogador"
-          aria-haspopup="dialog"
-          hidden
-        >
-          <img src="./assets/account-player-iTS7V_-R.webp" alt="" />
-        </button>
-        <button
-          type="button"
-          id="admin-area"
-          class="account-button account-admin"
-          aria-label="Área do Administrador"
-          aria-haspopup="dialog"
-          hidden
-        >
-          <img src="./assets/account-admin-QKFvNmb4.webp" alt="" />
-        </button>
-        <button
-          type="button"
-          id="sign-out"
-          class="account-button account-logout"
-          aria-label="Sair"
-          hidden
-        >
-          <img src="./assets/account-logout-BGWROFWB.webp" alt="" />
-        </button>
-        <button
-          type="button"
-          id="notifications-open"
-          class="notification-launcher"
-          aria-label="Notificações"
-          aria-haspopup="dialog"
-          hidden
-        ></button>
-        <span class="sr-name" id="sign-out-status" role="status"></span>
-      </div>
       <div class="site-controls" role="group" aria-label="Controles do site">
         <button
           id="menu-open"
@@ -328,11 +332,24 @@
         />
         <span class="sr-name">Abrir fichas de personagens</span>
       </button>
-      <dialog id="star-drawer" aria-label="Observatório">
+      <dialog id="star-drawer" aria-label="Observatório" data-lenis-prevent>
         <div class="dialog-head">
           <span class="rail-label">Observatório</span
           ><button data-close aria-label="Fechar mapa">✕</button>
         </div>
+        <a
+          class="site-emblem"
+          href="#ambientacao"
+          aria-label="N.A.M.E.S, início"
+        >
+          <span class="emblem-corona" aria-hidden="true"></span>
+          <img
+            src="./assets/logo-rpg-celestial-C_OMEHU3.svg"
+            alt=""
+            width="132"
+            height="132"
+          />
+        </a>
         <nav class="star-map" aria-label="Constelações"></nav>
       </dialog>
       <dialog
