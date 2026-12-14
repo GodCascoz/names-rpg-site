@@ -153,7 +153,7 @@
  & .ameaca-painel h4{font:600 1.24rem/1.3 var(--display);margin:0 0 .7rem}
  & .ameaca-painel ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;padding:0;margin:0;list-style:none}
  & .ameaca-painel li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.28rem .25rem;text-align:left;padding:.7rem .8rem;background:linear-gradient(120deg,color-mix(in srgb,var(--tom) 13%,#14111b),#100f18);border:1px solid color-mix(in srgb,var(--tom) 42%,transparent);border-left:3px solid var(--tom);border-radius:3px 12px;position:relative;isolation:isolate;overflow:hidden}
- & .ameaca-painel strong{grid-column:1/-1;color:var(--tom);font:600 clamp(.78rem,1.16vw,1.1rem)/1.24 var(--display)}
+ & .ameaca-painel strong{grid-column:1;color:var(--tom);font:600 clamp(.78rem,1.16vw,1.1rem)/1.24 var(--display)}
  & .ameaca-painel li span,& .ameaca-painel small{font:500 .78rem/1.32 var(--ui);color:#ded1c5}
  & .ameaca-painel small{display:block;margin:.52rem 0 0}
  & .ameaca-painel b{font:600 1.42rem/1 var(--display);color:#ffefd8}
@@ -161,12 +161,24 @@
  & :is(.distintivos-celestiais,.ficha-card-header) .ameaca-selo{--tom:#ddcbb9;display:flex;justify-content:center;align-items:center;gap:.45rem;position:relative;width:fit-content;max-width:100%;padding:.43rem .68rem;border-radius:4px 10px;border:1px solid color-mix(in srgb,var(--tom) 52%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--tom) 13%,#0d0c16),#0e0d17);font:600 .8rem/1.32 var(--ui);color:var(--tom);text-transform:none;text-shadow:none;letter-spacing:normal;min-height:36px}
  & .ameaca-selo b{font:inherit;color:inherit}
  & .ameaca-selo span{font:600 .96em/1.25 var(--ui);color:#fff2d9;letter-spacing:.025em;font-variant-numeric:tabular-nums}
- & .ficha-card-header .ameaca-selo{margin:.14rem auto 0;flex-direction:column;gap:.12em;padding:.32em .36em;width:100%;font-size:clamp(.62rem,6.35cqi,.93rem);text-wrap:balance}
+
  @container galeria (max-width:53rem){
  & .ameaca-painel ol{grid-template-columns:1fr;gap:.26rem}
- & .ameaca-painel li{grid-template-columns:1fr auto 2rem;padding:.4rem .64rem;gap:.36rem}
+ & .ameaca-painel li{grid-template-columns:1fr 2rem;padding:.4rem .64rem;gap:.36rem}
  & .ameaca-painel strong{grid-column:auto;font-size:.94rem}
  & .ameaca-painel b{text-align:right;font-size:1rem}
  & .ameaca-painel li span{font-size:.72rem}
  }
 }
+
+#records .ficha-card[data-posicao]{
+ --medalha:#f0c79c;--placa:#382232;--diam:clamp(30px,18cqi,47px);
+ & .ficha-faction{max-width:calc(100% - var(--diam) - 1.3rem);max-inline-size:calc(100% - var(--diam) - 1.3rem);display:block;overflow-wrap:anywhere;text-align:left;line-height:1.24}
+ & .rank-adesivo{pointer-events:none;position:absolute;z-index:3;right:.36rem;top:.34rem;display:grid;place-items:center;border-radius:50%;height:var(--diam);width:var(--diam);background:radial-gradient(ellipse at 30% 0%,color-mix(in srgb,var(--medalha) 28%,var(--placa)),var(--placa) 63%,#0b0713);border:1px solid var(--medalha);outline:1px solid #130e1f;box-shadow:0 3px 10px #060412cb,inset 0 0 0 2px #100c17,inset 0 0 0 3px color-mix(in srgb,var(--medalha) 65%,transparent);color:var(--medalha);font:700 clamp(.78rem,7.2cqi,1.13rem)/1 var(--display);text-shadow:0 1px 3px #100a14;letter-spacing:-.03em}
+ &[data-posicao="1"]{--medalha:#ffdf82;--placa:#694013}
+ &[data-posicao="2"]{--medalha:#effaff;--placa:#394758}
+ &[data-posicao="3"]{--medalha:#ffc392;--placa:#6d3121}
+}
+#records .avatar-fontes{font:500 .84rem/1.52 var(--ui);color:#e7dcd3;margin:.3rem 0 .6rem}
+#records .avatar-fontes summary{cursor:pointer;color:#ebc287}
+#records .avatar-fontes p{margin:.5rem 0;padding-inline-start:.6rem;border-left:1px solid #dfb88460}
