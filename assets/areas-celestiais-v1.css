@@ -1,0 +1,751 @@
+/* N.A.M.E.S. | Áreas de administração e jogador */
+#records:is([data-view="admin"], [data-view="mine"]) {
+  --aureo: #e4bd88;
+  --linha: #b89b754d;
+  --luz: #90eacf;
+  --ambar: #ffbea3;
+  --fundo: linear-gradient(125deg, #28212bb3, #14131ce6 72%);
+  --surco: linear-gradient(90deg, var(--linha), #e6be8855 20%, transparent);
+  --borda: 1px solid var(--linha);
+  color: #f7ead6;
+  inline-size: min(1400px, calc(100% - 100px));
+  & .records-shell.celestial-frame {
+    background:
+      radial-gradient(ellipse at 12% -10%, #41303a70, transparent 43%),
+      radial-gradient(ellipse at 83% 0%, #14363177, transparent 50%),
+      linear-gradient(145deg, #1d1821, #100f16 70%);
+  }
+  & .records-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #726458 transparent;
+    padding-inline: 0.55rem;
+  }
+  & .records-header {
+    position: relative;
+    padding: 0.1rem 0 0.85rem;
+    gap: 0.3rem;
+    border-bottom: var(--borda);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      width: 32%;
+      height: 1px;
+      background: linear-gradient(90deg, #eaba79, transparent);
+    }
+  }
+  & #records-title {
+    margin: 0;
+    font: 600 clamp(1.5rem, 3.1vw, 2.5rem)/1.14 var(--display);
+    color: #fff1d6;
+    text-shadow: 0 2px 8px #0008;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+  & #records-title::before {
+    content: "N.A.M.E.S.   ✦   ARQUIVO CELESTIAL";
+    display: block;
+    margin-bottom: 0.33rem;
+    letter-spacing: 0.2em;
+    color: var(--luz);
+    font: 600 0.64rem/1.5 var(--ui);
+  }
+  & .records-header [data-close] {
+    flex: none;
+    min-width: 42px;
+    min-height: 42px;
+    border: var(--borda);
+    border-radius: 50%;
+    background: #100f1770;
+    color: #ffe3bd;
+  }
+  & .records-header [data-close]:hover {
+    border-color: var(--ambar);
+    background: #56242c;
+  }
+  & #records-body {
+    container: arquivos / inline-size;
+    margin-block-start: 1rem;
+  }
+  & .records-workspace {
+    display: grid;
+    grid-template-columns: minmax(15.6rem, max-content) minmax(0, 1fr) minmax(
+        16rem,
+        25%
+      );
+    gap: clamp(0.9rem, 1.45vw, 1.4rem);
+    align-items: start;
+  }
+  & .records-workspace:has(.records-workspace-aside:empty) {
+    grid-template-columns: minmax(15.6rem, max-content) minmax(0, 1fr);
+  }
+  & .records-workspace-nav {
+    display: grid;
+    align-self: start;
+    gap: 0.36rem;
+    grid-template-columns: 1fr;
+    padding: 0;
+    border: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+  & .records-workspace-nav .celestial-button,
+  & .area-menu {
+    --hue: #e2bf90;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.68rem;
+    font: 600 0.88rem/1.35 var(--ui);
+    color: #eee2d5;
+    letter-spacing: -0.012em;
+    min-height: 44px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    border: 1px solid #91796061;
+    border-radius: 3px 10px;
+    background: linear-gradient(108deg, #2b242c99, #181720cc);
+    padding: 0.55rem 0.82rem;
+    box-shadow: inset 0 1px #ffeac609;
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      box-shadow 0.18s;
+  }
+  & .records-nav-icon {
+    width: 1.2rem;
+    flex: 0 0 1.2rem;
+    color: var(--hue);
+    align-items: center;
+    justify-content: center;
+  }
+  & .records-nav-icon svg {
+    height: 1.2rem;
+    display: block;
+  }
+  & .records-workspace-nav .celestial-button:is(:hover, :focus-visible),
+  & .area-menu:hover {
+    border-color: #d4a877;
+    background: linear-gradient(110deg, #473638, #261d28);
+    color: #fff5df;
+  }
+  & .records-workspace-nav .celestial-button[aria-current="true"] {
+    --hue: #ffdfad;
+    color: #fff4df;
+    background: linear-gradient(108deg, #762d33, #48202a 70%, #321a22);
+    box-shadow:
+      inset 3px 0 #ffac80,
+      inset 0 1px 10px #ff785521,
+      0 0 12px #f4533920;
+    border-color: #e17761;
+  }
+  & .records-workspace-nav [aria-current="true"]::after {
+    content: "";
+    margin-left: auto;
+    background: var(--hue);
+    width: 0.38rem;
+    height: 0.38rem;
+    transform: rotate(45deg);
+    box-shadow: 0 0 9px #ffa971;
+  }
+  & .area-menu {
+    display: none;
+  }
+  & :is(button, a, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--luz);
+    outline-offset: 2px;
+  }
+  & .records-workspace-main,
+  & .records-workspace-aside {
+    container-type: inline-size;
+    min-width: 0;
+    padding: clamp(0.85rem, 1.42vw, 1.4rem);
+    border: var(--borda);
+    border-radius: 5px 17px;
+    background: var(--fundo);
+    box-shadow:
+      inset 0 1px 0 #ffde9e08,
+      0 8px 20px #09071230;
+    font: 400 0.94rem/1.55 var(--ui);
+  }
+  & .records-workspace-aside {
+    grid-column: auto;
+    background: linear-gradient(155deg, #15312e96, #19171f 62%);
+    border-color: #8dbeaa42;
+  }
+  & .records-workspace :is(h3, h4) {
+    letter-spacing: -0.018em;
+    color: #ffebce;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+  & .records-workspace h3 {
+    font: 600 clamp(1.42rem, 5.6cqw, 1.92rem)/1.17 var(--display);
+    padding-bottom: 0.65rem;
+    margin: 0 0 1rem;
+    border-bottom: var(--borda);
+  }
+  & .records-workspace h4 {
+    font-size: clamp(1.18rem, 5cqw, 1.55rem);
+  }
+  & .records-workspace-aside h3 {
+    color: #c2f2de;
+  }
+  & .records-workspace p {
+    color: #e5d7cb;
+    line-height: 1.52;
+    text-align: start;
+  }
+  & .records-workspace .records-empty {
+    font: 400 0.9rem/1.6 var(--ui);
+    color: #e4d5c4;
+    margin: 0.2rem 0;
+  }
+  & .records-workspace-filters {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+  }
+  & .records-workspace-filters > * {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  & .records-workspace-filters > input {
+    flex: 1.6 1 12rem;
+  }
+  &
+    .records-workspace
+    :is(
+      input:not(
+        [type="radio"],
+        [type="checkbox"],
+        [type="range"],
+        [type="color"],
+        [type="file"]
+      ),
+      select,
+      textarea
+    ) {
+    max-width: 100%;
+    min-width: 0;
+    border: 1px solid #9b816962;
+    color: #ffefda;
+    background-color: #100f16;
+    border-radius: 4px 9px;
+    min-height: 44px;
+    font: 500 0.88rem/1.44 var(--ui);
+    padding: 0.55rem 0.66rem;
+  }
+  & .records-workspace ::placeholder {
+    color: #c5b7b3;
+  }
+  & .records-workspace :is(input, textarea, select):focus {
+    border-color: #8ccab6;
+  }
+  & .records-workspace :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--luz);
+  }
+  &
+    .records-workspace
+    :is(.records-workspace-main, .records-workspace-aside, .records-activity)
+    :is(.celestial-button, .ficha-actions button),
+  & .records-profile-line .celestial-button {
+    font: 600 0.85rem/1.4 var(--ui);
+    padding: 0.62rem 0.86rem;
+    min-height: 42px;
+    max-width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+  }
+  & .records-queue {
+    font: 500 0.88rem/1.45 var(--ui);
+    border-collapse: separate;
+    border-spacing: 0 0.25rem;
+  }
+  & .records-queue :is(th, td) {
+    padding: 0.48rem 0.56rem;
+    border: 0;
+    text-align: left;
+    vertical-align: middle;
+  }
+  & .records-queue th {
+    font: 600 0.72rem/1.35 var(--ui);
+    letter-spacing: 0.045em;
+    color: var(--aureo);
+    overflow-wrap: normal;
+  }
+  & .records-queue tbody tr {
+    background: #ffffff05;
+  }
+  & .records-queue tbody tr:nth-child(even) {
+    background: #ffffff09;
+  }
+  & .records-queue tbody tr:is(:hover, :focus-within) {
+    background: #423333;
+  }
+  & .records-queue tr:has([aria-pressed="true"]) {
+    background: linear-gradient(100deg, #642634, #34212a);
+    box-shadow: inset 2px 0 var(--ambar);
+  }
+  & .records-queue td:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+  & .records-queue td:last-child {
+    border-radius: 0 7px 7px 0;
+  }
+  & .records-queue button {
+    font: 600 1.04rem/1.22 var(--display);
+    min-block-size: 36px;
+    overflow-wrap: break-word;
+  }
+  & .records-chip {
+    font: 600 0.74rem/1.3 var(--ui);
+    padding: 0.32rem 0.62rem;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+  & .records-profile-line {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.72rem 0.95rem;
+    border: var(--borda);
+    border-radius: 4px 14px;
+    background: linear-gradient(110deg, #33232e99, #17262477);
+    margin-bottom: 1rem;
+  }
+  & .records-profile-line strong {
+    font-size: 0.98rem;
+    color: #ffeaca;
+  }
+  & .records-profile-line > span:not([class]) {
+    color: #b4ded0;
+    font-size: 0.8rem;
+  }
+  & .records-profile-line > .player-icon {
+    flex: none;
+  }
+  & :is(.records-player-card, .records-request, .records-activity) {
+    border: var(--borda);
+    background: linear-gradient(115deg, #3326319c, #15141dc4);
+    padding: 0.95rem;
+    gap: 0.8rem;
+    border-radius: 4px 13px;
+  }
+  & .records-player-card {
+    grid-template-columns: minmax(64px, 19%) minmax(0, 1fr) auto;
+  }
+  & .records-player-card .ficha-retrato {
+    border: 1px solid #c3a16b99;
+    border-radius: 5px 14px;
+    overflow: hidden;
+  }
+  & .records-player-card p {
+    margin-block: 0.26rem 0.55rem;
+    font-size: 0.85rem;
+  }
+  & .records-activity {
+    font: 500 0.86rem/1.55 var(--ui);
+    border-color: #85c9b54f;
+    background: #16352b38;
+  }
+  & .records-timeline {
+    font: 500 0.9rem/1.5 var(--ui);
+    color: #d4c5b9;
+  }
+  & .records-timeline li[aria-current] {
+    color: #adf5da;
+  }
+  & .records-timeline li[aria-current]::before {
+    background: #85ebc3;
+    outline-color: #61d49b;
+    box-shadow: 0 0 12px #66ddad;
+  }
+  & .records-workspace :is(summary, legend) {
+    text-align: start;
+    line-height: 1.4;
+  }
+  & .records-workspace summary {
+    cursor: pointer;
+  }
+  & .records-workspace summary:hover {
+    color: #ffe1b9;
+  }
+  & .records-workspace label {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  &
+    .records-workspace
+    :is(
+      .ev-panel,
+      .codex-library,
+      .records-directory,
+      .ficha-actions,
+      .records-player-fichas
+    ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  @container arquivos (width < 63rem) {
+    & .records-workspace {
+      grid-template-columns: minmax(15.6rem, max-content) minmax(0, 1fr);
+    }
+    & .records-workspace-nav {
+      grid-row: 1 / span 2;
+    }
+    & .records-workspace-aside {
+      grid-column: 2;
+    }
+    & .records-workspace-main {
+      align-self: start;
+    }
+  }
+  @container arquivos (width < 44rem) {
+    & .records-workspace,
+    & .records-workspace:has(.records-workspace-aside:empty) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    & .records-workspace-aside,
+    & .records-workspace-nav {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    & .records-workspace-nav {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      padding: 0;
+    }
+    & .records-workspace-nav .celestial-button {
+      white-space: normal;
+      text-wrap: balance;
+    }
+    & .records-workspace-nav[data-folded="true"] .celestial-button {
+      display: none;
+    }
+    & .area-menu {
+      display: flex;
+      grid-column: 1/-1;
+      width: 100%;
+      text-align: start;
+      color: #ffedd5;
+      background: linear-gradient(110deg, #51242d, #2a1f2a);
+      border-color: #c07860;
+      white-space: normal;
+      min-height: 48px;
+    }
+    & .area-menu::before {
+      content: "";
+      width: 16px;
+      height: 12px;
+      flex: none;
+      background: linear-gradient(
+        var(--aureo) 0 2px,
+        transparent 2px 5px,
+        var(--aureo) 5px 7px,
+        transparent 7px 10px,
+        var(--aureo) 10px
+      );
+    }
+    & .area-menu::after {
+      content: "";
+      flex: none;
+      margin-inline-start: auto;
+      border: solid var(--aureo);
+      border-width: 0 1.5px 1.5px 0;
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+    }
+    & .area-menu[aria-expanded="true"]::after {
+      transform: rotate(225deg);
+    }
+    & .records-profile-line {
+      padding: 0.62rem;
+      gap: 0.5rem;
+    }
+    & .records-workspace-main,
+    & .records-workspace-aside {
+      padding: 0.86rem;
+    }
+  }
+  @container (width < 27rem) {
+    & .records-player-card {
+      grid-template-columns: 4rem minmax(0, 1fr);
+      padding: 0.7rem;
+    }
+    & .records-player-card > .celestial-button {
+      grid-column: 1/-1;
+      width: 100%;
+    }
+    & .records-queue,
+    & .records-queue :is(tbody, tr) {
+      display: block;
+    }
+    & .records-queue thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    & .records-queue tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 0.65rem;
+      align-items: center;
+      padding: 0.6rem 0.75rem;
+      border-radius: 4px 9px;
+      margin-bottom: 0.45rem;
+    }
+    & .records-queue td {
+      padding: 0;
+    }
+    & .records-queue td:first-child {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    & .records-queue td:nth-child(2) {
+      font-size: 0.77rem;
+      color: #cdb8aa;
+      grid-column: 1;
+      grid-row: 2;
+    }
+    & .records-queue td:last-child {
+      grid-row: 1/3;
+      grid-column: 2;
+      max-width: 7rem;
+    }
+    & .records-queue button {
+      font-size: 1rem;
+      min-height: 36px;
+    }
+    & .records-workspace h3 {
+      font-size: 1.36rem;
+    }
+    & .records-workspace .records-chip {
+      font-size: 0.69rem;
+      padding: 0.25rem 0.44rem;
+    }
+  }
+  @media (max-width: 700px) {
+    inline-size: 100%;
+    & #records-title::before {
+      content: "N.A.M.E.S.";
+      font-size: 0.62rem;
+    }
+    & .records-scroll {
+      padding-inline: 0.25rem;
+    }
+    & .records-header {
+      padding-inline: 0;
+    }
+    & #records-title {
+      font-size: clamp(1.12rem, 5.6vw, 1.55rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .records-workspace-nav .celestial-button {
+      transition: none;
+    }
+  }
+}
+#records:is([data-view="admin"], [data-view="mine"]) {
+  & .records-header {
+    isolation: isolate;
+    overflow: hidden;
+    background: #0d1015;
+    border-radius: 4px 14px;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid #af945650;
+  }
+  & .records-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        95deg,
+        #080d11 4%,
+        #080d11e6 30%,
+        #080d1130 66%,
+        #080d11c7 95%
+      ),
+      url(./celestial-close-Clztv4cc.webp) right 18% top 22% / 63% auto
+        no-repeat;
+    filter: hue-rotate(137deg) saturate(0.87);
+  }
+  & #records-title {
+    --title-size: clamp(1.52rem, 2.45vw, 2.12rem);
+    outline: none;
+  }
+  & .records-workspace h3 {
+    --title-size: clamp(1.32rem, 5cqw, 1.75rem);
+  }
+  & .records-workspace-aside h3 {
+    --title-size: clamp(1.12rem, 8.5cqw, 1.44rem);
+  }
+  & .records-player-card h4 {
+    font: 600 1.32rem/1.24 var(--display);
+  }
+  & .records-workspace .records-queue .records-chip {
+    white-space: nowrap;
+  }
+  @media (pointer: fine) and (min-width: 800px) {
+    & .records-workspace-nav {
+      gap: 0.29rem;
+    }
+    & .records-workspace-nav .celestial-button {
+      min-height: 38px;
+      padding-block: 0.46rem;
+    }
+  }
+  @media (max-width: 700px) {
+    & .records-header {
+      padding: 0.65rem;
+    }
+    & .records-header::before {
+      background-size: cover, cover;
+      background-position:
+        center,
+        center 24%;
+    }
+    & #records-title {
+      --title-size: clamp(1rem, 5.45vw, 1.55rem);
+    }
+    & .records-header [data-close] {
+      min-width: 36px;
+      min-height: 36px;
+    }
+  }
+  @container arquivos (width < 21rem) {
+    & .records-workspace-main,
+    & .records-workspace-aside {
+      padding: 0.65rem;
+    }
+    & .records-queue tbody tr {
+      padding: 0.55rem;
+    }
+    & .records-workspace-nav .celestial-button,
+    & .area-menu {
+      font-size: 0.81rem;
+      padding-inline: 0.6rem;
+      gap: 0.46rem;
+    }
+    & .records-queue button {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+#records:is([data-view="admin"], [data-view="mine"]) {
+  & .records-queue-profile {
+    grid-template-columns: minmax(3.6rem, 29%) minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: start;
+    border-color: var(--linha);
+  }
+  & .records-queue-profile .ficha-retrato {
+    border-radius: 4px 12px;
+    overflow: hidden;
+    border: var(--borda);
+  }
+  & .records-queue-profile .celestial-button {
+    width: 100%;
+    padding-inline: 0.4rem;
+  }
+  & .records-queue-profile h4,
+  & .records-player-card h4 {
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+  & .records-queue-profile p {
+    font: 500 0.84rem/1.4 var(--ui);
+  }
+  & .records-workspace-aside:has(.records-queue-profile) > .ficha-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.5rem;
+  }
+  & .records-workspace-aside .ficha-actions button.primary {
+    background: linear-gradient(#225044, #132e2a);
+    color: #d7fff0;
+    border-color: #69ba9d;
+    box-shadow: inset 0 0 10px #52e1ac1c;
+  }
+  & .records-workspace-aside .ficha-actions button.notification-reject {
+    background: #361c25;
+    color: #ffbbad;
+    border-color: #aa5249;
+  }
+  & .records-workspace .records-queue .records-chip {
+    white-space: normal;
+    min-inline-size: 6rem;
+    justify-content: center;
+    text-align: center;
+  }
+  & .records-workspace-aside > label:has(textarea) {
+    display: block;
+    color: #ebd5b4;
+  }
+  @container (width < 19rem) {
+    & .records-queue-profile {
+      grid-template-columns: 1fr;
+    }
+    & .records-queue-profile .ficha-retrato {
+      width: 4.6rem;
+      aspect-ratio: 1;
+      float: left;
+    }
+    & .records-queue td:last-child {
+      grid-column: 1/-1;
+      grid-row: 3;
+      max-width: none;
+      margin-top: 0.35rem;
+    }
+    & .records-queue tbody tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .records-player-card {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    & .records-player-card h4 {
+      font-size: 1rem;
+    }
+  }
+}
+#records:is([data-view="admin"], [data-view="mine"]) {
+  &
+    .records-workspace-aside:has(.records-queue-profile)
+    > .ficha-actions
+    button {
+    justify-content: center;
+    text-align: center;
+  }
+  & .records-workspace [hidden] {
+    display: none !important;
+  }
+  @container (14rem <= width < 19rem) {
+    & .records-queue-profile {
+      grid-template-columns: 3.75rem minmax(0, 1fr);
+      gap: 0.62rem;
+    }
+    & .records-queue-profile .ficha-retrato {
+      width: 100%;
+      aspect-ratio: 3/4;
+    }
+    & .records-queue-profile h4 {
+      font: 600 1.08rem/1.22 var(--display);
+    }
+    & .records-workspace-aside .records-queue-profile .celestial-button {
+      padding-inline: 0.35rem;
+      font-size: 0.78rem;
+    }
+  }
+}
