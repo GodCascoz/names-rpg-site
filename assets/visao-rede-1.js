@@ -63,7 +63,7 @@ export async function openLab(client,trade,art,startTrade=false){
   if(e.source!==frame.contentWindow||!layer.open||client.previewBeta||e.data?.channel!=="omega-avatares"||!e.ports[0])return;
   const port=e.ports[0],action=e.data.action;
   if(!["listar","criar","abrir","sync"].includes(action))return;
-  if(action==="sync")tab=e.data.item?.tab;
+  if(action==="sync"&&e.data.item?.tab)tab=e.data.item.tab;
   try{
    const {data,error}=action==="sync"?await client.rpc("sincronizar_ensaio",{p:e.data.item}):await client.rpc("biblioteca_avatares_omega",{p_acao:action,p_item:e.data.item||{}});
    if(error?.code==="42501"){port.postMessage({denied:true});return}if(error||!data)throw Error();
@@ -177,10 +177,10 @@ export function social(client,host,request={},trade,seen=()=>{}){
  if(id===rev&&root.isConnected)timer=setTimeout(poll,3500)
  }
  if(type!=='moderacao'){
- const form=el('form'),input=el('textarea'),send=el('button','Enviar');input.maxLength=1200;input.rows=2;input.placeholder=type==='sussurro'?'Escreva um sussurro…':'Mensagem…';input.setAttribute('aria-label',input.placeholder);form.append(input,send);main.append(form);
+ const form=el('form'),input=el('textarea'),send=el('button','Enviar');input.maxLength=type==='sussurro'?300:1200;input.rows=2;input.placeholder=type==='sussurro'?'Escreva um sussurro…':'Mensagem…';input.setAttribute('aria-label',input.placeholder);form.append(input,send);main.append(form);
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
- form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;send.disabled=true;input.readOnly=true;
- try{const rows=await call(client,{...filter,op:'enviar',text});if(id===rev){version++;draw(rows);input.value='';note.textContent=''}}catch(e){if(id===rev)fail(e)}finally{send.disabled=false;input.readOnly=false;input.focus()}}
+ let nonce,previous;form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;send.disabled=true;input.readOnly=true;
+ try{if(!nonce||previous!==text){nonce=crypto.randomUUID();previous=text}const rows=await call(client,{...filter,op:'enviar',text,key:nonce});nonce=null;if(id===rev){version++;draw(rows);input.value='';note.textContent=''}}catch(e){if(id===rev)fail(e)}finally{send.disabled=false;input.readOnly=false;input.focus()}}
  input.focus()
  }
  poll()
@@ -203,7 +203,7 @@ export function social(client,host,request={},trade,seen=()=>{}){
  }catch(e){fail(e);main.append(btn('Tentar novamente',()=>home()))}
  }
  function trades(to){const id=view('Negociação de cartas');const body=el('div'),aside=el('div');main.append(body,aside);trade(client,body,aside,'trocas',()=>root.isConnected&&rev===id,to)}
- if(request.op==='sussurro')chat('sussurro',{id:request.to,nome:request.name});
+ if(request.op==='direta')chat('direta',{id:request.to,nome:request.name});else if(request.op==='sussurro')chat('sussurro',{id:request.to,nome:request.name});
  else if(request.op==='relacao')relation(request.src,request.dst,request.name);
  else if(request.op==='pedir'){view('Adicionar amizade');line(request.name,btn('Enviar convite',()=>act({op:'pedir',to:request.to},()=>home('Convite enviado.'))))}
  else if(request.op==='trocas'&&trade)trades(request.to);
@@ -224,9 +224,11 @@ export function connect(client,frame,layer,trade,art){
  const {data,error}=await client.rpc('catalogo_fichas',{ficha_id:req.dst});
  const f=data?.[0]?.ficha;if(error||!f){box.textContent='Ficha indisponível.';return}
  h.textContent=f.titulo||f.nome;box.replaceChildren(el('p',[f.nome,f.sobrenome].filter(Boolean).join(' ')+' · '+(f.especie_customizada||f.especie||'')));
- if(f.historia)box.append(el('p',f.historia));
- const link=el('a','Abrir ficha completa em outra aba');link.href='#ficha/'+req.dst;link.target='_blank';link.rel='noopener';link.style.color='#96e6ca';box.append(link,el('h3','Cartas'));cards(client,box,req.dst,art)
- }else if(['inicio','pedir','sussurro','relacao','trocas'].includes(req.op))active=social(client,null,req,trade,mark)
+ d.classList.add('world-card');
+ if(f.icone_path||f.retrato_path){const photo=el('img',null,'face-mini');photo.alt='';photo.src=client.storage.from('fichas').getPublicUrl(f.icone_path||f.retrato_path).data.publicUrl;box.prepend(photo)}
+ if(f.historia){const story=el('details');story.append(el('summary','História'),el('p',f.historia));box.append(story)}
+ const link=el('a','Abrir ficha completa em outra aba');link.href='#ficha/'+req.dst;link.target='_blank';link.rel='noopener';link.style.color='#96e6ca';const gallery=el('details');gallery.append(el('summary','Cartas'));box.append(link,gallery);gallery.ontoggle=()=>{if(gallery.open&&gallery.children.length===1)cards(client,gallery,req.dst,art)}
+ }else if(['inicio','pedir','sussurro','relacao','trocas','direta'].includes(req.op))active=social(client,null,req,trade,mark)
  };
  async function check(){
  if(document.hidden||!layer.open||polling)return;polling=true;
