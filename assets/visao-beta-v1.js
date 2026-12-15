@@ -32,6 +32,7 @@ function readonly(source,allowed){
  }});
 }
 export async function previewClient(client,user){
+ if(user)mundoInicio(client,user);
  try{if(!user||sessionStorage.getItem(key)!==user)return client}catch{return client}
  const {data,error}=await client.from("profiles").select("rank").eq("id",user).single();
  if(error)throw error;
@@ -80,4 +81,72 @@ export async function openLab(client){
  frame.srcdoc=data.sala.replace("__BG__",data.bg).replace("__SPRITES__",data.sprites);
  layer.replaceChildren(frame);frame.focus()
  }catch{status.replaceChildren("Não foi possível abrir a cena. Confira a conexão e a permissão para a fase de testes.",cancel)}
+}
+
+// Public account controls for the existing N.A.M.E.S page
+function mundoInicio(client,user){
+ const player=document.querySelector('#player-area');
+ if(!player||document.getElementById('mundo-inicio'))return;
+ const css=document.createElement('style');css.textContent=`
+ #mundo-inicio{--account-accent:#ffda93;background:linear-gradient(120deg,#422e1e,#24172a);color:#ffe4ac;border-color:#936c40}
+ #mundo-inicio svg{width:21px;height:21px}
+ .world-profile{width:min(420px,92vw);margin:auto;inset:0;padding:24px;background:#111c24;color:#f1f6ee;border:1px solid #bf985d;border-radius:16px;font:16px/1.45 system-ui;max-height:80dvh;overflow:auto}
+ .world-profile h2{font:26px Georgia;color:#ffe2a6}.world-profile p{margin:12px 0}
+ .world-profile label{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+ .world-profile input{color:inherit;background:#11262a;width:92px;border:1px solid #658884;border-radius:8px;padding:9px}
+ .world-profile button{margin:8px 6px 0 0}
+ .world-profile::backdrop{background:#01050bb8}
+ #records.abrindo-mundo{opacity:0;pointer-events:none}
+ body:has(#lab-omega) dialog.rede-shell:has(.rede-list){width:min(370px,94vw);border-radius:33px;border:6px solid #16222a;box-shadow:0 0 0 1px #677e81,0 20px 90px #000a;margin:auto 2vw auto auto}
+ body:has(#lab-omega) .rede-shell:has(.rede-list) .rede-ui{padding:15px}
+ .rede-shell:has(.rede-list) .rede-ui:before{display:block;content:'';background:#050c11;width:76px;height:8px;margin:0 auto 16px;border-radius:12px}
+ body:has(#lab-omega) .rede-shell:has(.rede-list) h2{font-size:20px}
+ .rede-shell.world-card{width:min(415px,94vw);max-height:76dvh;border-color:#997b51}
+ .world-card .rede-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .world-card details{margin:12px 0;max-height:24dvh;overflow:auto}.world-card summary{cursor:pointer;color:#ffe4ac}
+ .world-card img.face-mini{width:70px;height:70px;float:left;object-fit:cover;border-radius:16px;margin-right:14px}
+ .world-card section{display:flow-root}.world-card section>a{display:block;clear:both;padding-top:12px}
+ `;document.head.append(css);
+ const node=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
+ const action=(label,fn)=>{const b=node('button',label);b.type='button';b.className='account-button';b.onclick=fn;return b};
+ const pop=(title,text)=>{const d=node('dialog');d.className='world-profile';d.append(node('h2',title),node('p',text));d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d};
+ const home=action('Mundo de Batalha',start);home.id='mundo-inicio';home.setAttribute('aria-haspopup','dialog');home.hidden=true;
+ home.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="5" ry="10"/><path d="M2 12H22M4 6Q12 10 20 6M4 18Q12 14 20 18"/></svg>');
+ player.before(home);
+ const records=document.querySelector('#records');
+ let entering=false,timer;
+ function finish(){entering=false;clearTimeout(timer);records.classList.remove('abrindo-mundo');home.disabled=false;home.lastChild.textContent='Mundo de Batalha'}
+ function redraw(){
+ home.hidden=player.hidden;
+ const nav=records.querySelector('.records-player .records-workspace-nav');
+ const buttons=records.querySelectorAll('.records-workspace-nav button');
+ for(const b of buttons)for(const t of b.childNodes)if(t.nodeType===3&&/^sala (de )?teste$/i.test(t.textContent.trim()))t.textContent='Mundo de Batalha';
+ if(!entering||!nav)return;
+ const b=[...nav.querySelectorAll('button.celestial-button')].find(x=>x.textContent.trim()==='Mundo de Batalha');
+ finish();
+ if(b){b.click();if(document.querySelector('#lab-omega'))records.close()}
+ else{records.close();const d=pop('Mundo de Batalha','Nesta fase, o acesso está habilitado para os ranks Sigma, Alfa e Ômega.');d.append(action('Voltar',()=>d.close()))}
+ }
+ function start(){
+ if(entering||records.open)return;entering=true;home.disabled=true;home.lastChild.textContent='Abrindo Midtown…';records.classList.add('abrindo-mundo');
+ timer=setTimeout(finish,12000);player.click()
+ }
+ new MutationObserver(redraw).observe(records,{subtree:true,childList:true});
+ new MutationObserver(redraw).observe(player,{attributes:true,attributeFilter:['hidden']});redraw();
+ records.addEventListener('close',finish);
+ async function altura(){
+ if(!user||sessionStorage.getItem(key)===user)return;
+ const {data,error}=await client.rpc('preferencias_ficha',{p:{}});
+ if(error||!Array.isArray(data))return;
+ const faltam=data.filter(f=>!f.cm);if(!faltam.length)return;
+ function ready(){
+ if(document.querySelector('dialog[open]')||player.hidden||document.querySelector('#loader')?.getClientRects().length){setTimeout(ready,1800);return}
+ const d=pop('Complete sua ficha','Qual é a altura de cada personagem em centímetros?'),entries=[];
+ for(const f of faltam){const row=node('label',f.alias),input=node('input');input.type='number';input.min=30;input.max=500;input.placeholder='170';input.required=true;row.append(input);entries.push([f,input]);d.append(row)}
+ const note=node('p'),save=action('Salvar',async()=>{if(entries.some(([,i])=>!i.reportValidity()))return;save.disabled=true;try{for(const [f,i] of entries){const r=await client.rpc('preferencias_ficha',{p:{id:f.id,cm:+i.value}});if(r.error)throw r.error}d.close()}catch{note.textContent='Não foi possível salvar. Confira os valores.'}finally{save.disabled=false}});
+ d.append(note,save,action('Agora não',()=>d.close()))
+ }
+ ready()
+ }
+ altura().catch(()=>{})
 }
