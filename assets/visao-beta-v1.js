@@ -57,7 +57,7 @@ export async function openLab(client){
  status.textContent="Abrindo a Biblioteca dos Mundos…";cancel.textContent="Voltar à Administração";cancel.onclick=()=>layer.close();status.append(cancel);layer.append(status);document.body.append(layer);
  const frame=document.createElement("iframe");
  frame.title="Instituto Babilônia · A página ausente";frame.sandbox="allow-scripts";frame.setAttribute("data-lenis-prevent","");
- const exit=e=>{if(layer.open&&e.source===frame.contentWindow&&e.data==="reiniciar-mundo"){location.reload();return}if(e.source===frame.contentWindow&&e.data==="fechar-babilonia")layer.close()};
+ const exit=e=>{if(e.source===frame.contentWindow&&e.data==="fechar-babilonia")layer.close()};
  addEventListener("message",exit);
  let tab=null;
  const avatars=async e=>{
@@ -84,6 +84,11 @@ export async function openLab(client){
 }
 
 // Public account controls for the existing N.A.M.E.S page
+addEventListener('message',event=>{
+ if(event.data!=='reiniciar-mundo'||!event.source)return;
+ const jogo=document.querySelector('dialog#lab-omega[open] iframe');
+ if(jogo&&event.source===jogo.contentWindow)window.location.reload()
+});
 function mundoInicio(client,user){
  const player=document.querySelector('#player-area');
  if(!player||document.getElementById('mundo-inicio'))return;
@@ -150,3 +155,4 @@ function mundoInicio(client,user){
  }
  altura().catch(()=>{})
 }
+
