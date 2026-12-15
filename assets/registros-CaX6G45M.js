@@ -117,19 +117,47 @@ ${b.inscritos.filter(Me=>be.has(Me.id)).map(Me=>Me.nome).join(" · ")}`)&&ye(()=
  return {...calculo,grau,chave:String(grau).padStart(5,"0")+(calculo?.chave.slice(5)??"00000".repeat(9))};
 }
 function avisoRanking(auto=false){
- const chave="names:ranking-narrativo-v1:"+o.id;
+ const chave="names:ranking-narrativo-v2:"+o.id;
  if(document.getElementById("ranking-narrativo"))return;
  try{if(auto&&localStorage.getItem(chave))return}catch{}
  const caixa=v("dialog",null,"player-guide codex-intro ranking-narrativo");
  caixa.id="ranking-narrativo";caixa.dataset.lenisPrevent="";caixa.setAttribute("aria-labelledby","titulo-ranking");
- const titulo=v("h2","Como o mundo vê você");titulo.id="titulo-ranking";
+ const titulo=v("h2","Como o ranking é calculado?");titulo.id="titulo-ranking";
  const fechar=Ee("Entendi",()=>caixa.close(),"celestial-button");
- caixa.append(v("small","N.A.M.E.S. ✦ ESCALAS"),titulo,
- v("p","O ranking é puramente narrativo. Orienta as reações dos NPCs, sem dar bônus ou decidir combates."),
- v("p","A mesma cidade pode cobrar de um herói que salve o bairro ou oferecer uma recompensa pela captura de um vilão. A moralidade muda a reação."),
- v("p","A escala considera atributos, poderes e limites de uso. Veja um exemplo na aba Condições."),fechar);
+ const corpo=v("div",null,"ranking-leitura");corpo.dataset.lenisPrevent="";corpo.tabIndex=0;
+ function explicar(nome,...textos){
+  const d=v("details");d.append(v("summary",nome));
+  for(const t of textos)d.append(v("p",t));
+  corpo.append(d);
+ }
+ corpo.append(v("p","O ranking é puramente narrativo. A escala indica o impacto que o personagem pode causar. A moralidade orienta a reação dos NPCs. A posição não dá bônus nem decide combates."),
+ v("p","O site compara seis atributos, confere quando os poderes podem ser usados e considera a variedade das técnicas. Por isso, duas fichas com barras iguais podem ocupar posições diferentes."));
+ explicar("1. O que pesa mais?",
+ "Projeção de Energia pesa 23%, Durabilidade 18%, Inteligência 17%, Força 16%, Velocidade 14% e Estilo de Luta 12%. Os níveis mais altos valem progressivamente mais.",
+ "Cada atributo usa o maior nível disponível. Se você tem Força III e equipa um item de Força V, a barra chega a V. Os dois níveis não se somam.",
+ "O site compara o que funciona sempre (50%), o que funciona com equipamentos sem condições especiais (20%) e o melhor potencial com efeitos ativados (30%). Testa corrida, voo e nado em separado e respeita formas cadastradas como incompatíveis.");
+ explicar("2. Como os poderes entram na conta?",
+ "O sistema lê os impactos cadastrados e procura palavras e medidas nas descrições. Reconhece mobilidade, cura, proteção, contenção, ilusão e mente, investigação, emissão, transformação, furtividade e criação.",
+ "Vale o melhor resultado de cada grupo. Repetir o mesmo poder não multiplica seu valor. O cálculo também considera alcance, duração, área e distância de teleporte por ação.",
+ "Exemplo: uma passagem de 8 quadrados que exige 2 ações rende 4 quadrados por ação nesse critério. Uma passagem de 6 quadrados em 1 ação rende 6. Isso não muda a distância que você pode percorrer em cena.");
+ explicar("3. Quando a ameaça muda de categoria?",
+ "O índice interno vai até 10.000. O sistema escolhe a categoria mais alta que cumpre todos os requisitos. O número no adesivo é a colocação na lista.",
+ "Urbana é a categoria inicial. Continental exige 2.700 pontos. Planetária exige 3.750 e pelo menos um atributo V ou superior na melhor combinação.",
+ "Cósmica exige 6.500 pontos, três atributos permanentes em VI ou mais e dois em VII. Força ou Projeção precisa estar em VII.",
+ "Multiversal exige 8.200 pontos, cinco atributos permanentes em VI ou mais e quatro em VII, incluindo Projeção. Itens e efeitos condicionais não cumprem os requisitos permanentes.");
+ explicar("4. Como a classificação é conferida?",
+ "A ficha precisa ter seis barras válidas na mesma combinação. Se faltar uma, aparece Escala pendente. A Administração pode fixar a ameaça de uma ficha por motivo narrativo. Nesse caso, prevalece a categoria definida, e os atributos continuam os mesmos.",
+ "A ordem considera categoria, índice, atributos permanentes, equipamentos, potencial máximo, variedade, alcance, duração, área e teleporte. Se tudo coincidir, os personagens dividem a posição.",
+ "Canônicos e Recrutas têm listas próprias. Busca e facção recalculam a posição dentro do grupo. O filtro de ameaça mantém a posição desse grupo.",
+ "Para conferir, abra Visão geral → Fontes da escala e consulte o Expositor. O leitor automático pode interpretar uma frase de forma imprecisa. Se encontrar uma divergência, informe à Administração o codinome, o poder e o trecho em questão.");
+ explicar("5. Como reproduzir o cálculo?",
+ "Os níveis I a VII valem 5, 12, 22, 35, 51, 72 e 100. Multiplique cada valor pelo peso do atributo em porcentagem e some. Faça isso nos três cenários da etapa 1 e use a média ponderada de 50%, 20% e 30%. Multiplique por 84 e arredonde. Essa parte vale até 8.400 pontos.",
+ "As técnicas somam até 1.600. Cada um dos dez grupos vale até 60, cada quadrado de alcance vale 25 (limite de 12), cada turno vale 40 (limite de 5), cada quadrado de área vale 12,5 (limite de 16). O teleporte vale 25 por quadrado por ação, com distância limitada a 12 antes da divisão.",
+ "Na leitura do texto, itens contam 65%, técnicas identificadas como uma vez por cena contam 80% e alternativas exclusivas contam 55%. Nos impactos numéricos, condições contam 55% e itens sem condição, 65%. Os demais contam 100%. Usa-se o melhor valor ajustado por critério e arredonda-se a soma.",
+ "Exemplo simplificado: com todas as barras em IV nos três cenários, a média é 35. Multiplicando por 84, temos 2.940. Se as técnicas somarem 400, o resultado será 3.340, na faixa Continental.");
+ caixa.append(v("small","N.A.M.E.S. ✦ ESCALAS"),titulo,corpo,fechar);
  caixa.onclose=()=>{try{localStorage.setItem(chave,"1")}catch{}caixa.remove()};
- document.body.append(caixa);caixa.showModal();fechar.focus({preventScroll:true});
+ document.body.append(caixa);caixa.showModal();corpo.focus({preventScroll:true});
 }
 function leituraNarrativa(grau,moral){
  const alcance=["","Em Nova Orleans, testemunhas e comerciantes do bairro espalham a notícia.","O caso chega à imprensa nacional. Autoridades de outros países pedem informações.","A S.H.I.E.L.D. alerta seus postos pelo mundo e pede uma posição aos Vingadores.","O incidente chega a delegações de outros mundos. Até os aliados exigem garantias.","A Biblioteca dos Mundos registra o ocorrido. Representantes de outras realidades procuram os envolvidos."][grau];
