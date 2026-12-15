@@ -58,7 +58,18 @@ export async function openLab(client){
  frame.title="Instituto Babilônia · A página ausente";frame.sandbox="allow-scripts";frame.setAttribute("data-lenis-prevent","");
  const exit=e=>{if(e.source===frame.contentWindow&&e.data==="fechar-babilonia")layer.close()};
  addEventListener("message",exit);
- layer.onclose=()=>{removeEventListener("message",exit);layer.remove()};
+ const avatars=async e=>{
+  if(e.source!==frame.contentWindow||!layer.open||client.previewBeta||e.data?.channel!=="omega-avatares"||!e.ports[0])return;
+  const port=e.ports[0],action=e.data.action;
+  if(!["listar","criar","abrir"].includes(action))return;
+  try{
+   const {data,error}=await client.rpc("biblioteca_avatares_omega",{p_acao:action,p_item:e.data.item||{}});
+   if(error||!data)throw Error();
+   port.postMessage({data})
+  }catch{port.postMessage({error:true})}finally{port.close()}
+ };
+ addEventListener("message",avatars);
+ layer.onclose=()=>{removeEventListener("message",avatars);removeEventListener("message",exit);layer.remove()};
  layer.showModal();
  try{
  const {data,error}=await client.rpc("abrir_laboratorio_omega");
