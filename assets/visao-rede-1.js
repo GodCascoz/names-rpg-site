@@ -56,7 +56,12 @@ export async function openLab(client,trade,art,startTrade=false){
  status.textContent="Abrindo Midtown · Nova York…";cancel.textContent="Voltar ao site";cancel.onclick=()=>layer.close();status.append(cancel);layer.append(status);document.body.append(layer);
  const frame=document.createElement("iframe");
  frame.title="Nova York · Modo jogador";frame.sandbox="allow-scripts";frame.setAttribute("data-lenis-prevent","");
- const exit=e=>{if(e.source===frame.contentWindow&&e.data==="fechar-babilonia")layer.close()};
+ const exit=e=>{
+  if(!layer.open||!e.source||e.source!==frame.contentWindow)return;
+  if(e.data==="fechar-babilonia")layer.close();
+  if(e.data==="consultar-reinicio")frame.contentWindow.postMessage("reinicio-habilitado","*");
+  if(e.data==="recarregar-babilonia")window.location.reload()
+ };
  addEventListener("message",exit);
  let tab=null;
  const avatars=async e=>{
