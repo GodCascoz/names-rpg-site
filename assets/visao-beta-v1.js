@@ -18,7 +18,7 @@ export function showReturn(canLeave){
  for(const host of [document.body,document.querySelector("#records .records-scroll")]){
  const bar=document.createElement("div"),label=document.createElement("span"),exit=document.createElement("button");
  bar.className="beta-bar";label.textContent="Visão do jogador · Somente leitura";
- exit.type="button";exit.textContent="Voltar à Administração";
+ exit.type="button";exit.textContent="Voltar ao site";
  exit.onclick=()=>{if(canLeave())switchView(null,false)};
  bar.append(label,exit);host.prepend(bar);
  }
@@ -58,18 +58,20 @@ export async function openLab(client){
  frame.title="Instituto Babilônia · A página ausente";frame.sandbox="allow-scripts";frame.setAttribute("data-lenis-prevent","");
  const exit=e=>{if(e.source===frame.contentWindow&&e.data==="fechar-babilonia")layer.close()};
  addEventListener("message",exit);
+ let tab=null;
  const avatars=async e=>{
   if(e.source!==frame.contentWindow||!layer.open||client.previewBeta||e.data?.channel!=="omega-avatares"||!e.ports[0])return;
   const port=e.ports[0],action=e.data.action;
-  if(!["listar","criar","abrir"].includes(action))return;
+  if(!["listar","criar","abrir","sync"].includes(action))return;
+  if(action==="sync")tab=e.data.item?.tab;
   try{
-   const {data,error}=await client.rpc("biblioteca_avatares_omega",{p_acao:action,p_item:e.data.item||{}});
-   if(error||!data)throw Error();
+   const {data,error}=action==="sync"?await client.rpc("sincronizar_ensaio",{p:e.data.item}):await client.rpc("biblioteca_avatares_omega",{p_acao:action,p_item:e.data.item||{}});
+   if(error?.code==="42501"){port.postMessage({denied:true});return}if(error||!data)throw Error();
    port.postMessage({data})
   }catch{port.postMessage({error:true})}finally{port.close()}
  };
  addEventListener("message",avatars);
- layer.onclose=()=>{removeEventListener("message",avatars);removeEventListener("message",exit);layer.remove()};
+ layer.onclose=()=>{if(tab)Promise.resolve(client.rpc('sincronizar_ensaio',{p:{tab,leave:true}})).catch(()=>{});removeEventListener("message",avatars);removeEventListener("message",exit);layer.remove()};
  layer.showModal();
  try{
  const {data,error}=await client.rpc("abrir_laboratorio_omega");
@@ -77,5 +79,5 @@ export async function openLab(client){
  if(error||!data?.sala||!data?.sprites||!data?.bg)throw Error();
  frame.srcdoc=data.sala.replace("__BG__",data.bg).replace("__SPRITES__",data.sprites);
  layer.replaceChildren(frame);frame.focus()
- }catch{status.replaceChildren("Não foi possível abrir a cena. Confira a conexão e o Rank Ômega.",cancel)}
+ }catch{status.replaceChildren("Não foi possível abrir a cena. Confira a conexão e a permissão para a fase de testes.",cancel)}
 }
