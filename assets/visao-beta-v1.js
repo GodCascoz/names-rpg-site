@@ -142,7 +142,7 @@ function mundoInicio(client,user){
  function ready(){
  if(document.querySelector('dialog[open]')||player.hidden||document.querySelector('#loader')?.getClientRects().length){setTimeout(ready,1800);return}
  const d=pop('Complete sua ficha','Qual é a altura de cada personagem em centímetros?'),entries=[];
- for(const f of faltam){const row=node('label',f.alias),input=node('input');input.type='number';input.min=30;input.max=500;input.placeholder='170';input.required=true;row.append(input);entries.push([f,input]);d.append(row)}
+ for(const f of faltam){const row=node('label',f.alias),input=node('input');input.type='number';input.min=30;input.max=3000;input.placeholder='170';input.required=true;row.append(input);entries.push([f,input]);d.append(row)}
  const note=node('p'),save=action('Salvar',async()=>{if(entries.some(([,i])=>!i.reportValidity()))return;save.disabled=true;try{for(const [f,i] of entries){const r=await client.rpc('preferencias_ficha',{p:{id:f.id,cm:+i.value}});if(r.error)throw r.error}d.close()}catch{note.textContent='Não foi possível salvar. Confira os valores.'}finally{save.disabled=false}});
  d.append(note,save,action('Agora não',()=>d.close()))
  }
