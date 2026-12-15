@@ -52,10 +52,10 @@ export async function previewClient(client,user){
 export async function openLab(client,trade,art,startTrade=false){
  if(client.previewBeta||document.querySelector("#lab-omega"))return;
  const layer=document.createElement("dialog"),status=document.createElement("div"),cancel=document.createElement("button");
- layer.id="lab-omega";layer.setAttribute("aria-label","Instituto Babilônia · Cena experimental");
- status.textContent="Abrindo a Biblioteca dos Mundos…";cancel.textContent="Voltar à Administração";cancel.onclick=()=>layer.close();status.append(cancel);layer.append(status);document.body.append(layer);
+ layer.id="lab-omega";layer.setAttribute("aria-label","N.A.M.E.S · Modo jogador");
+ status.textContent="Abrindo Midtown · Nova York…";cancel.textContent="Voltar ao site";cancel.onclick=()=>layer.close();status.append(cancel);layer.append(status);document.body.append(layer);
  const frame=document.createElement("iframe");
- frame.title="Instituto Babilônia · A página ausente";frame.sandbox="allow-scripts";frame.setAttribute("data-lenis-prevent","");
+ frame.title="Nova York · Modo jogador";frame.sandbox="allow-scripts";frame.setAttribute("data-lenis-prevent","");
  const exit=e=>{if(e.source===frame.contentWindow&&e.data==="fechar-babilonia")layer.close()};
  addEventListener("message",exit);
  let tab=null;
