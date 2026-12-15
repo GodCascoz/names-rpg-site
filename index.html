@@ -10,8 +10,8 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="importmap">{"imports":{"./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js","./assets/reading-eiN0YSCm.js":"./assets/leitura-ias-134a.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-ias-134a.js","./assets/index-DF1uFrdi.js":"./assets/inicio-ias-134a.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js"}}</script>
-    <script type="module" crossorigin src="./assets/inicio-ias-134a.js"></script>
+    <script type="importmap">{"imports":{"./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-beta-v1.js","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js","./assets/registros-ias-134a.js":"./assets/registros-beta-v1.js","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js"}}</script>
+    <script type="module" crossorigin src="./assets/inicio-beta-v1.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B2WLSP9Y.css">
     <link rel="stylesheet" href="./assets/areas-celestiais-v1.css">
     <script type="module" src="./assets/areas-celestiais-v1.js"></script>
@@ -32,6 +32,18 @@ nav.encyclopedia-nav{height:auto}
 .codex-library .names-card-filter [aria-pressed=true]{border-color:#85e6fc;color:#cbf6ff;box-shadow:inset 0 0 14px #52bfdf44;background:#153243}
 .codex-library fieldset[hidden]{display:none!important}
 .encyclopedia-nav .encyclopedia-tab[data-section=ias]{order:0;min-width:4rem}
+.beta-bar,#beta-notice{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;padding:.5rem .9rem;color:#baf8ec;background:linear-gradient(120deg,#103130fa,#171426fc);border:1px solid #85cebf99;border-radius:10px;font:600 .79rem/1.35 var(--ui,sans-serif);box-shadow:0 4px 20px #09051170;text-align:center}
+body>.beta-bar,#beta-notice{position:fixed;z-index:9999;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw}
+body:has(#records[open])>.beta-bar{display:none}
+.beta-bar span:before{content:"✦";margin-right:.45em;color:#ffe3ad}
+.beta-bar button,#lab-omega button{font:inherit;color:#ffe4b3;cursor:pointer;padding:.48rem .75rem;border-radius:6px;background:#251e2a;border:1px solid #cda573}
+.beta-bar button:hover,.beta-bar button:focus-visible{background:#443448;outline:1px solid #f8d28e}
+#records .beta-bar{margin:.25rem .45rem .5rem;justify-content:space-between}
+#beta-notice{bottom:6.5rem;max-width:min(90vw,420px);color:#ffe4b3;pointer-events:none}
+@media(max-width:560px){#records .beta-bar,.beta-bar{justify-content:center;gap:.28rem;font-size:.74rem}.beta-bar button{min-height:36px}body:has(>.beta-bar) #folio{padding-bottom:7rem}}
+#lab-omega{margin:0;inset:0;max-height:none;max-width:none;width:100%;height:100dvh;border:0;padding:0;background:#080e18;color:#ffe9bb}
+#lab-omega iframe{display:block;width:100%;height:100%;border:none}
+#lab-omega>div{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5em}
 </style></head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
