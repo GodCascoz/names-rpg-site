@@ -152,7 +152,8 @@
  & .ameaca-painel {margin:0 0 .75rem;color:#fae9cc;text-align:left}
  & .ameaca-painel h4{font:600 1.24rem/1.3 var(--display);margin:0 0 .7rem}
  & .ameaca-painel ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;padding:0;margin:0;list-style:none}
- & .ameaca-painel li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.28rem .25rem;text-align:left;padding:.7rem .8rem;background:linear-gradient(120deg,color-mix(in srgb,var(--tom) 13%,#14111b),#100f18);border:1px solid color-mix(in srgb,var(--tom) 42%,transparent);border-left:3px solid var(--tom);border-radius:3px 12px;position:relative;isolation:isolate;overflow:hidden}
+ & .ameaca-painel li{min-width:0;list-style:none}
+ & .ameaca-painel .ameaca-filtro{width:100%;height:100%;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.28rem .25rem;text-align:left;padding:.7rem .8rem;background:linear-gradient(120deg,color-mix(in srgb,var(--tom) 13%,#14111b),#100f18);border:1px solid color-mix(in srgb,var(--tom) 42%,transparent);border-left:3px solid var(--tom);border-radius:3px 12px;position:relative;isolation:isolate;overflow:hidden}
  & .ameaca-painel strong{grid-column:1;color:var(--tom);font:600 clamp(.78rem,1.16vw,1.1rem)/1.24 var(--display)}
  & .ameaca-painel li span,& .ameaca-painel small{font:500 .78rem/1.32 var(--ui);color:#ded1c5}
  & .ameaca-painel small{display:block;margin:.52rem 0 0}
@@ -164,7 +165,7 @@
 
  @container galeria (max-width:53rem){
  & .ameaca-painel ol{grid-template-columns:1fr;gap:.26rem}
- & .ameaca-painel li{grid-template-columns:1fr 2rem;padding:.4rem .64rem;gap:.36rem}
+ & .ameaca-painel .ameaca-filtro{grid-template-columns:1fr 2rem;padding:.4rem .64rem;gap:.36rem}
  & .ameaca-painel strong{grid-column:auto;font-size:.94rem}
  & .ameaca-painel b{text-align:right;font-size:1rem}
  & .ameaca-painel li span{font-size:.72rem}
@@ -192,3 +193,9 @@
 #ranking-narrativo::backdrop{background:#060513b8;backdrop-filter:blur(5px)}
 #ranking-narrativo p{font-size:.93rem}
 #ranking-narrativo h2{font-size:clamp(1.5rem,4vw,2rem)}
+
+#records .ameaca-painel h4{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;min-height:2.2rem}
+#records .ameaca-painel .ameaca-filtro:hover,#records .ameaca-painel .ameaca-filtro:focus-visible{border-color:var(--tom);box-shadow:0 0 .6rem color-mix(in srgb,var(--tom) 20%,transparent)}
+#records .ameaca-painel .ameaca-filtro[aria-pressed=true]{border-color:var(--tom);background:linear-gradient(110deg,color-mix(in srgb,var(--tom) 33%,#16121e),#17101b);box-shadow:inset 0 -3px var(--tom)}
+#records .ameaca-painel .ameaca-filtro[aria-pressed=true] b:before{content:"✓ ";font:600 .8rem var(--ui);color:var(--tom)}
+#records .limpar-ameaca{background:#211b27;border:1px solid #b78d60;border-radius:3px 9px;color:#ffdb9e;font:600 .8rem/1.4 var(--ui);padding:.42rem .7rem;cursor:pointer}
