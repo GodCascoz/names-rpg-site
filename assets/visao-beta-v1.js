@@ -121,7 +121,58 @@ function mundoInicio(client,user){
  const records=document.querySelector('#records');
  let entering=false,timer;
  function finish(){entering=false;clearTimeout(timer);records.classList.remove('abrindo-mundo');home.disabled=false;home.lastChild.textContent='Mundo de Batalha'}
+
+// A fábrica usa apenas as fichas da sessão autenticada.
+async function abrirFabrica(){
+ if(document.getElementById('fabrica-pessoal')||client.previewBeta)return;
+ const layer=node('dialog'),frame=node('iframe'),status=node('p','Abrindo a fábrica…');
+ layer.id='fabrica-pessoal';layer.style.cssText='position:fixed;margin:auto;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#07191e;color:#dceeea;border:0;padding:0;overflow:hidden';
+ frame.title='Fábrica de Avatares';frame.style.cssText='width:100%;height:100%;border:0';frame.setAttribute('sandbox','allow-scripts allow-downloads');
+ const close=action('Voltar',()=>layer.close());layer.append(status,close);document.body.append(layer);layer.showModal();
+ async function receive(e){
+ if(e.source!==frame.contentWindow||!layer.open)return;
+ if(e.data==='fechar-fabrica'){layer.close();return}
+ if(e.data?.channel!=='fabrica'||!['fila','importar'].includes(e.data.op)||!e.ports[0])return;
+ const port=e.ports[0];
+ try{const {data,error}=await client.rpc('fabrica_personagem',{p:{...e.data.body,op:e.data.op}});
+ if(error)throw error;port.postMessage(data)}
+ catch{port.postMessage({problem:'Não foi possível conectar a fábrica. Verifique sua sessão e tente novamente.'})}
+ finally{port.close()}
+ }
+ layer.onclose=()=>{removeEventListener('message',receive);layer.remove()};
+ try{
+ const {data,error}=await client.rpc('fabrica_personagem',{p:{op:'abrir'}});
+ if(!layer.open)return;if(error||!data?.app)throw Error();
+ addEventListener('message',receive);frame.srcdoc='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><script>'+data.app+'</script></body></html>';
+ layer.replaceChildren(frame);frame.focus()
+ }catch{status.textContent='Não foi possível abrir a fábrica. Confira o login e tente novamente.'}
+}
+function factoryNav(){
+ try{if(client.previewBeta||sessionStorage.getItem(key)===user)return}catch{return}
+ const nav=records.querySelector('.records-player .records-workspace-nav');
+ if(nav&&!nav.querySelector('[data-fabrica]')){
+ const b=action('Fábrica de Avatares',abrirFabrica);b.className='celestial-button';b.dataset.fabrica='1';nav.append(b)
+ }
+ const admin=records.querySelector('.records-administration .records-workspace-nav');
+ if(admin&&!admin.dataset.revisao){
+ admin.dataset.revisao='1';
+ client.rpc('revisao_fichas_dezembro',{confirmar:false}).then(({data})=>{
+ if(!data?.pendente||!admin.isConnected)return;
+ const b=action('Revisar poderes de dezembro',()=>{
+ const d=pop('Atualizar quatro fichas','Alice Werberich, Maxine Shaw, Luran e Francis Brancht. Aplicar os 33 registros do expositor, aprovar as duas habilidades de espécie de Maxine e incluir a condição Matriarca Celestial de Luran?');
+ const info=node('p'),apply=action('Aplicar atualização',async()=>{
+ apply.disabled=true;info.textContent='Salvando…';
+ try{const {data,error}=await client.rpc('revisao_fichas_dezembro',{confirmar:true});if(error||!data?.ok)throw error||Error();info.textContent='Quatro fichas atualizadas.';apply.remove();b.remove()}
+ catch(err){info.textContent=err.message||'Não foi possível publicar.';apply.disabled=false}
+ });
+ d.append(info,apply,action('Fechar',()=>d.close()))
+ });b.className='celestial-button';admin.append(b)
+ }).catch(()=>{})
+ }
+}
+
  function redraw(){
+ factoryNav();
  home.hidden=player.hidden;
  const nav=records.querySelector('.records-player .records-workspace-nav');
  const buttons=records.querySelectorAll('.records-workspace-nav button');
@@ -138,7 +189,7 @@ function mundoInicio(client,user){
  }
  new MutationObserver(redraw).observe(records,{subtree:true,childList:true});
  new MutationObserver(redraw).observe(player,{attributes:true,attributeFilter:['hidden']});redraw();
- records.addEventListener('close',finish);
+ records.addEventListener('close',finish);factoryNav();
  async function altura(){
  if(!user||sessionStorage.getItem(key)===user)return;
  const {data,error}=await client.rpc('preferencias_ficha',{p:{}});
