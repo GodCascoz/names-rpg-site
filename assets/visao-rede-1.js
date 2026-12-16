@@ -76,7 +76,25 @@ export async function openLab(client,trade,art,startTrade=false){
   }catch{port.postMessage({error:true})}finally{port.close()}
  };
  addEventListener("message",avatars);
- layer.onclose=()=>{if(tab)Promise.resolve(client.rpc('sincronizar_ensaio',{p:{tab,leave:true}})).catch(()=>{});removeEventListener("message",avatars);removeEventListener("message",exit);layer.remove()};
+ const mobileWindow=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1100px), (max-height:500px) and (max-width:980px)'),viewport=window.visualViewport;
+ let viewFrame=0,lastSize='';
+ function resizeWindow(){
+  viewFrame=0;
+  if(!mobileWindow.matches||!viewport){
+   if(lastSize){for(const property of ['inset','margin','width','height','max-width','max-height','min-height','transform'])layer.style.removeProperty(property);frame.style.removeProperty('height');lastSize=''}
+   return
+  }
+  if(viewport.scale>1.02)return;
+  const x=Math.round(viewport.offsetLeft),y=Math.round(viewport.offsetTop),w=Math.round(viewport.width),h=Math.round(viewport.height);
+  const size=[x,y,w,h].join();if(h<140||size===lastSize)return;lastSize=size;
+  for(const [key,val] of Object.entries({inset:y+'px auto auto '+x+'px',margin:'0',transform:'none','max-width':'none','max-height':'none','min-height':'0',height:h+'px',width:w+'px'}))layer.style.setProperty(key,val,'important');
+  frame.style.setProperty('height','100%','important')
+ }
+ const queueView=()=>{if(!viewFrame)viewFrame=requestAnimationFrame(resizeWindow)};
+ const watch=[[window,'resize'],[viewport,'resize'],[viewport,'scroll'],[mobileWindow,'change']];
+ for(const [target,type] of watch)target?.addEventListener(type,queueView);
+ resizeWindow();
+ layer.onclose=()=>{cancelAnimationFrame(viewFrame);for(const [target,type] of watch)target?.removeEventListener(type,queueView);if(tab)Promise.resolve(client.rpc('sincronizar_ensaio',{p:{tab,leave:true}})).catch(()=>{});removeEventListener("message",avatars);removeEventListener("message",exit);layer.remove()};
  layer.showModal();
  try{
  const {data,error}=await client.rpc("abrir_laboratorio_omega");
