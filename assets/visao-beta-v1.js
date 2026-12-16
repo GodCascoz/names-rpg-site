@@ -147,8 +147,87 @@ async function abrirFabrica(){
  layer.replaceChildren(frame);frame.focus()
  }catch{status.textContent='Não foi possível abrir a fábrica. Confira o login e tente novamente.'}
 }
+async function editarCondicoes(){
+ const d=pop('Condições e moralidade',''),status=d.querySelector('p'),top=node('div'),panel=node('div');
+ d.style.width='min(670px,94vw)';d.style.maxHeight='91dvh';d.style.overscrollBehavior='contain';d.setAttribute('data-lenis-prevent','');
+ const style=node('style');d.classList.add('omega-editor');
+ style.textContent=`.omega-editor label{display:block;font:14px/1.45 system-ui;color:#a5e8d4}.omega-editor :is(input,select,textarea){display:block;box-sizing:border-box;margin-top:5px;width:100%;padding:10px;border:1px solid #40625e;border-radius:8px;color:#f2f4e7;background:#0c2027;font:16px/1.4 system-ui}.omega-editor textarea{resize:vertical;min-height:92px}.omega-editor .ed-actions{position:sticky;bottom:-24px;padding:9px 0;background:#111c24;border-top:1px solid #385354}.omega-editor button{white-space:normal;height:auto;min-height:40px}.omega-editor p{font:14px/1.45 system-ui}.omega-editor strong{color:#ffe3ae}.omega-editor .ed-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.omega-editor button:disabled{opacity:.55}`;
+ const close=action('Fechar',()=>d.close());d.append(style,top,panel,close);status.setAttribute('role','status');status.textContent='Lendo fichas…';
+ let dirty=false,loading=false;
+ const discard=()=>!dirty||confirm('Descartar as alterações ainda não salvas?');
+ d.oncancel=e=>{if(loading||!discard())e.preventDefault()};
+ close.onclick=()=>{if(!loading&&discard())d.close()};
+ function field(root,label,element){const l=node('label',label);l.append(element);root.append(l);return element}
+ function list(root,label,options){const x=field(root,label,node('select'));for(const [v,t] of options)x.add(new Option(t,v));return x}
+ const message=e=>e?.message||'Não foi possível concluir. Verifique a conexão.';
+ try{
+ const {data,error}=await client.rpc('editar_condicoes_omega',{p:{op:'menu'}});if(error)throw error;
+ const {fichas,modelos}=data;
+ if(!fichas.length){status.textContent='Nenhuma ficha encontrada.';return}
+ status.textContent='Edite a condição individual. Os modelos gerais e os registros de RP são preservados.';
+ const fichasBox=list(top,'Personagem',fichas.map(v=>[v.id,v.nome]));
+ const slot=node('div');top.append(slot);let atual,registro;
+ async function loadFicha(){
+ const id=fichasBox.value;if(!discard()){fichasBox.value=atual;return}
+ dirty=false;atual=id;loading=true;fichasBox.disabled=true;slot.replaceChildren();panel.textContent='Consultando condições…';
+ try{const r=await client.rpc('condicoes_ficha',{p_ficha:id});if(r.error)throw r.error;show(r.data)}
+ catch(e){panel.textContent=message(e);panel.append(action('Tentar novamente',loadFicha))}
+ finally{fichasBox.disabled=false;loading=false}
+ }
+ function show(rows,focus){
+ slot.replaceChildren();panel.replaceChildren();
+ if(!rows.length){panel.textContent='Nenhuma condição nesta ficha. Use a aba Condições do personagem para criar a primeira.';return}
+ const choose=list(slot,'Condição',rows.map(v=>[v.id,(v.moralidade?v.moralidade+' · ':'')+v.titulo+(v.resolvida?' • Resolvida':'')]));
+ if(focus)choose.value=focus;
+ function edit(){
+ if(!discard()){choose.value=registro;return}
+ dirty=false;registro=choose.value;const c=rows.find(v=>v.id===registro);panel.replaceChildren();
+ const form=node('form'),controls={},note=node('p'),bar=node('div');panel.append(form);
+ form.oninput=()=>dirty=true;form.onchange=()=>dirty=true;
+ let moral;
+ if(c.moralidade){
+ moral=list(form,'Moralidade',modelos.map(m=>[m.moralidade,m.moralidade]));moral.value=c.moralidade;
+ const hint=node('p','Trocar a moralidade mantém o texto atual. Para usar os efeitos da nova reputação, aplique o modelo antes de salvar.');
+ const apply=action('Aplicar modelo de moralidade',()=>{
+ if(!confirm('Substituir os textos e o símbolo pelo modelo escolhido? O acompanhamento será preservado.'))return;
+ const m=modelos.find(v=>v.moralidade===moral.value);
+ for(const k of ['titulo','acontecimento','positivo','negativo','resolucao','icone'])controls[k].value=m[k]||'';
+ controls.duracao.value='Até o mestre reconhecer uma mudança de reputação';dirty=true
+ });form.append(hint,apply)
+ }
+ const pair=node('div');pair.className='ed-split';form.append(pair);
+ controls.icone=list(pair,'Símbolo',Object.entries({star:'Estrela',eternidade:'Eternidade',infinito:'Infinito',tribunal:'Tribunal',morte:'Morte',portal:'Portal',eclipse:'Eclipse',chama:'Chama',olho:'Olho',cristal:'Cristal',asas:'Asas',vinculo:'Vínculo'}));controls.icone.value=c.icone;
+ const state=list(pair,'Estado',[['false','Ativa'],['true','Resolvida']]);state.value=String(c.resolvida);
+ for(const [k,label,max] of [['titulo','Nome da condição',90],['acontecimento','Acontecimento e consequência',500],['positivo','Efeito positivo',1500],['negativo','Efeito negativo',1500],['duracao','Duração',120],['resolucao','Como resolver',1500],['acompanhamento','Acompanhamento do mestre',2000]]){
+ const x=field(form,label,node(max>120?'textarea':'input'));controls[k]=x;x.value=c[k]||'';x.maxLength=max;x.required=!['positivo','negativo','acompanhamento'].includes(k)
+ }
+ form.append(node('p','Registros de RP aprovados · '+(c.aprovados||0)));
+ bar.className='ed-actions';note.setAttribute('role','status');const save=node('button','Salvar na ficha');save.type='submit';save.className='account-button';
+ const back=action('Fechar',()=>close.click());bar.append(note,save,back);form.append(bar);
+ if(focus===c.id)note.textContent='Condição salva na ficha.';
+ form.onsubmit=async e=>{
+ e.preventDefault();if(loading)return;
+ const payload=Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value.trim()]));
+ if(!payload.positivo&&!payload.negativo){note.textContent='Informe pelo menos um efeito.';return}
+ if(moral&&moral.value!==c.moralidade&&!confirm('Alterar a moralidade de '+c.moralidade+' para '+moral.value+' nesta ficha?'))return;
+ const inputs=[...d.querySelectorAll('button,input,select,textarea')];inputs.forEach(x=>x.disabled=true);loading=true;note.textContent='Salvando…';
+ try{
+ const r=await client.rpc('editar_condicoes_omega',{p:{...payload,op:'editar',id:c.id,ficha:atual,versao:c.versao,resolvida:state.value==='true',moralidade:moral?.value||null}});
+ if(r.error)throw r.error;dirty=false;show(r.data,c.id);status.textContent='Condição salva em '+fichasBox.selectedOptions[0].textContent+'.';d.scrollTop=0
+ }catch(e){note.textContent=message(e)}finally{loading=false;inputs.forEach(x=>x.disabled=false)}
+ };
+ }
+ choose.onchange=edit;edit()
+ }
+ fichasBox.onchange=loadFicha;await loadFicha()
+ }catch(e){status.textContent=message(e)}
+}
 function factoryNav(){
  try{if(client.previewBeta||sessionStorage.getItem(key)===user)return}catch{return}
+ const adm=records.querySelector('.records-administration .records-workspace-nav');
+ if(adm&&!adm.querySelector('[data-editar-condicoes]')){
+ const b=action('Condições e moralidade',editarCondicoes);b.className='celestial-button';b.dataset.editarCondicoes='1';adm.append(b)
+ }
  const nav=records.querySelector('.records-player .records-workspace-nav');
  if(nav&&!nav.querySelector('[data-fabrica]')){
  const b=action('Fábrica de Avatares',abrirFabrica);b.className='celestial-button';b.dataset.fabrica='1';nav.append(b)
