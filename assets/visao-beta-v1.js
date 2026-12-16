@@ -153,22 +153,7 @@ function factoryNav(){
  if(nav&&!nav.querySelector('[data-fabrica]')){
  const b=action('Fábrica de Avatares',abrirFabrica);b.className='celestial-button';b.dataset.fabrica='1';nav.append(b)
  }
- const admin=records.querySelector('.records-administration .records-workspace-nav');
- if(admin&&!admin.dataset.revisao){
- admin.dataset.revisao='1';
- client.rpc('revisao_fichas_dezembro',{confirmar:false}).then(({data})=>{
- if(!data?.pendente||!admin.isConnected)return;
- const b=action('Revisar poderes de dezembro',()=>{
- const d=pop('Atualizar quatro fichas','Alice Werberich, Maxine Shaw, Luran e Francis Brancht. Aplicar os 33 registros do expositor, aprovar as duas habilidades de espécie de Maxine e incluir a condição Matriarca Celestial de Luran?');
- const info=node('p'),apply=action('Aplicar atualização',async()=>{
- apply.disabled=true;info.textContent='Salvando…';
- try{const {data,error}=await client.rpc('revisao_fichas_dezembro',{confirmar:true});if(error||!data?.ok)throw error||Error();info.textContent='Quatro fichas atualizadas.';apply.remove();b.remove()}
- catch(err){info.textContent=err.message||'Não foi possível publicar.';apply.disabled=false}
- });
- d.append(info,apply,action('Fechar',()=>d.close()))
- });b.className='celestial-button';admin.append(b)
- }).catch(()=>{})
- }
+
 }
 
  function redraw(){
