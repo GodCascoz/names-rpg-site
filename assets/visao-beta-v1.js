@@ -222,11 +222,31 @@ async function editarCondicoes(){
  fichasBox.onchange=loadFicha;await loadFicha()
  }catch(e){status.textContent=message(e)}
 }
+async function conferirEscalas(){
+ const d=pop('Escalas das fichas','Consultando os impactos por fonte…'),msg=d.querySelector('p'),box=node('div'),close=action('Fechar',()=>d.close()),save=action('Aplicar escalas revisadas',()=>run(true));
+ d.style.width='min(610px,92vw)';d.setAttribute('data-lenis-prevent','');save.hidden=true;d.append(save,close,box);
+ async function run(apply){
+ save.disabled=true;
+ try{
+ const {data,error}=await client.rpc('revisar_escalas_fichas',{aplicar:apply});if(error)throw error;
+ box.replaceChildren();let pending=data.filter(x=>x.pendente).length;
+ msg.textContent=(apply?'Escalas salvas. ':'')+(pending?pending+' fichas com ajustes revisados. A aplicação preserva as descrições e os níveis dos personagens.':'Escalas registradas por fonte. A base da espécie é calculada na ficha.');
+ save.hidden=!pending;
+ for(const row of data){
+ const card=node('details'),sum=node('summary',row.nome+' · '+(row.pendente?'Revisar':row.total+' impactos'));sum.style.cssText='cursor:pointer;color:#ffe2ae;padding:12px 0;border-top:1px solid #315052';
+ card.append(sum);if(!row.total)card.append(node('p','Sem impactos individuais registrados.'));
+ for(const item of row.fontes||[]){card.append(node('strong',item.titulo));for(const e of item.escalas||[])card.append(node('p',[e.categoria,['','I','II','III','IV','V','VI','VII','VIII'][e.nivel],e.modo,e.condicao,e.detalhe].filter(Boolean).join(' · ')))}
+ box.append(card)
+ }
+ }catch(e){msg.textContent=e.message||'Não foi possível conferir as escalas.'}finally{save.disabled=false}
+ }
+ await run(false)
+}
 function factoryNav(){
  try{if(client.previewBeta||sessionStorage.getItem(key)===user)return}catch{return}
  const adm=records.querySelector('.records-administration .records-workspace-nav');
  if(adm&&!adm.querySelector('[data-editar-condicoes]')){
- const b=action('Condições e moralidade',editarCondicoes);b.className='celestial-button';b.dataset.editarCondicoes='1';adm.append(b)
+ const b=action('Condições e moralidade',editarCondicoes);b.className='celestial-button';b.dataset.editarCondicoes='1';const es=action('Escalas das fichas',conferirEscalas);es.className='celestial-button';adm.append(b,es)
  }
  const nav=records.querySelector('.records-player .records-workspace-nav');
  if(nav&&!nav.querySelector('[data-fabrica]')){
