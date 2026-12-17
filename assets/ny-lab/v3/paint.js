@@ -1,4 +1,4 @@
-import {foot,seatPose} from './support.js';
+import {foot,seatPose} from './support.js?v=3.3';
 
 function oval(ctx,x,y,rx,ry,color){
  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fill();

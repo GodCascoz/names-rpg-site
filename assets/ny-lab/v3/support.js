@@ -1,3 +1,4 @@
+import {match,rigSupport} from './gait.js';
 import {C,S} from '../v2/district.js';
 
 // Sole centres in a 150-unit upright reference, sampled from the original walk.
@@ -28,7 +29,12 @@ const profiles={
 };
 // Fit one ground point per stance, centred around the original sprite pivot.
 // Only contact coordinates are reflected. The eight directional images stay intact.
-export function supportFor(key){
+export function supportFor(key,rigged=false){
+ if(rigged){
+  const {step,contacts}=rigSupport(key);
+  const {seat,back}=profiles[key];
+  return {seat,back,contacts,step,cycle:8*C*step/150,rigged:true};
+ }
  const {step,seat,back,swap,tracks}=profiles[key];
  const contacts=Array.from({length:8},(_,d)=>{
   const a=d*Math.PI/4,mirror=d>4,points=tracks[mirror?8-d:d];
@@ -44,7 +50,19 @@ export function supportFor(key){
 }
 export function foot(actor,d){
  const u=actor.phase*8;
- const p=actor.support.contacts[d][Math.floor(u)];
+ const seq=actor.support.contacts[d];
+ if(!actor.rehearsal&&actor.model.key==='morrigan'){
+  const {frame,drop}=match[Math.floor(u%4*32)];
+  const base=u>=4?4:0;
+  const planted=seq[base+Math.min(3,frame)];
+  // In double support keep measuring the trailing boot, not the new heel.
+  const extra=frame===4?1:0;
+  const x=planted.x-extra*planted.dx,y=planted.y-extra*planted.dy;
+  const follow=.022*Math.sin(Math.PI*(u%4)/2),angle=d*Math.PI/4;
+  return {x:x/150,y:y/150,shiftX:-Math.sin(angle)*follow,
+   shiftY:Math.cos(angle)*S*follow+drop};
+ }
+ const p=seq[Math.floor(u)];
  // Cancel subframe drift only at the calibrated pace. Never shift collisions.
  const t=2-u%4;
  const dx=actor.strideX??p.dx,dy=actor.strideY??p.dy;

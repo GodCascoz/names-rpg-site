@@ -1,5 +1,7 @@
 import {ppm} from '../v2/district.js';
-import {supportFor} from './support.js';
+import {supportFor} from './support.js?v=3.3';
+import {walkIndex} from './gait.js';
+import strides from './stride-frames.js';
 export const models={
  axoloteu:{key:'axoloteu',name:'Axoloteu',meters:1.20,color:'#78f5ea'},
  axio:{key:'axio',name:'Dr. Axio',meters:1.20,color:'#8abfff'},
@@ -13,9 +15,10 @@ const next={sit:'sit_idle',lie:'lie_idle',get_up:'idle',stand_up:'idle',takeoff:
 const up={sit_idle:'stand_up',lie_idle:'get_up'};
 const duration={wave:8/9,cast:1.4,surprise:1,hero:2};
 export class Avatar {
- constructor(atlas,model){
+ constructor(atlas,model,rigged=true){
   this.atlas=atlas;this.model=model;
-  this.support=supportFor(model.key);this.rehearsal=false;
+  this.strideFrames=rigged&&strides[model.key];
+  this.support=supportFor(model.key,!!this.strideFrames);this.rehearsal=false;
   this.pose='idle';this.state='idle';this.action=null;
   this.aura=false;this.running=false;this.z=0;this.time=0;this.phase=0;
   this.actTime=0;this.moving=false;
@@ -92,7 +95,10 @@ export class Avatar {
   if(ground&&this.action==='hero')clip='takeoff';
   const [fps,seq]=this.atlas.clips[clip],frames=seq[direction];
   let i=Math.floor(this.time*fps)%frames.length;
-  if(this.moving)i=Math.floor(this.phase*frames.length);
+  if(this.moving&&clip==='walk'){
+   i=walkIndex(this);
+   if(this.strideFrames)return [this.atlas.sheets,...this.strideFrames[direction][i]];
+  }else if(this.moving)i=Math.floor(this.phase*frames.length);
   else if(ground&&this.action){
    const t=this.actTime/duration[this.action];
    i=this.action==='wave'?Math.floor(t*frames.length):
@@ -105,13 +111,21 @@ export class Avatar {
 export async function loadModel(key){
  if(!Object.hasOwn(models,key))throw Error('Avatar inválido');
  const {default:atlas}=await import('./'+key+'.js');
- const images=await Promise.all(Array.from({length:atlas.sheets},async (_,i)=>{
+ const decode=async file=>{
   const img=new Image();
-  img.src=new URL(key+'-'+i+'.webp',import.meta.url);
+  img.src=new URL(file,import.meta.url);
   await img.decode();
   return img;
+ };
+ // Decode the additional sheet alongside the original textures. A missing
+ // sheet must also restore the original contact coordinates and cadence.
+ const tasks=Array.from({length:atlas.sheets},(_,i)=>decode(key+'-'+i+'.webp'));
+ if(strides[key])tasks.push(decode(key+'-stride.webp').catch(()=>{
+  console.warn('Passada original ativa para '+models[key].name);
+  return null;
  }));
- const avatar=new Avatar(atlas,models[key]);
+ const images=(await Promise.all(tasks)).filter(Boolean);
+ const avatar=new Avatar(atlas,models[key],images.length>atlas.sheets);
  avatar.images=images;
  return avatar;
 }
