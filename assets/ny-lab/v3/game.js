@@ -1,5 +1,5 @@
-import {loadModel,labels,directions} from './avatar.js';
-import {paint as sprite} from './paint.js';
+import {loadModel,labels,directions} from './avatar.js?v=3.1';
+import {paint as sprite} from './paint.js?v=3.1';
 import {Walker,MotionClock} from '../v2/movement.js';
 import {height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
@@ -29,6 +29,10 @@ function turn(by){
 }
 $('#prev').onclick=()=>turn(-1);
 $('#next').onclick=()=>turn(1);
+function syncPace(){
+ $('[data-act="run"]').setAttribute('aria-pressed',String(actor.running));
+ $('[data-act="rehearse"]')?.setAttribute('aria-pressed',String(actor.rehearsal));
+}
 function stop(){
  keys.clear();hero.route=[];task=null;routeStart=null;routeTime='';
  hero.moving=false;clock.reset(performance.now());
@@ -48,7 +52,7 @@ async function switchModel(){
  try{
   const fresh=await loadModel(key);
   stop();actor=fresh;selected=key;previous=performance.now();
-  $('[data-act="run"]').setAttribute('aria-pressed','false');
+  syncPace();
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
   center();dismiss();
  }catch(e){
@@ -67,9 +71,9 @@ for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
  if(!actor.command(name,{floor:flat(),flight:true,ceiling:3.6})){
   say(flat()?'Conclua a ação, levante ou pouse primeiro.':'Procure um trecho plano.');return;
  }
- if(name==='run'||name==='aura'){
-  button.setAttribute('aria-pressed',String(name==='run'?actor.running:actor.aura));
- }else if(name!=='cast'||actor.pose!=='hover')stop();
+ if(name==='run'||name==='rehearse')syncPace();
+ else if(name==='aura')button.setAttribute('aria-pressed',String(actor.aura));
+ else if(name!=='cast'||actor.pose!=='hover')stop();
  dismiss();
 };
 function follow(b){camera.follow=b;$('#follow').setAttribute('aria-pressed',String(b))}
@@ -224,7 +228,7 @@ function drawHero(t){
   preview.clearRect(0,0,432,328);
   const lying=['lie','lie_idle','get_up'].includes(actor.pose);
   sprite(preview,actor,hero.direction,216,lying?211:266,lying?181:199,t);
-  const text=(actor.action?(actor.state==='idle'?'':labels[actor.state]+' + ')+labels[actor.action]:labels[actor.state])+' · '+directions[hero.direction]+' · '+actor.model.meters.toFixed(2).replace('.',',')+' m';
+  const text=(actor.rehearsal&&actor.state==='walk'?'Ensaio':actor.action?(actor.state==='idle'?'':labels[actor.state]+' + ')+labels[actor.action]:labels[actor.state])+' · '+directions[hero.direction]+' · '+actor.model.meters.toFixed(2).replace('.',',')+' m';
   if(state.textContent!==text)state.textContent=text;
   const label=actor.pose==='hover'||actor.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
@@ -284,7 +288,7 @@ function updateMotion(now){
  const start=hero.pos;
  if(!ready||!actor.ready){clock.reset(now);hero.moving=false}
  else clock.advance(now,x,y);
- actor.animate(hero.moving,hero.pos===start?0:dist(start,hero.pos));
+ actor.animate(hero.moving,hero.pos===start?0:dist(start,hero.pos),start,hero.pos);
  if(!hero.route.length&&routeStart!==null){
   routeTime=' · '+((now-routeStart)/1000).toFixed(2).replace('.',',')+' s';
   routeStart=null;

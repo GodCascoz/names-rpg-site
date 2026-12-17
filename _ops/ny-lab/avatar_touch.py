@@ -11,7 +11,7 @@ with sync_playwright() as p:
  t.on('console',lambda m: errors.append(m.text[:225]) if m.type in ['warning','error'] else None)
  slow=[]
  def mock(r):
-  f=r.request.url.split('/names-rpg-site/')[-1]
+  f=r.request.url.split('/names-rpg-site/')[-1].split('?')[0]
   if f.startswith('assets/supabase-'):r.fulfill(body="""export const isDiscord=()=>true; export const createRecordsClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:'test'}}}}),getUser:async()=>({data:{user:{id:'test'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:()=>({abortSignal:async()=>({data:{version:1,uid:'test',access:'omega',ttl:60,briefing:'Teste'}})})})""",content_type='text/javascript')
   elif f.endswith('/axio-0.webp'):slow.append((r,osroot/f))
   elif f=='homologacao.html' or f.startswith(('assets/ny-lab/v2/','assets/ny-lab/v3/')):r.fulfill(path=osroot/f,headers={'access-control-allow-origin':'*'})
@@ -58,7 +58,12 @@ with sync_playwright() as p:
   t.keyboard.down('d');has('Voar + Conjurar');t.keyboard.up('d');has('Pairar')
   t.keyboard.down('a');t.wait_for_timeout(105);t.keyboard.up('a')
   act('flight');has('Parado')
+  act('rehearse')
+  slow_mode=f.locator('[data-act="rehearse"]')
+  assert slow_mode.get_attribute('aria-pressed')=='true'
+  t.keyboard.down('d');has('Ensaio');t.keyboard.up('d');has('Parado')
   act('run')
+  assert slow_mode.get_attribute('aria-pressed')=='false'
   t.keyboard.down('a');has('Correr');t.keyboard.up('a')
   act('run');has('Parado')
   print(f.locator('#state').inner_text())
