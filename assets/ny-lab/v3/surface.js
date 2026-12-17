@@ -4,7 +4,7 @@ export function surface(){
  frame.referrerPolicy='no-referrer';
  frame.title='Greenwich Village · Fase 3';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js',import.meta.url);
+ const src=new URL('./game.js?v=3.1',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -61,6 +61,7 @@ export function surface(){
  <canvas id="preview" width="432" height="328" aria-label="Detalhe da animação"></canvas>
  <div class="turn"><button id="prev" aria-label="Direção anterior">‹</button><output id="state"></output><button id="next" aria-label="Próxima direção">›</button></div>
  <div>
+ <button data-act="rehearse" aria-pressed="false" style="grid-column:1/-1">Passo de ensaio</button>
  <button data-act="run" aria-pressed="false">Correr</button><button data-act="flight">Decolar</button>
  <button data-act="sit">Sentar</button><button data-act="lie">Deitar</button>
  <button data-act="rise">Levantar</button><button data-act="wave">Acenar</button>
@@ -69,7 +70,7 @@ export function surface(){
  </div></div></section>
  <div id="msg" role="status">Carregando Greenwich Village…</div>
  <aside hidden><small>Arquivo de Bleecker Street</small><h2></h2><p></p><button aria-label="Fechar relato">×</button></aside>
- <div id="helpbox" hidden><h2>Ensaio de avatares</h2><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Correr altera o próximo deslocamento. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha.</p><button aria-label="Fechar ajuda">×</button></div>
+ <div id="helpbox" hidden><h2>Ensaio de avatares</h2><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha.</p><button aria-label="Fechar ajuda">×</button></div>
  <div id="info" hidden></div><footer><span id="score">0 / 3</span></footer>
  <script type="module" src="${src.href}"></script></body></html>`;
  return frame;

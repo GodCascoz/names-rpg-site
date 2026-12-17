@@ -1,7 +1,9 @@
+import {ppm} from '../v2/district.js';
+import {supportFor} from './support.js';
 export const models={
- axoloteu:{name:'Axoloteu',meters:1.20,color:'#78f5ea'},
- axio:{name:'Dr. Axio',meters:1.20,color:'#8abfff'},
- morrigan:{name:'Morrigan',meters:1.65,color:'#ffca69'}
+ axoloteu:{key:'axoloteu',name:'Axoloteu',meters:1.20,color:'#78f5ea'},
+ axio:{key:'axio',name:'Dr. Axio',meters:1.20,color:'#8abfff'},
+ morrigan:{key:'morrigan',name:'Morrigan',meters:1.65,color:'#ffca69'}
 };
 export const directions=['S','SO','O','NO','N','NE','L','SE'];
 export const labels={idle:'Parado',walk:'Andar',run:'Correr',sit:'Sentar',sit_idle:'Sentado',stand_up:'Levantar',
@@ -13,17 +15,27 @@ const duration={wave:8/9,cast:1.4,surprise:1,hero:2};
 export class Avatar {
  constructor(atlas,model){
   this.atlas=atlas;this.model=model;
+  this.support=supportFor(model.key);this.rehearsal=false;
   this.pose='idle';this.state='idle';this.action=null;
   this.aura=false;this.running=false;this.z=0;this.time=0;this.phase=0;
   this.actTime=0;this.moving=false;
  }
  get ready(){return this.pose==='idle'||this.pose==='hover'}
- get speed(){return !this.ready?0:this.pose==='hover'?4.5:this.running?5.1:3.15}
+ get speed(){
+  if(!this.ready)return 0;
+  if(this.pose==='hover')return 4.5;
+  if(this.rehearsal)return this.support.cycle*this.model.meters*this.atlas.clips.walk[0]/8;
+  return this.running?5.1:3.15;
+ }
  get busy(){return !!(next[this.pose]||this.action)}
  transition(pose){this.pose=pose;this.time=0;this.action=null}
  command(name,{floor=true,flight=false,ceiling=0}={}){
   if(name==='aura'){this.aura=!this.aura;return true}
-  if(name==='run'){this.running=!this.running;return true}
+  if(name==='run'||name==='rehearse'){
+   this.running=name==='run'&&!this.running;
+   this.rehearsal=name==='rehearse'&&!this.rehearsal;
+   return true;
+  }
   if(next[this.pose])return false;
   if(name==='rise'&&up[this.pose])this.transition(up[this.pose]);
   else if(name==='flight'&&this.pose==='hover'&&floor)this.transition('land');
@@ -53,11 +65,25 @@ export class Avatar {
    if(this.action!=='cast')this.action=null;
   }
  }
- animate(moving,distance){
+ animate(moving,distance,from,to){
   this.moving=moving&&this.ready;
   this.state=this.moving?(this.pose==='hover'?'fly':this.running?'run':'walk'):this.pose;
-  if(this.moving)this.phase=(this.phase+distance/(2*this.model.meters*this.atlas.stride))%1;
-  else this.phase=0;
+  if(!this.moving){this.phase=0;this.strideX=this.strideY=undefined;return}
+  // Click routes and keyboard diagonals need not follow an exact compass axis.
+  // Work on the ground plane only. The terrain projection already handles Z.
+  if(this.rehearsal&&this.state==='walk'&&distance>0&&from&&to){
+   const scale=this.support.step/(ppm*distance);
+   this.strideX=(to[0]-from[0])*scale;
+   this.strideY=(to[1]-from[1])*scale;
+  }
+  let cycle=2*this.model.meters*this.atlas.stride;
+  if(this.state!=='fly'){
+   // A complete stride in the rehearsal uses measured sole travel. Preserve
+   // map speed in transit, with a cadence ceiling for the short-legged rigs.
+   if(this.rehearsal)cycle=this.support.cycle*this.model.meters;
+   else cycle=Math.max(cycle,this.speed/(this.running?3:2.25));
+  }
+  this.phase=(this.phase+distance/cycle)%1;
  }
  frame(direction){
   const ground=this.pose==='idle'&&!this.moving;
