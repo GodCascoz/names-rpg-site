@@ -4,7 +4,7 @@ export function surface(){
  frame.referrerPolicy='no-referrer';
  frame.title='Greenwich Village · Fase 3';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=3.1',import.meta.url);
+ const src=new URL('./game.js?v=3.2',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -40,7 +40,7 @@ export function surface(){
  #studio canvas{width:216px;height:164px;margin:0 auto;pointer-events:none;background:radial-gradient(ellipse at center,#544354,transparent 70%)}
  #studio div{display:grid;grid-template-columns:1fr 1fr;gap:4px}
  #studio .turn{grid-template-columns:auto 1fr auto;align-items:center;margin:0 0 6px}
- #studio output{font:13px/1.3 system-ui;color:#ffdca1}
+ #studio output{text-wrap:balance;font:13px/1.3 system-ui;color:#ffdca1}
  #info{left:auto;top:auto;right:10px;bottom:68px;max-width:90vw}
  #msg{max-width:92vw;text-align:center;white-space:normal}
  @media(max-width:600px),(max-height:700px){

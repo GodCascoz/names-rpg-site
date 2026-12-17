@@ -80,8 +80,8 @@ export class Avatar {
   if(this.state!=='fly'){
    // A complete stride in the rehearsal uses measured sole travel. Preserve
    // map speed in transit, with a cadence ceiling for the short-legged rigs.
-   if(this.rehearsal)cycle=this.support.cycle*this.model.meters;
-   else cycle=Math.max(cycle,this.speed/(this.running?3:2.25));
+   cycle=this.support.cycle*this.model.meters;
+   if(!this.rehearsal)cycle=Math.max(cycle,this.speed/(this.running?3:2.25));
   }
   this.phase=(this.phase+distance/cycle)%1;
  }
