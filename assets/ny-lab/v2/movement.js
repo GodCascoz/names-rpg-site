@@ -30,3 +30,30 @@ export class Walker {
   }
  }
 }
+
+// Advance the same 60 Hz simulation even when the browser skips a paint.
+// Short substeps retain collision checks. Idle time and hidden tabs do not accrue.
+export class MotionClock {
+ constructor(walker){this.walker=walker;this.reset()}
+ reset(now){this.last=now;this.fraction=0}
+ advance(now,dx=0,dy=0){
+  const actor=this.walker;
+  if(this.last===undefined || (!dx&&!dy&&!actor.route.length)){
+   this.reset(now);
+   actor.moving=false;
+   return;
+  }
+  const elapsed=Math.max(0,now-this.last);
+  this.last=now;
+  const due=this.fraction+elapsed*60/1000;
+  const steps=Math.floor(due+1e-8);
+  this.fraction=due-steps;
+  // A very long foreground stall must not replay unbounded keyboard input.
+  // A route has a finite end; never truncate its elapsed travel time.
+  const count=dx||dy?Math.min(steps,120):steps;
+  for(let i=0;i<count;i++){
+   actor.tick(1/60,dx,dy);
+   if(!actor.route.length&&(!actor.moving||(!dx&&!dy)))break;
+  }
+ }
+}
