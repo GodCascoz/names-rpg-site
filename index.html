@@ -120,7 +120,7 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 #battle-news button{cursor:pointer;color:#ffe2ae;background:#352339;border:1px solid #bf9265;border-radius:8px;min-height:44px;padding:0 1rem;font:600 .88rem var(--ui,sans-serif)}
 #battle-news button:is(:hover,:focus-visible){background:#55324a;border-color:#ffe1ac}
 #battle-news .bn-close{position:absolute;right:10px;top:10px;background:none;border:0;width:44px;padding:0;font-size:1.5rem}
-#battle-news .bn-star{display:block;margin:0 auto 10px;width:112px;color:#edc892}
+
 #battle-news small{font:600 .7rem var(--ui,sans-serif);letter-spacing:.18em;color:#e9bd96}
 #battle-news h2{font:italic 600 clamp(1.55rem,6vw,2.45rem)/1.16 var(--subtitle,Georgia,serif);color:#ffe2ac;margin:6px auto 12px}
 #battle-news p{font:inherit;color:inherit;text-align:left;margin:.9em 0}
@@ -130,6 +130,31 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 #battle-news [role=timer] span{background:#0e0b19aa;border:1px solid #deb17657;border-radius:9px;padding:12px 0;color:#ead1c1;font-size:clamp(.61rem,2.7vw,.78rem)}
 #battle-news [role=timer] b{display:block;font:500 clamp(1.5rem,7vw,2.5rem)/1.2 var(--ui,sans-serif);font-variant-numeric:tabular-nums}
 #battle-news [hidden]{display:none}
+/* Mundo de Batalha — arte-final */
+#stage .site-account>button:not([hidden]){
+ border-radius:5px;box-shadow:inset 0 1px #ffefd332,1px 2px 0 #090612;
+}
+#stage .site-account :is(#battle-clock,#mundo-inicio){
+ font-style:italic;font-weight:800;border-color:#e1ad70;
+ background:linear-gradient(115deg,#704026 0 12%,#492b29 12.5% 15%,#623328 15.5% 17%,transparent 17.5%),linear-gradient(155deg,#50312c,#221628 80%);
+ text-shadow:1px 1px #090513;
+}
+#stage .site-account>button:is(:hover,:focus-visible){box-shadow:0 0 0 1px currentColor,2px 3px #080512}
+#battle-news{--ink:#090613;border-radius:12px;box-shadow:0 18px 70px #000b,inset 0 0 0 4px var(--ink),inset 0 0 0 5px #b2846259}
+#battle-news .bn-cover{position:relative;isolation:isolate;margin:-8px -8px 18px;min-height:132px;display:grid;align-items:end;border:2px solid var(--ink);border-radius:5px;box-shadow:0 1px #ac8059,0 4px var(--ink);background:#140e20}
+#battle-news .bn-cover svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1}
+#battle-news .bn-cover small{position:absolute;top:6px;left:-4px;padding:5px 9px;background:#ffdb91;color:#23152a;border:2px solid var(--ink);box-shadow:2px 2px var(--ink);font:bold italic clamp(.56rem,2vw,.68rem) var(--ui,sans-serif);letter-spacing:.08em;transform:rotate(-3deg)}
+#battle-news .bn-close{z-index:2;top:11px;right:11px;color:#ffe2ae;text-shadow:0 1px 3px black;background:#140e20e8;border:1px solid #ddad75;border-radius:50%;box-shadow:2px 2px var(--ink)}
+#battle-news h2{margin:0 0 9px;font:italic 900 clamp(1.23rem,6.6vw,2.32rem)/1.14 var(--ui,sans-serif);text-transform:uppercase;letter-spacing:-.045em;color:#ffe3a5;transform:rotate(-2deg);paint-order:stroke fill;-webkit-text-stroke:4px var(--ink);text-shadow:2px 3px #9d433c,4px 5px var(--ink)}
+#battle-news #bn-story p:first-child{background:#f9e7c9;color:#231629;padding:12px 15px;border:2px solid var(--ink);box-shadow:3px 4px var(--ink);font-style:italic;line-height:1.4;position:relative;margin-bottom:24px}
+#battle-news #bn-story p:first-child b{color:#78283a}
+#battle-news #bn-story p:first-child:after{content:"";position:absolute;left:12%;bottom:-13px;width:26px;height:14px;clip-path:polygon(0 0,100% 0,12% 100%);background:#f9e7c9}
+#battle-news #bn-next{background:linear-gradient(115deg,#913542 75%,#762638 75%);font-weight:750;font-style:italic;color:#fff1d1;box-shadow:0 0 0 2px var(--ink),3px 4px var(--ink);border-radius:4px}
+#battle-news #bn-next:is(:hover,:focus-visible){background:#ac404b}
+#battle-news [role=timer] span{background:linear-gradient(165deg,#452b47 24%,#24192f 24.5%);border-radius:4px;box-shadow:2px 3px var(--ink);border-color:#bb8a67}
+#battle-news [role=timer] b{font-style:italic;font-weight:850;text-shadow:2px 2px var(--ink)}
+@media(max-width:420px){#battle-news .bn-cover small{top:-6px;font-size:.54rem;padding:4px}#battle-news h2{-webkit-text-stroke:3px var(--ink)}}
+
 </style>
 </head>
   <body>
@@ -666,9 +691,30 @@ window.addEventListener("load",()=>setTimeout(welcome,1700),{once:true});
 </script>
 <dialog id="battle-news" aria-labelledby="bn-title" data-lenis-prevent>
  <button type="button" class="bn-close" aria-label="Fechar Mundo de Batalha">×</button>
- <svg class="bn-star" viewBox="0 0 112 44" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="56" cy="22" r="20" opacity=".45"/><ellipse cx="56" cy="22" rx="44" ry="9" transform="rotate(-12 56 22)"/><path fill="currentColor" d="M56 5 59 19 70 22 59 25 56 39 53 25 42 22 53 19Z"/><path d="M3 14h8m-4-4v8m92 11h8m-4-4v8"/></svg>
- <small>MODO DE JOGO</small>
- <h2 id="bn-title">Mundo de Batalha</h2>
+ <div class="bn-cover">
+  <svg aria-hidden="true" viewBox="0 0 500 132" preserveAspectRatio="xMidYMid slice">
+   <defs>
+    <radialGradient id="bn-sky" cy=".32" r=".58"><stop stop-color="#ffd896"/><stop offset=".18" stop-color="#b76366"/><stop offset=".53" stop-color="#65396c"/><stop offset="1" stop-color="#201730"/></radialGradient>
+    <g id="bn-wing">
+     <path fill="#d38d91" d="M0 0h42l163 49L0 9zm91 0h32l85 40zM0 70l182-15L0 90z"/>
+     <path fill="#ffe1ad" d="M0 25l172 24L0 29zm129-25h12l66 38zM0 101l174-36L0 109z"/>
+     <path fill="#171023" stroke="#0a0715" stroke-width="4" d="M0 4l126 41v87H0z"/>
+     <path fill="#856187" stroke="#100a19" stroke-width="3" d="M0 10l128 39v7L0 22zm0 66l128 1v6L0 89z"/>
+     <path stroke="#d6a09a" stroke-width="2" d="M0 10l128 39M0 76l128 1M21 29v37m10-34v34m11-30v30m11-27v27m10-23v24m10-21v21m10-18v18m9-15v15"/>
+     <path fill="#392542" stroke="#0f0b1c" stroke-width="3" d="M86-5h47v16l-8 7v92h-30V18l-9-7zM144 28h25v10l-4 4v70h-17V42l-4-4z"/>
+     <path fill="#dca687" d="M114 19h10v90h-10zM94 10h38l-8 6h-19zm65 33h5v55h-5zm-13-8h22l-5 5h-9z"/>
+     <path fill="#ffe3a5" d="M178 16l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+    </g>
+   </defs>
+   <path fill="url(#bn-sky)" d="M0 0h500v132H0z"/>
+   <use href="#bn-wing"/><use href="#bn-wing" transform="translate(500 0) scale(-1 1)"/>
+   <g fill="none" stroke="#ffe1a0"><circle cx="250" cy="46" r="38"/><circle cx="250" cy="46" r="33" stroke-width="2"/><ellipse cx="250" cy="46" rx="73" ry="12" transform="rotate(-13 250 46)" stroke-width="2"/></g>
+   <path fill="#fff6c4" stroke="#622e47" stroke-width="1.5" d="M250 8l5 33 27 5-27 5-5 30-5-30-27-5 27-5z"/>
+   <path fill="#140e20" d="M0 95l500-18v55H0z"/>
+  </svg>
+  <small>MODO DE JOGO</small>
+  <h2 id="bn-title">Mundo de Batalha</h2>
+ </div>
  <div id="bn-story">
   <p>Você sobe as escadas da <b>Biblioteca dos Mundos</b>. Do outro lado da galeria, alguém chama seu codinome. Antes que você responda, as luzes se apagam. O que você faz?</p>
   <p>Na <b>Fábrica de Avatares</b>, você vai dar ao personagem da sua ficha um lugar na cena. Explore cenários em 2,5D com traço de HQ, caminhe até seus aliados, sente-se à mesa ou acene de longe.</p>
@@ -707,7 +753,7 @@ popup.onkeydown=e=>{if(e.key==="Escape")e.stopPropagation()};
 next.onclick=document.getElementById("battle-clock").onclick=()=>display(false);
 function announce(){
  if(seen||Date.now()>=launch)return;
- try{if(localStorage.getItem(key))return}catch{}
+ try{if(localStorage.getItem(key)&&new URLSearchParams(location.search).get("previa")!=="mundo")return}catch{}
  if(document.hidden||document.querySelector("dialog[open]")){setTimeout(announce,1800);return}
  display(true);
 }
