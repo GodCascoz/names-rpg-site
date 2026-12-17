@@ -1,9 +1,10 @@
 import {loadModel,labels,directions} from './avatar.js?v=3.3';
 import {paint as sprite} from './paint.js?v=3.3';
-import {Walker,MotionClock} from '../v2/movement.js';
+import {AvatarWalker} from './heading.js';
+import {MotionClock} from '../v2/movement.js';
 import {height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
-const hero=new Walker(),seen=new Set(),keys=new Set(),pointers=new Map();
+const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
 const clock=new MotionClock(hero);
 let routeStart=null,pausedAt=null,routeTime='';
 const camera={x:768,y:650,z:1,follow:true},view=p=>[(p[0]-camera.x)*camera.z+innerWidth/2,(p[1]-camera.y)*camera.z+innerHeight/2];
