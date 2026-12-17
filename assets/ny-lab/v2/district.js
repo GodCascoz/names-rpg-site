@@ -1,0 +1,149 @@
+// Atlas coordinates are the projection of the ground plane. All costs are in metres.
+export const angle=35*Math.PI/180, S=Math.sin(angle), C=Math.cos(angle), ppm=50;
+export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+export function world([u,v],z=0){
+ const a=(u-768)/ppm,b=(v-720)/(ppm*S);
+ return [(a+b)/Math.SQRT2,(b-a)/Math.SQRT2,z];
+}
+export function project([x,y,z]){
+ return [768+ppm*(x-y)/Math.SQRT2,720+ppm*((x+y)*S/Math.SQRT2-z*C)];
+}
+export function dist(a,b){
+ return Math.hypot(a[0]-b[0],(a[1]-b[1])/S,(height(a)-height(b))*ppm)/ppm;
+}
+export const spawn=[715,825];
+export const clues=[
+ {name:'Livraria',pin:[168,589],place:[245,695],face:3,
+  story:'Um mapa entre dois livros marca uma casa na Bleecker Street. No lugar do número, alguém desenhou uma janela redonda.'},
+ {name:'Jardim',pin:[1357,642],place:[1350,755],face:4,
+  story:'Atrás do portão, duas xícaras ainda fumegam. No fundo de uma delas, as folhas de chá formam o número 177.'},
+ {name:'Sanctum',pin:[957,500],place:[945,655],face:4,
+  story:'A maçaneta vibra sob a sua mão. O reflexo na janela mostra uma rua que não existe no mapa.'}
+];
+export const lane=[[279,718],[400,532],[532,368],[558,349],[584,456],[505,676],[526,714],[320,768]];
+export const pavement=[
+ [[35,786],[136,736],[154,717],[255,631],[268,606],[307,584],[336,533],[383,491],[443,461],[496,377],[551,347],[519,446],[387,647],[307,730],[70,822]],
+ [[502,676],[562,525],[576,582],[571,636],[625,655],[828,688],[841,717],[978,736],[1017,726],[1246,758],[1299,746],[1321,730],[1416,737],[1444,750],[1380,768],[1352,842],[1280,833],[550,705],[510,697]],
+ [[70,823],[132,797],[273,873],[367,885],[327,928],[154,923],[99,861]]
+];
+export const street=[[74,816],[293,707],[342,632],[495,647],[505,685],[547,697],[1346,835],[1267,925],[1225,979],[987,957],[849,976],[647,947],[604,906],[367,888],[255,898]];
+// Physical stair run and landing share the XY plane of the sidewalk at the bottom.
+export const steps=[[858,725],[896,648],[977,651],[946,734]];
+export const lamps=[[194,895,1.05],[555,680,1.04],[1273,813,.96],[455,438,.67]];
+export const solids=[...lamps.map(([x,y,k])=>[x,y,20*k+8,12*k+6]),[406,491,33,19],[606,625,40,21],[815,701,22,15],[1000,728,23,14]];
+export function inside([x,y],poly){
+ let odd=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[i],[c,d]=poly[j];
+  if((b>y)!=(d>y)&&x<a+(c-a)*(y-b)/(d-b))odd=!odd;
+ }
+ return odd;
+}
+export const onSteps=([x,y])=>x>=858&&x<=977&&y<=734&&y>=648&&inside([x,y],steps);
+const run=([x,y])=>722+.12*(x-858)-y;
+export function height(p){
+ if(onSteps(p))return .13+clamp(run(p)/59,0,1)*1.44;
+ return pavement.some(poly=>inside(p,poly))?.13:0;
+}
+export const screen=p=>project(world(p,height(p)));
+export function pick([x,y]){
+ // Invert the stair slope and the flat landing before checking the base plane.
+ const top=y+1.57*ppm*C;
+ if(onSteps([x,top])&&run([x,top])>=59)return [x,top];
+ const h=ppm*C*1.44/59;
+ const v=(y+ppm*C*.13+h*(722+.12*(x-858)))/(1+h);
+ if(onSteps([x,v])&&run([x,v])>=0)return [x,v];
+ const p=[x,y+ppm*C*.13];
+ return height(p)===.13?p:[x,y];
+}
+export function kind(p){
+ if(onSteps(p))return run(p)>59?'Patamar':'Escadaria';
+ if(pavement.some(q=>inside(p,q)))return 'Calçada';
+ if(inside(p,street)||inside(p,lane))return 'Rua';
+ return '';
+}
+export function allowed(p){
+ const [x,y]=p;
+ return !!kind(p)&&!solids.some(([a,b,w,h])=>Math.abs(x-a)<w&&((x-a)/w)**2+((y-b)/h)**2<1);
+}
+export const step=5,W=308;
+const key=([x,y])=>Math.round(y/step)*W+Math.round(x/step);
+export const cells=new Map();
+export function build(){
+ if(cells.size)return;
+ for(let y=345;y<980;y+=step)for(let x=35;x<1450;x+=step)
+  if(allowed([x,y]))cells.set(key([x,y]),[x,y]);
+}
+export function clear(a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.ceil(Math.hypot(dx,dy)/2);
+ let z=height(a);
+ for(let i=1;i<=n;i++){
+  const p=[a[0]+dx*i/n,a[1]+dy*i/n],next=height(p);
+  if(!allowed(p)||Math.abs(next-z)>.19)return false;
+  z=next;
+ }
+ return true;
+}
+function nearest(p,from){
+ let best=Infinity,out;
+ for(let d=0;d<=3&&!out;d++)for(let i=-d;i<=d;i++)for(let j=-d;j<=d;j++){
+  const a=cells.get(key(p)+i+j*W);
+  if(!a)continue;
+  const f=dist(p,a);
+  if(f<best&&(!from||clear(p,a))){best=f;out=a}
+ }
+ return out;
+}
+export function path(a,b){
+ build();
+ if(!allowed(b))return null;
+ if(clear(a,b))return [b];
+ const start=nearest(a,true),end=nearest(b,true);
+ if(!start||!end)return null;
+ const costs=new Map([[start,0]]),prev=new Map(),queue=[];
+ function push(p,f){
+  let i=queue.length;
+  while(i&&queue[(i-1)>>1].f>f){queue[i]=queue[(i-1)>>1];i=(i-1)>>1}
+  queue[i]={p,f};
+ }
+ function pop(){
+  const root=queue[0],tail=queue.pop();
+  if(queue.length){
+   let i=0;
+   while(i*2+1<queue.length){
+    let j=i*2+1;
+    if(queue[j+1]?.f<queue[j].f)j++;
+    if(tail.f<=queue[j].f)break;
+    queue[i]=queue[j];i=j;
+   }
+   queue[i]=tail;
+  }
+  return root.p;
+ }
+ push(start,0);
+ const seen=new Set();
+ while(queue.length){
+  const p=pop();
+  if(seen.has(p))continue;
+  seen.add(p);
+  if(p===end){
+   const pts=[b];
+   for(let v=end;v;v=prev.get(v))pts.push(v);
+   const out=[];
+   for(let v=a,i=pts.length-1;i>=0;){
+    let j=i;
+    while(j>0&&clear(v,pts[j-1]))j--;
+    v=pts[j];out.push(v);i=j-1;
+   }
+   return out;
+  }
+  for(const off of [-1,1,W,-W,W-1,W+1,1-W,-1-W]){
+   const q=cells.get(key(p)+off);
+   if(!q||seen.has(q))continue;
+   const cost=costs.get(p)+dist(p,q);
+   if(cost>=(costs.get(q)??Infinity)||!clear(p,q))continue;
+   prev.set(q,p);costs.set(q,cost);push(q,cost+dist(q,end));
+  }
+ }
+ return null;
+}
