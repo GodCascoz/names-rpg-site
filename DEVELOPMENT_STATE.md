@@ -1,6 +1,6 @@
 # MARVEL'S NEW YORK — ENGINE LAB
 
-17/12/2026 · Fase 1 · Supabase ativo somente para Ômega com Discord. Página isolada publicada. Login completo pendente. O registro mais recente ao fim prevalece sobre as regras anteriores de convite.
+17/12/2026 · Fase 1 · Supabase ativo somente para Ômega com Discord. Página isolada publicada. Acesso confirmado com sessão Discord real já ativa. O registro mais recente ao fim prevalece sobre as regras anteriores de convite.
 
 ## Fase 0 · Histórico da auditoria e isolamento
 
@@ -146,4 +146,10 @@ Rollback do backend somente se solicitado — desativar ny_lab.release.enabled o
 
 Commit 6121e35545d82d3c312aadaded63f31e4636b599 na main, com quatro adições apenas. URL https://godcascoz.github.io/names-rpg-site/homologacao.html . Foram adicionados homologacao.html e assets/ny-lab/v1/{entry,surface,verify}.js. Não mesclar a branch experimental inteira, que contém alterações de menu não publicadas. Não houve alterações no Modo Jogador, na página inicial, nas permissões ou no banco nesta publicação. Reverter apenas o commit de publicação para retirar a página.
 
-GitHub Pages respondeu HTTP 200 após propagação. Os quatro arquivos servidos conferem byte a byte. Teste local com cliente oficial sem sessão bloqueou o painel. Simulação de Ômega abriu e fechou o painel. A página de entrada é pública e os dados do laboratório são restritos pelo Supabase. A página usa o login oficial em outra aba, verifica a identidade com getUser e exige resposta Ômega da RPC antes de disponibilizar a entrada. Para validar com sessão real, o titular deve entrar no Discord e retornar à aba de homologação. A confirmação de acesso real ainda está pendente. Não iniciar Fase 2.
+GitHub Pages respondeu HTTP 200 após propagação. Os quatro arquivos servidos conferem byte a byte. Teste local com cliente oficial sem sessão bloqueou o painel. Simulação de Ômega abriu e fechou o painel. A página de entrada é pública e os dados do laboratório são restritos pelo Supabase. A página usa o login oficial em outra aba, verifica a identidade com getUser e exige resposta Ômega da RPC antes de disponibilizar a entrada. Para validar com sessão real, o titular deve entrar no Discord e retornar à aba de homologação. A confirmação posterior está registrada abaixo. Não iniciar Fase 2.
+
+### Fase 1 · Homologação de acesso concluída
+
+Em 17/12/2026, o navegador da validação já possuía uma sessão real do Discord no domínio publicado. A página confirmou o Rank Ômega após verificar o usuário e consultar ny_lab_v1. O painel abriu com “Acesso confirmado”, “Rank Ômega”, “Laboratório 01” e “Ambiente isolado”. Fechar devolveu o foco ao botão Engine Lab e a segunda abertura confirmou novamente a credencial. Não foi necessário inserir credenciais, desconectar a conta nem repetir o consentimento OAuth. O fluxo de primeira entrada a partir de uma conta desconectada não foi percorrido integralmente nesta sessão.
+
+Estado final da Fase 1 — página publicada, acesso real Ômega homologado, sem alterações no Modo Jogador. Fase 2 não iniciada. Aguardar autorização expressa para prosseguir.
