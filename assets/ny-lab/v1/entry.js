@@ -1,0 +1,135 @@
+// Integração unilateral. Somente o site tem acesso ao cliente autenticado.
+const ID = 'names-ny-lab-v1';
+let current;
+
+async function grant(client, uid) {
+  if (!uid || client.previewBeta) return null;
+  const timer = AbortSignal.timeout(8000);
+  try {
+    const {data, error} = await client.rpc('ny_lab_v1').abortSignal(timer);
+    if (error || client.previewBeta || data?.version !== 1 || data.uid !== uid ||
+        data.access !== 'omega' || !Number.isInteger(data.ttl) ||
+        data.ttl < 1 || data.ttl > 60 || typeof data.briefing !== 'string' ||
+        !data.briefing.trim() || data.briefing.length > 720) return null;
+    return data;
+  } catch { return null; }
+}
+
+export async function attach(nav, client, uid) {
+  if (!nav?.isConnected || !await grant(client, uid) || !nav.isConnected ||
+      nav.querySelector('[data-ny-lab]')) return;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'celestial-button';
+  trigger.dataset.nyLab = 'v1';
+  trigger.setAttribute('aria-haspopup','dialog');
+  const icon = document.createElement('span');
+  icon.className = 'records-nav-icon';
+  icon.setAttribute('aria-hidden','true');
+  icon.textContent = '◎';
+  trigger.append(icon, 'Engine Lab');
+  nav.append(trigger);
+  trigger.onclick = () => open(trigger, client, uid);
+}
+
+function open(trigger, client, uid) {
+  if (current || !trigger.isConnected || client.previewBeta) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = ID;
+  dialog.setAttribute('aria-label', "MARVEL'S NEW YORK — ENGINE LAB");
+  dialog.setAttribute('data-lenis-prevent','');
+  dialog.style.cssText = 'padding:0;border:1px solid #b9a777;background:#061519;color:#f3ecdc;width:min(1080px,95vw);max-width:95vw;max-height:94dvh;overflow:auto;margin:auto;box-shadow:0 0 0 100vmax #01070be6';
+  const header = document.createElement('div');
+  header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;font:600 12px system-ui;letter-spacing:.14em';
+  const label = document.createElement('span');
+  label.textContent = 'N.A.M.E.S.   /   ENGINE LAB';
+  const exit = document.createElement('button');
+  exit.type='button';
+  exit.textContent='Fechar ×';
+  exit.style.cssText='font:600 14px system-ui;background:transparent;border:1px solid #60847c;padding:9px 15px;color:inherit;cursor:pointer';
+  header.append(label,exit);
+  const content = document.createElement('div');
+  const status = document.createElement('p');
+  status.setAttribute('role','status');
+  status.style.cssText='padding:2rem;font:16px system-ui';
+  status.textContent='Verificando acesso…';
+  content.append(status);
+  dialog.append(header,content);
+  document.body.append(dialog);
+  dialog.showModal();
+  current = dialog;
+  const life = new AbortController();
+  const options = {signal:life.signal};
+  let subscription, refresh, expiry, sequence=0, rendered;
+  const observer = new MutationObserver(() => {
+    if (!trigger.isConnected || !dialog.isConnected) close();
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  function close() {
+    if (life.signal.aborted) return;
+    life.abort();
+    sequence++;
+    observer.disconnect();
+    clearTimeout(refresh);
+    clearTimeout(expiry);
+    subscription?.unsubscribe();
+    content.replaceChildren();
+    dialog.close();
+    dialog.remove();
+    current = null;
+    if (trigger.isConnected) trigger.focus({preventScroll:true});
+  }
+  function denied() {
+    if (life.signal.aborted) return;
+    sequence++;
+    clearTimeout(refresh);
+    clearTimeout(expiry);
+    rendered = null;
+    status.textContent='Acesso indisponível. Feche esta janela e tente novamente pela sua área.';
+    content.replaceChildren(status);
+  }
+  async function check() {
+    const ticket = ++sequence;
+    clearTimeout(refresh);
+    const start = performance.now();
+    const data = await grant(client,uid);
+    if (ticket !== sequence) return;
+    if (!data) return denied();
+    try {
+      const {surface} = await import('./surface.js');
+      if (ticket !== sequence) return;
+      const remaining = data.ttl*1000 - (performance.now()-start);
+      if (remaining <= 0 || !trigger.isConnected) return denied();
+      clearTimeout(expiry);
+      expiry=setTimeout(denied,remaining);
+      const key = JSON.stringify([data.access,data.briefing]);
+      if (rendered !== key) {
+        content.replaceChildren(surface(data.briefing));
+        rendered = key;
+      }
+      if (remaining > 30000) refresh=setTimeout(check,30000);
+    } catch { if (ticket === sequence) denied(); }
+  }
+  exit.onclick=close;
+  dialog.addEventListener('close',close,options);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close();},options);
+  window.addEventListener('pagehide',close,options);
+  window.addEventListener('hashchange',close,options);
+  window.addEventListener('offline',close,options);
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) {
+      sequence++;
+      clearTimeout(refresh);
+      clearTimeout(expiry);
+      rendered=null;
+      content.replaceChildren(status);
+    } else check();
+  },options);
+  try {
+    subscription=client.auth.onAuthStateChange((event,session)=>{
+      if (event==='SIGNED_OUT' || session?.user?.id !== uid) close();
+    }).data.subscription;
+    if (life.signal.aborted) subscription.unsubscribe();
+    else check();
+  } catch { close(); }
+}
