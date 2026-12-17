@@ -268,7 +268,7 @@ function factoryNav(){
  else{records.close();const d=pop('Mundo de Batalha','Nesta fase, o acesso está habilitado para os ranks Sigma, Alfa e Ômega.');d.append(action('Voltar',()=>d.close()))}
  }
  function start(){
- if(entering||records.open)return;entering=true;home.disabled=true;home.lastChild.textContent='Abrindo Midtown…';records.classList.add('abrindo-mundo');
+ if(entering||records.open)return;entering=true;home.disabled=true;home.lastChild.textContent='Abrindo Jackson Square…';records.classList.add('abrindo-mundo');
  timer=setTimeout(finish,12000);player.click()
  }
  new MutationObserver(redraw).observe(records,{subtree:true,childList:true});
