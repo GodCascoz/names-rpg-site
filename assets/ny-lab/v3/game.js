@@ -35,10 +35,18 @@ function stop(){
 }
 async function switchModel(){
  const key=menu.value;
- menu.disabled=true;
+ if(actor&&actor.pose!=='idle'){menu.value=selected;say('Fique em pé para trocar de avatar.');return}
+ const option=menu.selectedOptions[0],name=option.textContent;
+ const controls=document.querySelectorAll('#studio button');
+ menu.disabled=true;option.textContent='Carregando…';
+ controls.forEach(b=>b.disabled=true);
+ if(actor){
+  stop();dismiss();say('Carregando '+name+'…',0);
+  state.textContent='Carregando '+name+'…';
+  preview.clearRect(0,0,432,328);
+ }
  try{
   const fresh=await loadModel(key);
-  if(actor&&actor.pose!=='idle'){menu.value=selected;say('Fique em pé para trocar de avatar.');return}
   stop();actor=fresh;selected=key;previous=performance.now();
   $('[data-act="run"]').setAttribute('aria-pressed','false');
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
@@ -46,7 +54,10 @@ async function switchModel(){
  }catch(e){
   if(!actor)throw e;
   menu.value=selected;say('Não foi possível carregar o avatar.');
- }finally{menu.disabled=false}
+ }finally{
+  option.textContent=name;menu.disabled=!actor;
+  controls.forEach(b=>b.disabled=!actor);
+ }
 }
 menu.onchange=async()=>{await switchModel();cv.focus({preventScroll:true})};
 for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
@@ -100,7 +111,7 @@ function examine(i){
  c.button.classList.add('done');
 }
 function go(p,i=null){
- if(!actor)return;
+ if(!actor||menu.disabled)return;
  if(i!==null&&actor.pose==='hover'){say('Pouse antes de investigar.');return}
  if(innerWidth<650)showPanel(false);
  const start=performance.now();
@@ -151,7 +162,7 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(!actor||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
  if(controls.includes(e.code)){
   e.preventDefault();
   if(keys.has(e.code))return;
@@ -209,7 +220,7 @@ function drawHero(t){
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
  sprite(ctx,actor,hero.direction,u,v,size,t);
- if(!studio.hidden){
+ if(!studio.hidden&&!menu.disabled){
   preview.clearRect(0,0,432,328);
   const lying=['lie','lie_idle','get_up'].includes(actor.pose);
   sprite(preview,actor,hero.direction,216,lying?211:266,lying?181:199,t);
