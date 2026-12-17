@@ -1,0 +1,41 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+osroot=Path(__file__).resolve().parents[2]
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/tmp/chromium')
+ t=b.new_page(viewport={'width':390,'height':780},has_touch=True,is_mobile=True)
+ t.set_default_timeout(5000)
+ errors=[]
+ t.on('pageerror',lambda e:errors.append(str(e)[:150]))
+ t.on('console',lambda m: errors.append(m.text[:225]) if m.type in ['warning','error'] else None)
+ def mock(r):
+  f=r.request.url.split('/names-rpg-site/')[-1]
+  if f.startswith('assets/supabase-'):r.fulfill(body="""export const isDiscord=()=>true; export const createRecordsClient=()=>({auth:{getSession:async()=>({data:{session:{user:{id:'test'}}}}),getUser:async()=>({data:{user:{id:'test'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:()=>({abortSignal:async()=>({data:{version:1,uid:'test',access:'omega',ttl:60,briefing:'Teste'}})})})""",content_type='text/javascript')
+  elif f=='homologacao.html' or f.startswith('assets/ny-lab/v2/'):r.fulfill(path=osroot/f,headers={'access-control-allow-origin':'*'})
+  else:r.abort()
+ t.route('**/*',mock)
+ t.goto('https://godcascoz.github.io/names-rpg-site/homologacao.html')
+ t.locator('[data-ny-lab]').click()
+ t.wait_for_selector('iframe')
+ f=t.frames[-1]
+ f.get_by_text('Escolha uma pista',exact=False).wait_for(timeout=8000)
+ f.locator('#mesh').tap()
+ f.locator('#info').wait_for()
+ initial=f.locator('#info').inner_text()
+ f.locator('canvas').tap(position={'x':105,'y':355})
+ t.wait_for_timeout(600)
+ assert initial!=f.locator('#info').inner_text()
+ f.locator('#mesh').tap()
+ assert f.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ for name in ['Livraria','Jardim','Sanctum']:
+  f.locator('footer').get_by_text(name,exact=True).tap()
+  f.locator('aside').wait_for(state='visible',timeout=18000)
+  assert f.locator('aside h2').inner_text()==name
+  f.locator('aside button').tap()
+ assert f.locator('#score').inner_text()=='3 / 3'
+ t.locator('dialog button').tap()
+ assert len(t.frames)==1
+ assert not errors,errors
+ print('OK · toque, 3 pistas, fechamento e console')
+ b.close()
