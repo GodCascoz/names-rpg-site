@@ -1,13 +1,13 @@
 # MARVEL'S NEW YORK — ENGINE LAB
 
-17/12/2026 · Fase 0 parcial · Auditoria e isolamento
+17/12/2026 · Fase 0 · Auditoria estática e testes locais concluídos · Auditoria e isolamento
 
-Base GodCascoz/names-rpg-site @ f50e3b1acb1413d08bec7e22b0afc32d9b3eaba0. Branch experiment/engine-lab-phase-0. Única mudança persistente neste commit em DEVELOPMENT_STATE.md. Nenhum asset, deploy, alteração de banco ou mudança do Modo Jogador. Referência disponível em Texto colado(3).txt, seções 2, 3, 23, 24 e 27. Dossiê Mestre não localizado nas buscas por título.
+Base GodCascoz/names-rpg-site @ f50e3b1acb1413d08bec7e22b0afc32d9b3eaba0. Branch experiment/engine-lab-phase-0. Mudanças persistentes restritas a DEVELOPMENT_STATE.md. Nenhum asset, deploy, alteração de banco ou mudança do Modo Jogador. Referência disponível em Texto colado(3).txt, seções 2, 3, 23, 24 e 27. O histórico menciona o Dossiê Mestre de Desenvolvimento de Jogos, mas não identifica uma cópia independente. As buscas por título e conteúdo recuperaram o comando de inicialização. A conformidade com um dossiê separado não foi validada.
 
 ## Diagnóstico verificado
 
-- Entrada em index.html com import map, módulos compilados e CSS em assets/. inicio-beta-v1.js carrega leitura-beta-v1.js, que referencia visao-beta-v1.js e o cliente Supabase. package.json, AGENTS.md e DEVELOPMENT_STATE.md ausentes na raiz da base. Inventário de versões e fontes de build incompleto.
-- visao-beta-v1.js abre a sala existente em iframe srcdoc com sandbox allow-scripts. A ponte verifica a janela de origem e usa MessageChannel. Fechar remove ouvintes e sinaliza saída. A Fábrica usa outro iframe e fabrica_personagem delega a sessions_private.fabrica_hq.
+- Entrada em index.html com import map, módulos compilados e CSS em assets/. inicio-beta-v1.js carrega leitura-beta-v1.js, que referencia visao-beta-v1.js e o cliente Supabase. package.json, AGENTS.md e DEVELOPMENT_STATE.md ausentes na raiz da base. Versões identificadas nos módulos distribuídos abaixo.
+- visao-rede-1.js abre a sala existente em iframe srcdoc com sandbox allow-scripts. A ponte verifica a janela de origem e usa MessageChannel. Fechar remove ouvintes e sinaliza saída. A Fábrica usa outro iframe e fabrica_personagem delega a sessions_private.fabrica_hq.
 - A implementação da sala é dinâmica. abrir_laboratorio_omega lê sessions_private.cenas_omega. Tamanhos em bytes e MD5 para detectar mudanças antes de repetir medições.
 
 | ID | bytes | MD5 |
@@ -47,12 +47,55 @@ log(n,cold.toFixed(2),warm.toFixed(2),mem());
 `,{now:()=>performance.now(),log:console.log,mem:()=>process.memoryUsage().heapUsed},{timeout:6000})
 ```
 
-## Hipóteses e próximos testes
+## Fechamento da auditoria em 17/12/2026
 
-A construção síncrona da grade pode atrasar a entrada. Medir no navegador antes de propor pré-processamento. Verificar custo de decodificação, retenção de floorCache e ouvintes após ciclos de entrada e saída. Nenhum vazamento ou erro de execução do jogo confirmado. O lançador local /usr/bin/chromium apontou para /usr/lib/chromium/chromium ausente. Faltam tempo de carga real, console, FPS, memória da aba, sessão autenticada, revisão de duplicações, dependências e políticas restantes. Recuperar o Dossiê e validar as fontes de publicação antes da Fase 1.
+A main e os quatro hashes permaneceram iguais. Foram reutilizados os resultados Node. A branch contém somente documentação. Nenhuma fase de implementação iniciada.
+
+### Entrada ativa e dependências
+
+O import map de index.html redireciona registros-beta-v1.js para registros-rede-1.js. Este último importa openLab de visao-rede-1.js. O menu “Sala de teste” permite admin, alpha e sigma. Correção da primeira análise — leitura-beta-v1.js importa previewClient e clearView de visao-beta-v1.js, cuja outra openLab tem código semelhante e não é a entrada desse menu. Os dois módulos têm funções de prévia em comum. A variante rede inclui ajuste móvel e notificações sociais. Preservar ambas até mapear todos os consumidores. Não se comprovou que o módulo beta inteiro esteja obsoleto.
+
+No pacote servido, leitura inclui Lenis 1.3.30 e GSAP 3.15.1, nebula usa Three.js r187 e o cliente Supabase apresenta componentes 2.120.0. A sala usa Canvas 2D. Não inferir versões de compilação ou pipeline de deploy dos nomes dos arquivos. O GitHub não retornou execuções de workflow no commit-base. O checkout privado foi consultado pela API, sem publicar arquivos ou reconstruir a página.
+
+### Desempenho em Jackson Square
+
+Chromium 138.0.7204.0 headless temporário, 1366 × 768, DPR 1. Cinco aberturas na mesma página, cada uma com iframe sandbox novo. Foi usado o módulo visao-rede-1.js com exports removidos no teste. Sala, fundo, sprites e mapa reais, sem retratos pessoais. Cliente RPC local com perfil sigma sintético, terceiro sprite, 170 cm, sem outros participantes, eventos ou atlas pessoal. Rede interceptada. Na série principal a consulta social recebeu resposta genérica vazia de eventos. O controle adicional usou explicitamente zero convites e zero novidades. Sem login, escrita de presença ou tráfego real. A série de desempenho suprimiu a introdução. Uma abertura separada com introdução original não apresentou erros.
+
+| Métrica | Mediana | Faixa nos cinco ciclos |
+|---|---:|---:|
+| openLab até a primeira chamada de desenho concluída | 1.016,7 ms | 937,3–1.313,4 ms |
+| rebuild na entrada | 58,2 ms | 50,7–77,1 ms |
+| Redesenhos/s em repouso | 16,34 | 16,25–16,37 |
+| Redesenhos/s caminhando | 40,30 | 38,39–41,72 |
+| P95 dos intervalos de animação caminhando | 34,9 ms | 33,4–43,2 ms |
+| Heap JS na sala após coleta | 13,27 MiB | 12,52–13,48 MiB |
+
+Para comparar, marcar o início antes de openLab, cronometrar rebuild na zona 3 e contar draw dentro de tick. Medir 2,5 s parado e 2,5 s após move para o primeiro nó acessível a 235–290 unidades da posição inicial. Confirmar deslocamento, 5.098 nós e conexão simulada. O ciclo em repouso teve mediana de 48,37 ticks/s e redesenho condicional com intervalo de 65 ms. Redesenhos são a medida de FPS do Canvas, sem inferir apresentação física pela GPU. Abertura com arquivos já disponíveis localmente exclui download, autenticação e latência. Zero erros de página, avisos de console, falhas de rede externa ou reconexões observadas nos cinco ciclos.
+
+### Achados e controle de regressão
+
+- AUD-01 · Atenção média · Retenção após fechar. Cada saída removeu o iframe do DOM e emitiu uma despedida. Medir Runtime.getHeapUsage e Memory.getDOMCounters após coleta forçada 450 ms depois. Heap antes da primeira abertura de 6,39 MiB e após cada saída de 7,25 / 13,41 / 13,40 / 13,41 / 13,44 MiB. Do segundo ao quinto ciclo ficaram dois documentos e 79 ouvintes contados pelo navegador. Um controle adicional manteve dois documentos após 7,8 s, sem novas chamadas. O snapshot mostrou o segundo documento ligado a objetos internos da janela. Um iframe vazio também reteve um documento em controle separado. Causa não isolada. Não houve crescimento contínuo de documentos ou ouvintes. Não atribuir vazamento à aplicação com essa amostra. Comparar com navegador interativo antes de alterar descarte de recursos. Heap JS não inclui toda a memória de imagens, processos ou GPU.
+- AUD-02 · Atenção média · Custo síncrono da grade acima de 50 ms em cinco entradas. É uma parcela mensurada do carregamento. Avaliar cache apenas se o perfil no dispositivo alvo justificar. Repetir o teste preservando entrada e conectividade. O restante da latência não foi atribuído a um componente específico.
+- AUD-03 · Manutenção · Duas implementações de openLab. Confirmar a importação ativa antes de mudar o menu. Nos testes locais, resposta negada 42501 produziu zero iframes, previewBeta bloqueou a abertura sem chamar RPC e abertura repetida manteve um único iframe. O contador de fala comum passou de 0/300 para 1/300. Nenhuma mensagem foi enviada.
+- Não foram aplicadas correções na produção. Não foi identificado defeito funcional bloqueante no cenário medido.
+
+### Autorizações e RLS
+
+Leitura de metadados e definições SQL, sem executar operações de usuário. public tem 11 de 11 tabelas com RLS e sessions_private tem 33 de 43. As dez sem RLS não concedem SELECT, INSERT, UPDATE ou DELETE de tabela a anon ou authenticated. A única view identificada nos dois schemas não concede SELECT a esses papéis. Foram examinadas 21 políticas nos schemas public, sessions_private e storage. Entre 114 funções dos dois schemas da aplicação, todas as SECURITY DEFINER declaravam search_path. O inventário de privilégios não substitui testes com identidades reais.
+
+| Caminho | Regra verificada |
+|---|---|
+| profiles e ranks | Leitura própria ou por administrador. alterar_rank exige administrador e recusa a própria conta. |
+| fichas | SELECT para autenticados, inserção e atualização por dono ou administrador conforme políticas, exclusão administrativa. Não presumir privacidade integral das fichas. |
+| Sala e sincronização | Abertura, biblioteca e sincronização exigem perfil admin, alpha ou sigma via auth.uid(). Sem EXECUTE anônimo. Administração controla clima e publicação, sigma tem restrições de NPC. |
+| Avatar e Fábrica | avatar_fluxo_v2 limita revisão e publicação a admin. fabrica_personagem delega a fabrica_hq, que contempla player e filtra fichas por propriedade fora da administração. |
+| Social | rede_babilonia verifica perfil e reserva moderação a admin. fluxo revalida o rank na sala. As funções com EXECUTE anônimo encontradas foram regras_de_acesso, sessoes_painel, colecao_celestial e sessions_private.painel. Não há evidência de que todas estejam expostas por HTTP. |
+| Armazenamento | Buckets fichas e capas-sessoes públicos, cartas privado. Não usar os dois primeiros para material restrito do Lab. |
+
+Limites de validação — medição de cliente isolada e revisão estática de autorização. Não houve teste ponta a ponta com Discord, confronto entre contas reais, ensaio de carga multiplayer ou medição de rede de produção. Esses resultados não certificam a operação ao vivo. Não mudar permissões atuais para adequá-las ao Lab.
 
 ## Isolamento definido para a etapa futura
 
 Manter a branch separada. Reservar namespace names:ny-lab:v1, assets em ny-lab/v1 e flag de servidor desligada por padrão. Exigir Ômega ou autorização individual explícita no servidor em cada operação. Não compartilhar presença, escrita, canais ou armazenamento com a sala atual. Esses mecanismos ainda não foram implementados. Não iniciar a Fase 1 sem solicitação.
 
-Rollback da Fase 0 requer somente descartar a branch experimental se não houver trabalho posterior, ou reverter o commit documental nela. Produção permanece na main.
+Rollback da Fase 0 requer somente descartar a branch experimental se não houver trabalho posterior, ou reverter os commits documentais nela. Produção permanece na main.
