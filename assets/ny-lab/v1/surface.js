@@ -1,5 +1,5 @@
 // Documento sem scripts, conexão externa, credenciais ou acesso ao DOM do site.
-export function surface(access, briefing) {
+export function surface(briefing) {
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox','');
   frame.referrerPolicy='no-referrer';
@@ -30,7 +30,7 @@ export function surface(access, briefing) {
   </style></head><body><main>
   <header>Fase 01 &nbsp; / &nbsp; Ambiente experimental <span>Acesso confirmado</span></header>
   <section><h1><span>MARVEL’S NEW YORK</span>Engine Lab</h1>${copy.outerHTML}</section>
-  <dl><div><dt>Credencial</dt><dd>${access==='omega'?'Rank Ômega':'Testador autorizado'}</dd></div>
+  <dl><div><dt>Credencial</dt><dd>Rank Ômega</dd></div>
   <div><dt>Versão</dt><dd>Laboratório 01</dd></div>
   <div><dt>Integração</dt><dd>Ambiente isolado</dd></div></dl>
   </main></body></html>`;

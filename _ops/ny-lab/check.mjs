@@ -14,6 +14,8 @@ try {
  create role anon; create role authenticated;
  create schema auth;
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+ create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('app_metadata',jsonb_build_object('provider',current_setting('test.provider',true)))$$;
+ set test.provider='custom:discord-identify';
  grant usage on schema auth to authenticated;
  create table public.profiles(id uuid primary key,rank text);
  alter table public.profiles enable row level security;
@@ -28,24 +30,20 @@ try {
  await forbidden('select * from ny_lab.release');
  await asUser(1);
  assert.equal(await open(),null);
- await db.exec("reset role; update ny_lab.release set enabled=true; insert into ny_lab.testers values ('"+uid(4)+"',now()+interval '1 hour'),('"+uid(3)+"',now()-interval '1 second'),('"+uid(5)+"',now()+interval '1 day')");
- for (const i of [2,3,5]){
+ await db.exec("reset role; update ny_lab.release set enabled=true");
+ for (const i of [2,3,4,5]){
    await asUser(i);
    assert.equal(await open(),null);
    assert.equal(await one("select count(*)::int val from ny_lab.release"),0);
  }
- await asUser(4);
- const grant=await open();
- assert.equal(grant.access,'tester');
- assert.equal(grant.uid,uid(4));
- assert.equal(grant.ttl,60);
- assert.equal(await one('select count(*)::int val from ny_lab.testers'),1);
  await forbidden("update ny_lab.release set enabled=true");
- await forbidden("insert into ny_lab.testers values ('"+uid(2)+"',now())");
- await db.exec('reset role; delete from ny_lab.testers');
- await asUser(4);
- assert.equal(await open(),null);
  await asUser(1);
+ await db.exec("set test.provider='email'");
+ assert.equal(await open(),null);
+ await db.exec("set test.provider='custom:discord-identify'");
+ const grant=await open();
+ assert.equal(grant.uid,uid(1));
+ assert.equal(grant.ttl,60);
  assert.equal((await open()).access,'omega');
  await db.exec("reset role; update public.profiles set rank='player' where rank='admin'");
  await asUser(1);

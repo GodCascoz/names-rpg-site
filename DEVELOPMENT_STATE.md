@@ -1,6 +1,6 @@
 # MARVEL'S NEW YORK — ENGINE LAB
 
-17/12/2026 · Fase 1 implementada na branch experimental e validada localmente. Produção inalterada.
+17/12/2026 · Fase 1 · Supabase ativo somente para Ômega com Discord. Frontend na branch experimental. Login completo pendente. O registro mais recente ao fim prevalece sobre as regras anteriores de convite.
 
 ## Fase 0 · Histórico da auditoria e isolamento
 
@@ -129,3 +129,15 @@ Branch experiment/engine-lab-phase-1, código 418b0632d7830daf9e9ef09ee32301078a
 - Verificação somente de existência confirmou vínculo de perfil admin ao provedor. Não foram coletados IDs pessoais ou tokens. Esse vínculo não comprova uma sessão atual. Não houve login completo nem abertura autenticada do laboratório.
 - Nenhuma branch de banco disponível e public.ny_lab_v1() e ny_lab ausentes no banco do site. Aguardando escolha do ambiente e autorização de eventual custo ou alteração em produção. Não usar os outros projetos da conta. Nenhuma mudança de banco, permissão, serviço, site ou asset. Somente este registro foi atualizado.
 - Próximo teste em ambiente autorizado: conferir callback e provedor Discord do ambiente, validar login pelo próprio titular, acesso Ômega, negação para usuário sem convite e encerramento da sessão. Não copiar credenciais entre ambientes. Fase 2 não iniciada. Reversão desta etapa limitada ao commit documental.
+
+### Fase 1 · Instalação autorizada no Supabase atual · 17/12/2026
+
+Migração ny_lab_v1_omega_only aplicada em vwhdnfgbggotudgnmhcd. Ambiente habilitado após verificação com a flag inicialmente desligada. Versão efetiva substitui a hipótese de convites. Não há tabela testers. O perfil deve ter rank admin e provedor custom:discord-identify nos metadados de aplicação da sessão. Nenhuma alteração em contas ou ranks. A função public.ny_lab_v1() usa invoker com search_path vazio. A única tabela nova ny_lab.release possui RLS e leitura condicionada. A aplicação não pode gravar nela.
+
+Arquivos alinhados na branch experiment/engine-lab-phase-1 — _ops/ny-lab/{install.sql,rollback.sql,check.mjs,browser.py}, assets/ny-lab/v1/{entry.js,surface.js} e DEVELOPMENT_STATE.md. A instalação já ocorreu, não reaplicar. A definição SQL deixa a flag desligada por padrão. O backend foi ligado separadamente na transação de validação. O frontend agora rejeita até respostas do tipo tester. Nenhuma publicação do site ou alteração de menus da main nesta etapa.
+
+Testes locais PGlite e Chromium aprovados. No banco real, testes transacionais sob o papel authenticated com claims locais de teste baseadas nos perfis existentes e respectivo provedor validaram a resposta Ômega para admin, negação para player e sigma e negação de admin com provedor divergente. Alpha coberto localmente. A API REST pública respondeu HTTP 401 e SQLSTATE 42501 à chamada sem sessão. As assinaturas MD5 agregadas das quatro funções do Modo Jogador e dos quatro conteúdos de sala monitorados permaneceram idênticas antes e depois da instalação. Nenhuma sessão de jogo foi iniciada.
+
+Limite — os testes transacionais não representam uma sessão OAuth emitida pelo Discord. A validação do navegador com o titular ainda requer uma página com a versão experimental e callback permitido. Sem coletar senha, código ou token. Não publicar sem autorização. Próxima ação é validar entrada e saída de Ômega em uma prévia autorizada. Fase 2 não iniciada.
+
+Rollback do backend somente se solicitado — desativar ny_lab.release.enabled ou aplicar _ops/ny-lab/rollback.sql para bloquear também a função, sem apagar dados. A reversão de código na branch não desfaz o banco.

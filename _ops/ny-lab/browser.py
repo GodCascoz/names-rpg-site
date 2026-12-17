@@ -25,7 +25,7 @@ const client={
       if(window.deny||location.search==='?deny')return {data:null};
       if(location.search==='?offline')throw Error('rede');
       return {data:{version:1,ttl:location.search==='?short'?1:60,uid:location.search==='?wrong'?'x':'id',
-      access:location.search==='?omega'?'omega':'tester',
+      access:location.search==='?tester'?'tester':'omega',
       briefing:'Teste de isolamento <img src=x onerror=alert(1)>'}}
     }}
   }
@@ -56,12 +56,12 @@ with sync_playwright() as p:
         t.get_by_text('Sala de teste').click()
         assert t.evaluate('old')==1
     launch=t.locator('[data-ny-lab]')
-    for key in ('preview','deny','wrong','offline'):
+    for key in ('preview','deny','wrong','offline','tester'):
         go(key)
         if key!='preview':t.wait_for_function('calls===1')
         assert launch.count()==0 and t.locator('iframe').count()==0
         if key=='preview':assert t.evaluate('calls')==0
-    for key in ('omega','tester'):
+    for key in ('omega',):
         go(key)
         launch.wait_for()
         t.evaluate('again()')
@@ -72,7 +72,7 @@ with sync_playwright() as p:
         t.wait_for_selector('iframe')
         f=t.frames[-1]
         f.locator('h1').wait_for()
-        assert ('Rank Ômega' if key=='omega' else 'Testador autorizado') in f.locator('body').inner_text()
+        assert 'Rank Ômega' in f.locator('body').inner_text()
         assert t.locator('iframe').get_attribute('sandbox')==''
         assert f.locator('img,script').count()==0
         for w,h in [(1366,768),(375,667),(844,390)]:

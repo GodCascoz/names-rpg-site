@@ -8,7 +8,7 @@ async function grant(client, uid) {
   try {
     const {data, error} = await client.rpc('ny_lab_v1').abortSignal(timer);
     if (error || client.previewBeta || data?.version !== 1 || data.uid !== uid ||
-        !['omega','tester'].includes(data.access) || !Number.isInteger(data.ttl) ||
+        data.access !== 'omega' || !Number.isInteger(data.ttl) ||
         data.ttl < 1 || data.ttl > 60 || typeof data.briefing !== 'string' ||
         !data.briefing.trim() || data.briefing.length > 720) return null;
     return data;
@@ -104,7 +104,7 @@ function open(trigger, client, uid) {
       expiry=setTimeout(denied,remaining);
       const key = JSON.stringify([data.access,data.briefing]);
       if (rendered !== key) {
-        content.replaceChildren(surface(data.access,data.briefing));
+        content.replaceChildren(surface(data.briefing));
         rendered = key;
       }
       if (remaining > 30000) refresh=setTimeout(check,30000);
