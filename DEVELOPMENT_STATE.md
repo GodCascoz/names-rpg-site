@@ -1,6 +1,6 @@
 # MARVEL'S NEW YORK — ENGINE LAB
 
-17/12/2026 · Fase 2 em branch experimental, publicação pendente. Histórico da Fase 1 · Supabase ativo somente para Ômega com Discord. Página isolada publicada. Acesso confirmado com sessão Discord real já ativa. O registro mais recente ao fim prevalece sobre as regras anteriores de convite.
+17/12/2026 · Fase 2 publicada e validada com sessão Ômega. Histórico da Fase 1 · Supabase ativo somente para Ômega com Discord. Página isolada publicada. Acesso confirmado com sessão Discord real já ativa. O registro mais recente ao fim prevalece sobre as regras anteriores de convite.
 
 ## Fase 0 · Histórico da auditoria e isolamento
 
@@ -166,4 +166,10 @@ Branch experiment/greenwich-phase-2 a partir de 6121e35545d82d3c312aadaded63f31e
 - As primeiras transferências binárias foram truncadas antes do commit. As transferências em partes resultaram em blobs idênticos aos arquivos locais (village d7778952e5d4ac983564365a7d20fddb00446f11 e nexus 36d20cacfbc0a519a4b2ac90a7ce5f4d233ce64b).
 
 - python _ops/ny-lab/touch.py com Playwright e Chromium em /tmp/chromium passou em 390 × 780 com toque simulado no chão, abertura dos três relatos, limpeza do iframe e console sem erros. Não é um teste com aparelho físico.
-- A primeira atualização de main foi rejeitada pela revisão automática por compartilhar a publicação do site principal. O commit da fase está disponível na branch experimental. Aguardando autorização específica para atualizar a main com os dez arquivos do pacote. Rollback, se publicado, por reversão exclusiva do commit b00f77e22cb9907854558f5a6b18b259b838d5f1. O diretório v1 permanece intacto. Não iniciar a Fase 3.
+- A primeira atualização de main foi rejeitada pela revisão automática por compartilhar a publicação do site principal. O commit da fase está disponível na branch experimental. Após a confirmação do usuário, a atualização específica de main foi aceita. Rollback por reversão exclusiva do commit b00f77e22cb9907854558f5a6b18b259b838d5f1. O diretório v1 permanece intacto. Não iniciar a Fase 3.
+
+### Fase 2 · Verificação da publicação em 17/12/2026
+
+A main avançou de 6121e35545d82d3c312aadaded63f31e4636b599 para b00f77e22cb9907854558f5a6b18b259b838d5f1 sem force. Conferidos os dez arquivos servidos pelo GitHub Pages, byte a byte. Página https://godcascoz.github.io/names-rpg-site/homologacao.html?release=b00f77e . O site principal, os menus, o Modo Jogador e o banco não receberam alterações nesta rodada.
+
+Sessão Discord Ômega existente confirmada na página publicada. O percurso Livraria → Jardim → Sanctum exibiu os três relatos e concluiu 3/3. O diagnóstico indicou calçada a 0,13 m e patamar a 1,57 m com projeção de 35°. A caminhada foi lenta no navegador remoto e excedeu a primeira espera de 15 s. O percurso terminou sem reinício. Causa não determinada, sem afirmar desempenho em dispositivos físicos. Próximo passo recomendado é medir a cadência de renderização e o tempo de deslocamento em primeiro plano antes da Fase 3. Nenhuma mudança adicional de fase autorizada.
