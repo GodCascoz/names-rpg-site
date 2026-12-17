@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-4","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-4","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-4","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
+    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-5","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-5","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-5","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
     <script type="module" crossorigin src="./assets/inicio-beta-v1.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B2WLSP9Y.css">
     <link rel="stylesheet" href="./assets/areas-celestiais-v1.css">
@@ -45,6 +45,7 @@ body:has(#records[open])>.beta-bar{display:none}
 #lab-omega iframe{display:block;width:100%;height:100%;border:none}
 #lab-omega>div{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5em}
 </style><style>
+.nx-scale .grid-main-badge{display:block;flex-basis:100%;font:600 .8rem/1.3 var(--ui,sans-serif);color:#efd3a0}
 #records .rede-cards{grid-template-columns:repeat(auto-fill,minmax(min(9.3rem,100%),1fr));align-items:start;gap:1rem}
 #records .rede-cards figure{isolation:isolate;min-width:0;box-shadow:0 .35rem 1rem #0004;background:linear-gradient(155deg,#2e2433,#130f1c);border:1px solid #b59460a8}
 #records .rede-cards figure>.arc-art{position:relative;display:block;z-index:0;inset:auto;aspect-ratio:2/3;height:auto;width:100%;overflow:hidden;clip-path:none}
@@ -560,9 +561,9 @@ const pages=[
  <p>Descreva o ganho em potência, alcance, duração, controle ou versatilidade. Uma rajada pode passar de 6 para 8 quadrados e continuar em VI. A administração confere a técnica e atualiza a escala ao aprová-la. Se a proposta for recusada, a vaga volta a ficar disponível.</p>
  <h3>Limites por etapa</h3><p>Níveis 1 a 3 permitem até VII. O nível 4 libera VIII e IX. O nível 5 libera X. Para IX e X, registre um marco narrativo e conquiste antes o grau anterior. Cada ficha pode ter até dois atributos em VIII ou acima, e apenas um deles em IX ou X.</p>`],
  ["Ranking",`<h3>O que define sua posição?</h3>
- <p>O ranking considera a capacidade permanente (35%), o conjunto equipado (15%), o potencial condicional (20%), o domínio (15%), a versatilidade (10%) e a autonomia (5%). Cada cenário inclui os recursos que já estavam disponíveis.</p>
+ <p>A forma principal da ficha é a base da avaliação. O ranking considera a capacidade permanente (35%), o conjunto equipado (15%), o potencial condicional (20%), o domínio (15%), a versatilidade (10%) e a autonomia (5%). Cada cenário inclui os recursos que já estavam disponíveis.</p>
  <p>Nos atributos, Projeção pesa 19%, Durabilidade 17%, Força e Inteligência 15% cada, Velocidade e Estilo de Luta 12% cada e Maestria Corpórea 10%.</p>
- <p>O sistema compara modalidades de movimento e alternativas exclusivas. Considera alcance, duração, área, controle, teleporte e variedade de aplicações. A leitura automática de descrições pode ser revista pela administração.</p>
+ <p>Para cada cenário, vale o melhor deslocamento disponível sem somar modalidades ou formas incompatíveis. Considera alcance, duração, área, controle, teleporte e variedade de aplicações. A leitura automática de descrições pode ser revista pela administração.</p>
  <h3>Ameaça e narrativa</h3><p>A ameaça indica a dimensão das consequências na história. A régua anterior e as classificações narrativas fixadas pela administração continuam valendo. A posição pode mudar sem alterar a ameaça. A moralidade orienta as reações dos NPCs.</p>
  <p>Recrutas e canônicos têm listas próprias. A posição não concede bônus de combate. Alterar a visualização da ficha não muda o ranking.</p>
  <div class="pg-box"><small>EM DESENVOLVIMENTO</small><h3>Um vislumbre do Modo de Jogo</h3><p>Imagine atravessar a Biblioteca dos Mundos com seu avatar, subir as escadas e ver uma fala surgir sobre a cabeça de outro jogador. Estamos preparando cenários em 2,5D com traço de HQ, movimento e balões de fala, pensamento e ação.</p></div>`]
