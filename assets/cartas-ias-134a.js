@@ -48,12 +48,14 @@ function gridLinhasFicha(ficha,cat,modo,n,origem,ativos,detalhe){
  const nome=cat==="velocidade"?nomes[modo]:$[cat][0];
  const ler=e=>typeof e.entrada==="number"?ficha.expositor?.[e.entrada]?.descricao:"";
  const normal=t=>String(t||"").replace(/[*_]/g,"").replace(/\s+/g," ").trim();
- const regra={forca:/\b(?:ergu\w+|levanta\w*|sustenta\w*|força física|eleva\w*)\b.*(?:kg|toneladas?)/i,velocidade:modo==="voo"?/(?:voa|voo|voar|aérea|propuls).*(?:km\/h|quadrados|mach)/i:modo==="nado"?/nad[oa].*(?:km\/h|quadrados)/i:/(?:corre|terrestre|velocidade).*(?:km\/h|mach)/i,durabilidade:/suportar|resiste a|regenera|recupera|absorve um impacto/i,maestria:/equilíbrio|coordenação motora|agilidade|acrobacia/i,projecao:/quadrados?|turnos?|contato direto/i,inteligencia:/conhecimento|intelecto|memória|formação|raciocínio/i,luta:/treinamento|estilos?|combate|boxe|marciais/i}[cat];
+ const regra={forca:/\b(?:ergu\w+|levanta\w*|sustenta\w*|força física|eleva\w*)\b.*(?:kg|toneladas?)/i,velocidade:modo==="voo"?/(?:voa|voo|voar|aére[oa]|propuls).*(?:km\/h|quadrados|mach)|quadrados.*(?:aére[oa]|voo)/i:modo==="nado"?/nad[oa].*(?:km\/h|quadrados)/i:/(?:corre|terrestre|velocidade).*(?:km\/h|mach)/i,durabilidade:/suportar|resiste a|regenera|recupera|absorve um impacto/i,maestria:/equilíbrio|coordenação motora|agilidade|acrobacia/i,projecao:/quadrados?|turnos?|contato direto/i,inteligencia:/conhecimento|intelecto|memória|formação|raciocínio/i,luta:/treinamento|estilos?|combate|boxe|marciais/i}[cat];
  for(const e of fontes){
   if(e.detalhe)continue;
   const linhas=String(ler(e)||"").replace(/[*_]/g,"").split(/(?<=[.!?])\s+|\n+/).map(normal);
-  const trecho=linhas.find(l=>regra.test(l)&&l.length<=320);
-  if(trecho)referencias.push(trecho);
+  const candidatas=linhas.filter(l=>regra.test(l)&&l.length<=320);
+  const medida=cat==="projecao"&&e.alcance?new RegExp("\\b"+Number(e.alcance)+"\\s*(?:quadrados?|q\\b)","i"):null;
+  const trecho=medida?candidatas.find(t=>medida.test(t)):(cat==="velocidade"&&modo==="voo"?candidatas.filter(t=>/km\/h|quadrados/i.test(t)).slice(0,2).join(" "):candidatas[0]);
+  if(trecho)referencias.push(trecho);else if(medida)referencias.push("Alcance registrado de "+e.alcance+" quadrados"+(e.turnos?" por "+e.turnos+" turno(s)":"")+".");
  }
  if(!referencias.length&&detalhe)referencias.push(detalhe);
  if(!referencias.length&&origem?.limits?.[campo]&&origem[campo]===n)referencias.push(origem.limits[campo]);
@@ -63,7 +65,7 @@ function gridLinhasFicha(ficha,cat,modo,n,origem,ativos,detalhe){
  const parametros=[...new Set(fontes.flatMap(e=>[e.alcance!=null?e.alcance+"q":"",e.turnos!=null?e.turnos+" turno(s)":"",e.controle?"controle "+e.controle+"/5":""].filter(Boolean)))];
  const sujeito=ficha.titulo||ficha.nome||"Personagem";
  const linha1=sujeito+" · "+nome+" "+Y[n]+(tipos.length?" por "+tipos.join(" e "):origem?.name?" · "+origem.name:"");
- const linha2=referencias[0]||gridDescricoes[cat][n][0];
+ const linha2=(referencias.length>1&&cat==="velocidade"&&referencias.length===titulos.length?referencias.map((r,i)=>titulos[i]+" · "+r).join("\n"):referencias[0])||gridDescricoes[cat][n][0];
  const linha3=titulos.length?"Fonte ativa · "+titulos.slice(0,2).join(" e ")+(titulos.length>2?" e mais "+(titulos.length-2):""):gridDescricoes[cat][n][1];
  const linha4=condicoes.length?"Disponível em "+condicoes.join(" ou ")+".":fontes.length===1&&parametros.length?"Parâmetros da técnica · "+parametros.join(" · "):fontes.some(e=>e.fonte==="item")?"A contribuição do equipamento depende do item ativo.":gridDescricoes[cat][n][3];
  return [linha1,linha2,linha3,linha4];
