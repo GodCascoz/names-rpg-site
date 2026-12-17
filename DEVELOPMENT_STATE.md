@@ -1,6 +1,8 @@
 # MARVEL'S NEW YORK — ENGINE LAB
 
-17/12/2026 · Fase 0 · Auditoria estática e testes locais concluídos · Auditoria e isolamento
+17/12/2026 · Fase 1 implementada na branch experimental e validada localmente. Produção inalterada.
+
+## Fase 0 · Histórico da auditoria e isolamento
 
 Base GodCascoz/names-rpg-site @ f50e3b1acb1413d08bec7e22b0afc32d9b3eaba0. Branch experiment/engine-lab-phase-0. Mudanças persistentes restritas a DEVELOPMENT_STATE.md. Nenhum asset, deploy, alteração de banco ou mudança do Modo Jogador. Referência disponível em Texto colado(3).txt, seções 2, 3, 23, 24 e 27. O histórico menciona o Dossiê Mestre de Desenvolvimento de Jogos, mas não identifica uma cópia independente. As buscas por título e conteúdo recuperaram o comando de inicialização. A conformidade com um dossiê separado não foi validada.
 
@@ -96,6 +98,25 @@ Limites de validação — medição de cliente isolada e revisão estática de 
 
 ## Isolamento definido para a etapa futura
 
-Manter a branch separada. Reservar namespace names:ny-lab:v1, assets em ny-lab/v1 e flag de servidor desligada por padrão. Exigir Ômega ou autorização individual explícita no servidor em cada operação. Não compartilhar presença, escrita, canais ou armazenamento com a sala atual. Esses mecanismos ainda não foram implementados. Não iniciar a Fase 1 sem solicitação.
+Manter a branch separada. Reservar namespace names:ny-lab:v1, assets em ny-lab/v1 e flag de servidor desligada por padrão. Exigir Ômega ou autorização individual explícita no servidor em cada operação. Não compartilhar presença, escrita, canais ou armazenamento com a sala atual. Esses mecanismos ainda não foram implementados. A implementação autorizada da Fase 1 está descrita a seguir.
 
 Rollback da Fase 0 requer somente descartar a branch experimental se não houver trabalho posterior, ou reverter os commits documentais nela. Produção permanece na main.
+
+## Fase 1 · MARVEL’S NEW YORK — ENGINE LAB
+
+Branch experiment/engine-lab-phase-1 criada sobre 0ca2a2445c5f8667dc7e6331eed785b7bd1cb546. Escopo encerrado na área restrita. Sem publicação, alteração de permissões de produção, criação de banco remoto, dependência nova em runtime ou produção de assets. Nenhuma sala, mapa, câmera, física ou avatar novo. Fase 2 não iniciada.
+
+### Arquitetura e operação
+
+- assets/registros-rede-1.js mantém a “Sala de teste” e os índices dos menus. Acrescenta a entrada opcional Engine Lab em Administração e Área do Jogador, depois dos itens atuais. Reaplicar esses dois pontos se o pacote compilado for reconstruído.
+- assets/ny-lab/v1/entry.js consulta ny_lab_v1 para exibir o botão, novamente na abertura e a cada 30 s enquanto a autorização for longa. Ao voltar à aba, revalida. A resposta vale por até 60 s, limitada ao tempo restante do convite. Acesso revogado pode continuar visível até a próxima consulta ou expiração. Logout, mudança de área, remoção do menu e modo offline encerram o diálogo. Não grava em storage e não chama RPCs de sala.
+- assets/ny-lab/v1/surface.js monta o painel em iframe com sandbox vazio, CSP sem scripts e sem rede. Recebe só categoria de acesso e comunicado como texto. Não recebe token, cliente Supabase, ID ou serviços do jogo. Os módulos estáticos podem ser lidos por quem acessar o site. A autorização protege o manifesto no banco. Nenhum segredo deve ser incluído nos módulos.
+- _ops/ny-lab/install.sql cria schema privado ny_lab, release v1 desligada, convites testers por UUID com validade obrigatória e RPC pública SECURITY INVOKER sem parâmetros. RLS e perfil no servidor exigem Rank Ômega (admin) ou convite vigente. Nenhum rank adicional ganha acesso automático. O uso do cliente autenticado e a consulta de profiles.id e rank foram conferidos no projeto. A simulação de jogador não monta o atalho.
+- A instalação SQL não foi aplicada no Supabase. Não existia branch de banco de teste no projeto. Em ambiente de homologação autorizado com profiles e Supabase Auth, executar a instalação uma vez com o proprietário, mantendo ny_lab fora dos schemas expostos. O proprietário pode registrar convites com user_id e expires_at na tabela ny_lab.testers e remover a linha para revogar. Ativar com UPDATE ny_lab.release SET enabled=true WHERE version=1. Só então servir os arquivos da branch nesse ambiente e reabrir a área do usuário. Sem a RPC ou com a flag desligada o botão permanece oculto. Nenhum convite real criado.
+- Reversão operacional com UPDATE ny_lab.release SET enabled=false WHERE version=1. _ops/ny-lab/rollback.sql também revoga a execução da função sem excluir dados. Para desfazer o frontend, reverter o commit de Fase 1 na branch. Não executar estes procedimentos em produção sem autorização.
+
+### Validação local
+
+- _ops/ny-lab/check.mjs com Node 24 e @electric-sql/pglite 0.3.14 apenas para teste, em memória. Instalação, bloqueio anônimo, flag desligada, Ômega, Alpha e Sigma sem autorização vigente, jogador convidado, convite vencido, ausência de perfil, isolamento de linhas, recusa de escrita, revogação, rebaixamento de rank e rollback passaram.
+- _ops/ny-lab/browser.py com Python Playwright e Chromium 138 headless, variável CHROMIUM apontando para o executável. Exercitou o construtor de navegação do pacote com cliente simulado e os dois módulos reais. Verificou prévia, ID divergente, erro de rede, negação, reabertura, resposta maliciosa exibida como texto, expiração, Escape, logout, remoção do menu e liberação da assinatura. Sem falhas JS ou pedidos externos nos testes. Tamanhos 1366 × 768, 375 × 667 e 844 × 390 sem transbordamento horizontal no painel. Comandos a partir da raiz com as dependências de teste instaladas: node _ops/ny-lab/check.mjs e python _ops/ny-lab/browser.py.
+- Limite da validação — a simulação não substitui uma sessão Discord e um servidor PostgREST reais. Não foi verificado o site completo autenticado. Próximo passo recomendado é homologar a Fase 1 em ambiente separado com acesso autorizado antes de qualquer publicação. Aguardar instrução expressa para mudar de fase.
