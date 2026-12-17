@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-6","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-6","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-6","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
+    <script type="importmap">{"imports":{"./assets/leitura-beta-v1.js":"./assets/leitura-beta-v1.js?v=timely-film1","./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-6","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js?v=timely-film1","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-6","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js?v=timely-film1","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-6","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
     <script type="module" crossorigin src="./assets/inicio-beta-v1.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B2WLSP9Y.css">
     <link rel="stylesheet" href="./assets/areas-celestiais-v1.css">
@@ -189,6 +189,34 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 #tuc-intro .tuc-ok{display:block;margin:22px auto 0;background:#833042;padding:0 20px;font:italic 700 .92rem var(--ui,sans-serif)}
 @media(max-height:500px){#tuc-intro img{width:135px}#tuc-intro .tuc-mast{padding:7px 0}}
 </style>
+<link rel="preload" href="./assets/timely-universe.svg" as="image">
+<style>
+html[data-opening]::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#000;pointer-events:none;animation:opening-guard .01s 10s forwards}
+@keyframes opening-guard{to{visibility:hidden}}
+#loader[data-film]::backdrop{background:black}
+#loader[data-film]{background:#000;color:#fff;isolation:isolate}
+#loader[data-film] .scene-frame{opacity:0}
+#loader[data-film] #celestial{opacity:1}
+#loader[data-film] .scene-mist{animation:none}
+#loader[data-film] .tuc-screen{position:absolute;width:min(72vw,580px,96vh);pointer-events:none;opacity:0}
+#loader[data-film] .tuc-screen img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 22px #bf354955)}
+#loader[data-film] .tuc-screen svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 0 7px #b499ff);margin-bottom:-1%}
+#loader[data-film] .tuc-sound{position:absolute;bottom:max(14%,68px);margin:0;font:500 .82rem/1.5 var(--ui,sans-serif);color:#ded6ed;text-align:center;letter-spacing:.04em;pointer-events:none}
+#loader[data-film] .tuc-sound[hidden]{display:none}
+#loader[data-film] #skip-intro{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));padding:0 16px;min-height:44px;border:1px solid #fbe4c063;border-radius:6px;background:#090813aa;color:#fff3df;cursor:pointer;font:600 .84rem/1.2 var(--ui,sans-serif);z-index:4}
+#loader[data-film] #skip-intro:is(:hover,:focus-visible){background:#311d32;border-color:#ffdfa6}
+#loader[data-film] #skip-intro::after{content:" ››";color:#ffd593}
+</style>
+<script>
+(()=>{
+ const params=new URLSearchParams(location.search),preview=params.get("previa");
+ if(["code","error","error_code"].some(k=>params.has(k)))return;
+ if(preview==="abertura"||(!preview&&(!location.hash||location.hash==="#ambientacao")&&window.self===window.top)){
+   try{if(preview!=="abertura"&&sessionStorage.getItem("names:opening:timely1"))return}catch{}
+   document.documentElement.dataset.opening="pending";
+ }
+})();
+</script>
 </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -656,7 +684,124 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
         <button id="access-gate" type="button" disabled data-state="loading">
           <span>Carregando</span>
         </button>
-      </dialog><style>
+      </dialog>
+<script>
+(()=>{
+function soundScore(ctx){
+ const start=ctx.currentTime+.025;
+ const bus=ctx.createGain(), limit=ctx.createDynamicsCompressor();
+ bus.gain.value=.38;
+ bus.connect(limit).connect(ctx.destination);
+ const noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*6),ctx.sampleRate);
+ const data=noise.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ function layer(delay,duration,from,to,volume,tone=false,attack=.016){
+   const at=start+delay, gain=ctx.createGain();
+   const src=tone?ctx.createOscillator():ctx.createBufferSource();
+   let sweep;
+   if(tone){src.type="sine";sweep=src.frequency;src.connect(gain)}
+   else{
+    src.buffer=noise;const filter=ctx.createBiquadFilter();
+    filter.type="lowpass";filter.Q.value=.7;sweep=filter.frequency;
+    src.connect(filter).connect(gain);
+   }
+   sweep.setValueAtTime(from,at);sweep.exponentialRampToValueAtTime(to,at+duration);
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(volume,at+attack);
+   gain.gain.exponentialRampToValueAtTime(.0001,at+duration);gain.connect(bus);
+   src.start(at);src.stop(at+duration);
+ }
+ layer(.03,5.8,85,320,1.5,false,1.7);
+ layer(.15,4.6,41,75,.26,true,1.6);
+ for(const [time,strength] of [[1.68,1],[2.14,.55],[3.5,.83],[4.08,.4]]){
+  layer(time,1.74,125,29,.78*strength,true);
+  layer(time,1.68,1550,72,1.5*strength);
+  layer(time+.03,.43,5900,275,.28*strength);
+ }
+ for(let i=0;i<36;i++)layer(1.72+Math.random()*3.36,.12+Math.random()*.5,400+Math.random()*3200,140,.08+Math.random()*.25);
+}
+window.namesOpening=async function(){
+ const root=document.documentElement,dialog=document.getElementById("loader");
+ if(!root.hasAttribute("data-opening"))return;
+ const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const skip=dialog.querySelector("#access-gate"),scene=dialog.querySelector(".scene-frame");
+ const control=new AbortController(),options={signal:control.signal};
+ let ctx,started=false,finished=false,cinema=false,advance,stop,mark;
+ const done=new Promise(resolve=>stop=resolve);
+ function finish(){if(!finished){finished=true;stop()}}
+ try{
+  dialog.setAttribute("data-film","");
+  skip.id="skip-intro";skip.removeAttribute("data-state");skip.disabled=false;skip.textContent="Pular introdução";
+  dialog.insertAdjacentHTML("beforeend",`<div class="tuc-screen" aria-hidden="true">
+   <svg viewBox="0 0 600 108" fill="none"><defs><linearGradient id="opening-beam"><stop stop-color="#ff503d" stop-opacity="0"/><stop offset=".36" stop-color="#ff946d"/><stop offset=".67" stop-color="#ffefcb"/><stop offset="1" stop-color="#b291ff"/></linearGradient></defs>
+   <path d="M34 105 Q270 -50 566 104" pathLength="1" stroke="url(#opening-beam)" stroke-width="2.7" stroke-linecap="round"/>
+   <g fill="#ffedd3"><path d="M0 -17 3 -3 20 0 3 3 0 17 -3 3 -20 0 -3 -3Z"/></g></svg>
+   <img src="./assets/timely-universe.svg" width="740" height="170" alt=""></div>
+   <p class="tuc-sound" hidden>Toque na tela ou pressione M para ouvir o som</p>`);
+  const logo=dialog.querySelector(".tuc-screen"),hint=dialog.querySelector(".tuc-sound");
+  dialog.showModal();root.removeAttribute("data-opening");
+  try{sessionStorage.setItem("names:opening:timely1","1")}catch{}
+  dialog.querySelector("#celestial").decode?.().catch(()=>{});
+  skip.addEventListener("click",finish,options);
+  dialog.addEventListener("cancel",event=>{event.preventDefault();finish()},options);
+  window.addEventListener("pagehide",finish,options);
+  window.addEventListener("hashchange",finish,options);
+  function play(){
+    if(finished||!ctx||ctx.state!=="running")return;
+    hint.hidden=true;
+    if(cinema&&!started){
+     started=true;
+     try{soundScore(ctx)}catch{}
+    }
+  }
+  function unlock(event){
+   if(skip.contains(event.target)||!ctx)return;
+   if(ctx.state==="running")play();
+   else ctx.resume().then(play).catch(()=>{});
+  }
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    hint.hidden=ctx.state==="running";
+    ctx.addEventListener("statechange",play,options);
+    dialog.addEventListener("click",unlock,options);
+    dialog.addEventListener("pointerdown",unlock,options);
+    window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="m")unlock({target:dialog})},options);
+  }catch{}
+  const animate=(node,frames,duration)=>node.animate(frames,{duration,fill:"both"});
+  const logoTime=2300,sceneTime=6000;
+  animate(logo,[{opacity:0,transform:reduced?"none":"scale(.89)"},{opacity:1,offset:.25},{opacity:1,offset:.79},{opacity:0,transform:"none",offset:.96},{opacity:0}],logoTime);
+  const arc=logo.querySelector("svg>path"),spark=logo.querySelector("g");
+  if(!reduced){
+   arc.style.strokeDasharray="1";
+   animate(arc,[{strokeDashoffset:1,offset:0},{strokeDashoffset:1,offset:.12},{strokeDashoffset:0,offset:.67},{strokeDashoffset:0}],logoTime);
+   const length=arc.getTotalLength(),frames=[];
+   for(let i=0;i<=60;i++){
+    const pos=arc.getPointAtLength(length*i/60);
+    frames.push({offset:.12+.55*i/60,opacity:Math.min(1,i/5,(60-i)/6),transform:"translate("+pos.x+"px,"+pos.y+"px)"});
+   }
+   animate(spark,[{opacity:0},...frames,{opacity:0}],logoTime);
+  }else spark.style.display="none";
+  advance=setTimeout(()=>{
+   if(finished)return;
+   cinema=true;hint.hidden=true;logo.hidden=true;play();
+   mark=setTimeout(finish,sceneTime);
+   animate(scene,[{opacity:0},{opacity:0,offset:.035},{opacity:1,offset:.29},{opacity:1,offset:.89},{opacity:0}],sceneTime);
+   animate(dialog.querySelector(".scene-mist"),[{opacity:0},{opacity:.96,offset:.4},{opacity:0}],sceneTime);
+   if(!reduced){
+    animate(dialog.querySelector(".celestial-camera"),[{transform:"scale(1.01)"},{transform:"scale(1.16)"}],sceneTime);
+    animate(scene,[{transform:"none"},{transform:"none",offset:.28},{transform:"translate(2px,-3px)",offset:.29},{transform:"translate(-2px,2px)",offset:.30},{transform:"none",offset:.34},{transform:"none",offset:.58},{transform:"translate(-2px,3px)",offset:.59},{transform:"none",offset:.63},{transform:"none"}],sceneTime);
+    dialog.querySelectorAll(".eye").forEach((eye,i)=>animate(eye,[{opacity:0},{opacity:0,offset:.13+i*.026},{opacity:1,offset:.24+i*.026},{opacity:.7,offset:.53},{opacity:1,offset:.6},{opacity:.55}],sceneTime));
+   }
+  },logoTime);
+  await done;
+ }finally{
+  root.removeAttribute("data-opening");control.abort();clearTimeout(advance);clearTimeout(mark);
+  if(ctx)ctx.close().catch(()=>{});
+  dialog.close();
+ }
+};
+})();
+</script>
+<style>
 #pg-intro{color:#f7ece2;background:radial-gradient(ellipse 90% 45% at 90% 0%,#50273788,transparent),#17131e;border:1px solid #a27062;border-radius:1rem;width:min(37rem,94vw);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:hidden;padding:0;box-shadow:0 20px 80px #000b;font:400 .98rem/1.55 var(--ui,sans-serif)}
 #pg-intro[open]{display:flex;flex-direction:column}
 #pg-intro::backdrop{background:#07050dd9;backdrop-filter:blur(5px)}
@@ -725,7 +870,7 @@ function guide(start=0){
 let done=false;
 window.addEventListener("names:grid-guide",e=>{done=true;guide([1,2].includes(e.detail)?e.detail:0)});
 function welcome(){
- if(document.documentElement.hasAttribute("data-tuc-welcome"))return;
+ if(document.documentElement.hasAttribute("data-tuc-welcome")||new URLSearchParams(location.search).get("previa")==="abertura")return;
  if(done)return;
  try{if(localStorage.getItem(seenKey))return}catch{}
  if(document.hidden||document.querySelector("dialog[open]:not(#records)")||document.querySelector("#loader[open]")){setTimeout(welcome,1500);return}
@@ -797,7 +942,7 @@ popup.onkeydown=e=>{if(e.key==="Escape")e.stopPropagation()};
 next.onclick=document.getElementById("battle-clock").onclick=()=>display(false);
 function announce(){
  if(document.documentElement.hasAttribute("data-tuc-welcome"))return;
- if(seen||Date.now()>=launch)return;
+ if(seen||Date.now()>=launch||new URLSearchParams(location.search).get("previa")==="abertura")return;
  try{if(localStorage.getItem(key)&&new URLSearchParams(location.search).get("previa")!=="mundo")return}catch{}
  if(document.hidden||document.querySelector("dialog[open]")){setTimeout(announce,1800);return}
  display(true);
