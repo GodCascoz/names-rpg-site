@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-2","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-2","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-2","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
+    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-3","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-3","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-3","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
     <script type="module" crossorigin src="./assets/inicio-beta-v1.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B2WLSP9Y.css">
     <link rel="stylesheet" href="./assets/areas-celestiais-v1.css">
@@ -44,7 +44,23 @@ body:has(#records[open])>.beta-bar{display:none}
 #lab-omega{margin:0;inset:0;max-height:none;max-width:none;width:100%;height:100dvh;border:0;padding:0;background:#080e18;color:#ffe9bb}
 #lab-omega iframe{display:block;width:100%;height:100%;border:none}
 #lab-omega>div{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5em}
-</style></head>
+</style><style>
+#records .rede-cards{grid-template-columns:repeat(auto-fill,minmax(min(9.3rem,100%),1fr));align-items:start;gap:1rem}
+#records .rede-cards figure{isolation:isolate;min-width:0;box-shadow:0 .35rem 1rem #0004;background:linear-gradient(155deg,#2e2433,#130f1c);border:1px solid #b59460a8}
+#records .rede-cards figure>.arc-art{position:relative;display:block;z-index:0;inset:auto;aspect-ratio:2/3;height:auto;width:100%;overflow:hidden;clip-path:none}
+#records .rede-cards figure>.arc-art :is(img,canvas){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%;margin:0}
+#records .rede-cards figcaption{font:600 .94rem/1.35 var(--ui,sans-serif);padding:.75rem .5rem;color:#ffdfa7;overflow-wrap:anywhere;text-align:center}
+.nx-detail .pg-reference,.nx-detail .pg-sheet{display:grid;gap:.48rem;border-radius:.45rem;padding:.85rem;margin:.8rem 0;background:#282030;border-inline-start:3px solid #ad86db;font-size:.91rem;line-height:1.5}
+.nx-detail .pg-sheet{background:#29212a;border-color:#edb57b}
+.nx-detail .pg-ref-title{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:space-between;color:#ffdaa0}
+.nx-detail .pg-ref-title select{font:600 .9rem/1.4 var(--ui,sans-serif);max-width:100%;width:auto;border-radius:.35rem;border:1px solid #9d7558;background:#17131b;color:#ffdaa0;min-height:2.65rem;padding:.35rem .6rem}
+.nx-detail .pg-copy{display:grid;gap:.45rem}.nx-detail .pg-copy>span{display:block}
+.nx-detail .pg-raw{white-space:pre-line;font-size:.9rem;line-height:1.55}
+.nx-detail .pg-raw summary{color:#ffdaa0;cursor:pointer;padding:.45rem 0}
+.nx-scale .ficha-scale-tooltip[popover]{width:min(24rem,calc(100vw - 16px));max-height:min(65dvh,24rem);font-size:.84rem;line-height:1.38}
+.nx-scale .ficha-scale-tooltip p{white-space:pre-line;text-align:left!important}
+</style>
+  </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
       <div class="firmament" aria-hidden="true"></div>
