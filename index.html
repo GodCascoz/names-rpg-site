@@ -157,6 +157,38 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 @media(max-width:420px){#battle-news .bn-cover small{top:-6px;font-size:.54rem;padding:4px}#battle-news #bn-title{-webkit-text-stroke:3px var(--ink)}}
 
 </style>
+<style>
+#stage #tuc-brand{display:block;position:relative;isolation:isolate;width:min(62%,clamp(195px,24vw,285px));margin:0 auto 15px;padding:0;background:none;border:0;cursor:pointer;color:#ffe6ba}
+#tuc-brand::before{content:"";position:absolute;inset:-12% -12% -5%;background:radial-gradient(ellipse at 30% 48%,#ff303892,transparent 48%),radial-gradient(ellipse at 68% 50%,#af7cff9c,transparent 55%);filter:blur(12px);z-index:-1;animation:tuc-halo 4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes tuc-halo{from{opacity:.6;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#tuc-brand::before{animation:none}}
+#tuc-brand img,#tuc-intro img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 3px #070410)}
+#tuc-brand span{display:flex;align-items:center;gap:10px;font:700 .64rem/1.5 var(--ui,sans-serif);text-transform:uppercase;letter-spacing:.38em;margin:4px 4% 0;text-shadow:0 2px 3px #000}
+#tuc-brand span:before,#tuc-brand span:after{content:"";height:1px;background:#f5cc9f99;flex:1}
+#tuc-credits{display:block;width:var(--panel-width);box-sizing:border-box;margin:0 auto 5rem;padding:15px clamp(15px,3vw,32px) 22px;border-top:1px solid #cfa37685;background:linear-gradient(#171122ec,#100c19c9);border-radius:10px;color:#ddd2df;text-align:center;font:400 .8rem/1.58 var(--ui,sans-serif)}
+#tuc-credits p{font:inherit;color:inherit;text-align:center!important;margin:8px 0}
+#tuc-credits button,#tuc-credits a{color:#ffda9f;text-underline-offset:3px}
+#tuc-credits button{font:italic 750 1rem var(--ui,sans-serif);border:0;background:none;cursor:pointer;min-height:42px}
+#tuc-credits button:hover{text-decoration:underline}
+#tuc-intro{box-sizing:border-box;width:min(94vw,39rem);max-width:94vw;max-height:88vh;max-height:88dvh;margin:auto;padding:0;overflow:hidden;background:#181320;color:#f6eeed;border:1px solid #c59b73;border-radius:13px;box-shadow:0 20px 80px #000c;font:400 .98rem/1.55 var(--ui,sans-serif)}
+#tuc-intro[open]{display:flex;flex-direction:column}
+#tuc-intro::backdrop{background:#060410d4;backdrop-filter:blur(5px)}
+#tuc-intro .tuc-mast{position:relative;padding:18px 0 12px;text-align:center;border-bottom:2px solid #080612;background:radial-gradient(ellipse at 36% 35%,#8b2d4799,transparent 55%),linear-gradient(115deg,#210f20 21%,#422441 21.2% 22%,#24152b 22.2% 73%,#553360 73.2% 75%,#271432 75.2%)}
+#tuc-intro img{width:min(56%,225px);margin:0 auto 8px}
+#tuc-heading{font:700 .7rem/1.4 var(--ui,sans-serif);letter-spacing:.13em;text-transform:uppercase;color:#ffe0b1}
+#tuc-intro button{cursor:pointer;min-height:44px;border-radius:6px;color:#ffe8c7;background:#251627;border:1px solid #b08464}
+#tuc-intro button:hover{background:#623045}
+#tuc-intro .tuc-x{position:absolute;right:8px;top:8px;width:44px;font-size:1.45rem;border-radius:50%}
+#tuc-intro .tuc-read{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,28px);scrollbar-color:#be916b #1d1525;scrollbar-width:thin}
+#tuc-intro .tuc-kicker{display:inline-block;padding:5px 9px;background:#ffda98;box-shadow:3px 3px #070411;color:#24152d;text-transform:uppercase;font:italic 800 .72rem/1.4 var(--ui,sans-serif)}
+#tuc-intro .tuc-title{font:italic 900 clamp(1.55rem,5vw,2.24rem)/1.07 var(--ui,sans-serif);letter-spacing:-.03em;margin:18px 0 6px;color:#fff0c7;text-shadow:2px 2px #8b3640,4px 4px #080412;text-wrap:balance}
+#tuc-intro p{font:inherit;text-align:left!important;hyphens:none!important;margin:12px 0;color:#ede5eb}
+#tuc-intro .tuc-lead,#tuc-intro h3{font:italic 700 1.13rem/1.3 var(--ui,sans-serif);color:#ffd09f}
+#tuc-intro h3{margin:24px 0 6px}
+#tuc-intro strong{color:#ffdfa8}
+#tuc-intro .tuc-ok{display:block;margin:22px auto 0;background:#833042;padding:0 20px;font:italic 700 .92rem var(--ui,sans-serif)}
+@media(max-height:500px){#tuc-intro img{width:135px}#tuc-intro .tuc-mast{padding:7px 0}}
+</style>
 </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -181,6 +213,10 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
         </div>
       </aside>
       <div id="stage">
+        <button type="button" id="tuc-brand" aria-label="Conheça a Timely Universe Community" aria-haspopup="dialog" aria-controls="tuc-intro" title="Conheça a Timely Universe Community">
+          <img src="./assets/timely-universe.svg" alt="Timely Universe" width="740" height="170" fetchpriority="high">
+          <span>Community</span>
+        </button>
         <div class="site-account" role="group" aria-label="Conta">
           <span id="player-icon" class="player-icon" hidden></span>
           <button
@@ -450,6 +486,12 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
             </section>
           </article>
         </main>
+        <footer id="tuc-credits">
+          <button type="button" aria-haspopup="dialog" aria-controls="tuc-intro">Timely Universe Community</button>
+          <p>N.A.M.E.S é um RPG independente de fãs, por convite. Esta história pertence à continuidade da comunidade e não integra o cânone oficial da Marvel.</p>
+          <p>Universo de referência e personagens dos quadrinhos · <a href="https://www.marvel.com/comics" target="_blank" rel="noopener noreferrer">Marvel Comics</a> e seus criadores. Personagens, marcas, logotipos e obras da Marvel © e ™ Marvel e respectivos titulares. Demais obras e marcas pertencem aos seus titulares.</p>
+          <p>Projeto sem vínculo oficial, patrocínio ou endosso da Marvel Comics, da Marvel Entertainment ou da The Walt Disney Company. <a href="https://thewaltdisneycompany.com/contact-us/" target="_blank" rel="noopener noreferrer">Permissões e licenciamento da Disney</a></p>
+        </footer>
       </div>
       <dialog
         id="species-dialog"
@@ -683,6 +725,7 @@ function guide(start=0){
 let done=false;
 window.addEventListener("names:grid-guide",e=>{done=true;guide([1,2].includes(e.detail)?e.detail:0)});
 function welcome(){
+ if(document.documentElement.hasAttribute("data-tuc-welcome"))return;
  if(done)return;
  try{if(localStorage.getItem(seenKey))return}catch{}
  if(document.hidden||document.querySelector("dialog[open]:not(#records)")||document.querySelector("#loader[open]")){setTimeout(welcome,1500);return}
@@ -753,12 +796,61 @@ popup.onclose=()=>clearTimeout(timer);
 popup.onkeydown=e=>{if(e.key==="Escape")e.stopPropagation()};
 next.onclick=document.getElementById("battle-clock").onclick=()=>display(false);
 function announce(){
+ if(document.documentElement.hasAttribute("data-tuc-welcome"))return;
  if(seen||Date.now()>=launch)return;
  try{if(localStorage.getItem(key)&&new URLSearchParams(location.search).get("previa")!=="mundo")return}catch{}
  if(document.hidden||document.querySelector("dialog[open]")){setTimeout(announce,1800);return}
  display(true);
 }
 window.addEventListener("load",()=>setTimeout(announce,1100),{once:true});
+</script>
+<dialog id="tuc-intro" aria-labelledby="tuc-heading" data-lenis-prevent>
+ <div class="tuc-mast">
+  <button type="button" aria-label="Fechar apresentação da comunidade" class="tuc-x">×</button>
+  <img src="./assets/timely-universe.svg" width="740" height="170" alt="Timely Universe">
+  <div id="tuc-heading" role="heading" aria-level="2">Timely Universe Community</div>
+ </div>
+ <div class="tuc-read" tabindex="0" data-lenis-prevent>
+  <div class="tuc-kicker">N.A.M.E.S &nbsp; / &nbsp; Prelúdio de Strange Academy</div>
+  <div class="tuc-title" role="heading" aria-level="3">O fim da Terra-616 como a conhecemos.</div>
+  <p class="tuc-lead">E o começo do nosso universo compartilhado.</p>
+  <p><strong>Marvel’s N.A.M.E.S</strong> é a primeira saga da Timely Universe Community (TUC). Antes que a Strange Academy abra suas portas, o mundo místico terá de decidir o que está disposto a preservar. E quem vai pagar o preço dessa escolha?</p>
+  <p>Em Nova Orleans, o Evento Babilônia reúne heróis e vilões. Magos defendem tradições antigas. Cientistas tentam explicar o que mudou. Entre os dois, há quem veja na crise a chance de reescrever um pacto.</p>
+  <h3>Uma saga, várias frentes</h3>
+  <p>Os convidados serão distribuídos de forma equilibrada entre as frentes. Cada grupo terá seus próprios objetivos e informações. Se a sua equipe fechar uma passagem na Biblioteca dos Mundos, por exemplo, outra pode chegar à sessão seguinte e descobrir que perdeu a única saída que conhecia.</p>
+  <h3>O que fica depois da sessão</h3>
+  <p>Os registros de RP dão espaço às conversas e decisões que ficaram em aberto. Na Oficina de Poderes, as melhorias do personagem se refletem no Power Grid. No <strong>Mundo de Batalha</strong>, os encontros ganharão cenários em 2,5D e avatares vinculados às fichas.</p>
+  <p>Ao longo de 2027, os próximos RPGs da comunidade herdarão as consequências desta campanha. <strong>Strange Academy</strong> chega no inverno de 2027. Quem entrar na escola encontrará o mundo que vocês deixarem de pé.</p>
+  <h3>Participação por convite</h3>
+  <p>As sessões do RPG privado acontecerão principalmente de segunda a quinta-feira, com datas pontuais nos fins de semana. Antes de aceitar, confira sua disponibilidade. Sua presença dá continuidade às relações e aos planos da sua frente.</p>
+  <button type="button" class="tuc-ok">Voltar ao N.A.M.E.S</button>
+ </div>
+</dialog>
+<script type="module">
+const tuc=document.getElementById("tuc-intro"),tucKey="names:tuc:origem1";
+let opened=false;
+function present(){
+ if(tuc.open)return;
+ tuc.showModal();
+ opened=true;
+ tuc.querySelector(".tuc-read").scrollTop=0;
+ try{localStorage.setItem(tucKey,"1")}catch{}
+}
+document.querySelectorAll('[aria-controls="tuc-intro"]').forEach(b=>b.addEventListener("click",present));
+tuc.querySelectorAll("button").forEach(b=>b.onclick=()=>tuc.close());
+tuc.onkeydown=e=>{if(e.key==="Escape")e.stopPropagation()};
+function startTuc(){
+ if(opened)return;
+ if(document.hidden||document.querySelector("dialog[open]")){setTimeout(startTuc,1300);return}
+ present();
+}
+const preview=new URLSearchParams(location.search).get("previa");
+let first=true;
+try{first=!localStorage.getItem(tucKey)}catch{}
+if(preview==="timely"||(!preview&&first&&(!location.hash||location.hash==="#ambientacao"))){
+ document.documentElement.setAttribute("data-tuc-welcome","");
+ window.addEventListener("load",()=>setTimeout(startTuc,900),{once:true});
+}
 </script>
 </body>
 </html>
