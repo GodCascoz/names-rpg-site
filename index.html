@@ -122,7 +122,7 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 #battle-news .bn-close{position:absolute;right:10px;top:10px;background:none;border:0;width:44px;padding:0;font-size:1.5rem}
 
 #battle-news small{font:600 .7rem var(--ui,sans-serif);letter-spacing:.18em;color:#e9bd96}
-#battle-news h2{font:italic 600 clamp(1.55rem,6vw,2.45rem)/1.16 var(--subtitle,Georgia,serif);color:#ffe2ac;margin:6px auto 12px}
+#battle-news #bn-title{font:italic 600 clamp(1.55rem,6vw,2.45rem)/1.16 var(--subtitle,Georgia,serif);color:#ffe2ac;margin:6px auto 12px}
 #battle-news p{font:inherit;color:inherit;text-align:left;margin:.9em 0}
 #battle-news b{color:#ffdc9c}
 #battle-news time{display:block;font-size:.86rem;color:#edd1ba;margin:16px auto}
@@ -145,7 +145,8 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 #battle-news .bn-cover svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1}
 #battle-news .bn-cover small{position:absolute;top:6px;left:-4px;padding:5px 9px;background:#ffdb91;color:#23152a;border:2px solid var(--ink);box-shadow:2px 2px var(--ink);font:bold italic clamp(.56rem,2vw,.68rem) var(--ui,sans-serif);letter-spacing:.08em;transform:rotate(-3deg)}
 #battle-news .bn-close{z-index:2;top:11px;right:11px;color:#ffe2ae;text-shadow:0 1px 3px black;background:#140e20e8;border:1px solid #ddad75;border-radius:50%;box-shadow:2px 2px var(--ink)}
-#battle-news h2{margin:0 0 9px;font:italic 900 clamp(1.23rem,6.6vw,2.32rem)/1.14 var(--ui,sans-serif);text-transform:uppercase;letter-spacing:-.045em;color:#ffe3a5;transform:rotate(-2deg);paint-order:stroke fill;-webkit-text-stroke:4px var(--ink);text-shadow:2px 3px #9d433c,4px 5px var(--ink)}
+#battle-news #bn-story p{text-align:left!important;hyphens:none!important}
+#battle-news #bn-title{margin:0 0 9px;font:italic 900 clamp(1.18rem,6.5vw,2.25rem)/1.14 var(--ui,sans-serif);text-transform:uppercase;letter-spacing:-.045em;color:#ffe3a5;transform:rotate(-2deg);paint-order:stroke fill;-webkit-text-stroke:4px var(--ink);text-shadow:2px 3px #9d433c,4px 5px var(--ink)}
 #battle-news #bn-story p:first-child{background:#f9e7c9;color:#231629;padding:12px 15px;border:2px solid var(--ink);box-shadow:3px 4px var(--ink);font-style:italic;line-height:1.4;position:relative;margin-bottom:24px}
 #battle-news #bn-story p:first-child b{color:#78283a}
 #battle-news #bn-story p:first-child:after{content:"";position:absolute;left:12%;bottom:-13px;width:26px;height:14px;clip-path:polygon(0 0,100% 0,12% 100%);background:#f9e7c9}
@@ -153,7 +154,7 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 #battle-news #bn-next:is(:hover,:focus-visible){background:#ac404b}
 #battle-news [role=timer] span{background:linear-gradient(165deg,#452b47 24%,#24192f 24.5%);border-radius:4px;box-shadow:2px 3px var(--ink);border-color:#bb8a67}
 #battle-news [role=timer] b{font-style:italic;font-weight:850;text-shadow:2px 2px var(--ink)}
-@media(max-width:420px){#battle-news .bn-cover small{top:-6px;font-size:.54rem;padding:4px}#battle-news h2{-webkit-text-stroke:3px var(--ink)}}
+@media(max-width:420px){#battle-news .bn-cover small{top:-6px;font-size:.54rem;padding:4px}#battle-news #bn-title{-webkit-text-stroke:3px var(--ink)}}
 
 </style>
 </head>
@@ -713,7 +714,7 @@ window.addEventListener("load",()=>setTimeout(welcome,1700),{once:true});
    <path fill="#140e20" d="M0 95l500-18v55H0z"/>
   </svg>
   <small>MODO DE JOGO</small>
-  <h2 id="bn-title">Mundo de Batalha</h2>
+  <div role="heading" aria-level="2" id="bn-title">Mundo de Batalha</div>
  </div>
  <div id="bn-story">
   <p>Você sobe as escadas da <b>Biblioteca dos Mundos</b>. Do outro lado da galeria, alguém chama seu codinome. Antes que você responda, as luzes se apagam. O que você faz?</p>
