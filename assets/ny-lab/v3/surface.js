@@ -1,0 +1,76 @@
+export function surface(){
+ const frame=document.createElement('iframe');
+ frame.setAttribute('sandbox','allow-scripts');
+ frame.referrerPolicy='no-referrer';
+ frame.title='Greenwich Village · Fase 3';
+ frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
+ const src=new URL('./game.js',import.meta.url);
+ frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+ <style>
+ *{box-sizing:border-box}
+ body{margin:0;background:#120f18;color:#fff3d8;overflow:hidden;font:14px/1.45 system-ui;user-select:none}
+ canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:crosshair;outline:0}
+ header{position:fixed;inset:0 0 auto;padding:19px 24px 46px;pointer-events:none;background:linear-gradient(#100c19ec,transparent)}
+ small{color:#f7c67b;font:600 10px/1.6 system-ui;letter-spacing:.21em;text-transform:uppercase}
+ h1{font:normal clamp(25px,3.5vw,38px)/1.1 Georgia,serif;margin:4px 0;text-shadow:0 2px 8px #000}
+ nav{position:fixed;right:16px;top:18px;display:grid;gap:6px}
+ button{display:inline-grid;place-items:center;border:1px solid #ab875a;background:#16141ef0;color:#fff0cf;min-width:42px;height:42px;border-radius:50%;cursor:pointer;font:20px Georgia}
+ button:hover,button:focus-visible,button[aria-pressed=true]{background:#ffdc9b;color:#20101e;outline:none}
+ footer,aside,#helpbox{position:fixed;background:#15121df5;border:1px solid #a7895a;box-shadow:0 12px 35px #0006}
+ footer{bottom:14px;left:50%;transform:translateX(-50%);padding:5px 13px;border-radius:32px;display:flex;align-items:center;gap:7px;max-width:96vw}
+ footer button{background:none;border:0;white-space:nowrap;font:600 13px system-ui;border-radius:18px;height:36px;padding:0 13px}
+ footer button.done{color:#87e9c9}footer button.done:hover{color:#15121d}
+ #score{font:13px Georgia;color:#f5c580;white-space:nowrap}
+ aside,#helpbox{bottom:78px;left:50%;transform:translateX(-50%);width:min(92vw,440px);padding:16px 48px 16px 20px;border-radius:10px}
+ aside button,#helpbox button{position:absolute;top:5px;right:5px;background:none;border:0}
+ h2{font:24px Georgia;margin:4px 0 8px}p{margin:4px 0}
+ #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;padding:6px 14px;border-radius:16px;white-space:nowrap;background:#15121de6;color:#ffe0a4;pointer-events:none}
+ #msg:empty,[hidden]{display:none!important}
+ #info{position:fixed;left:12px;top:106px;background:#0c1422e8;padding:8px;font:12px/1.5 monospace;pointer-events:none}
+ @media(max-width:540px){header{padding:15px 13px 33px}nav{right:8px;top:10px;gap:3px}footer{gap:1px;padding:4px 8px}footer button{font-size:12px;padding:0 7px}#msg{font-size:12px}small{letter-spacing:.15em}}
+ @media(max-height:460px){nav{grid-template-columns:repeat(3,1fr)}header{padding:8px 11px 20px}footer{bottom:5px}aside,#helpbox{bottom:56px;max-height:70vh;overflow:auto}#msg{bottom:55px}#info{top:65px}}
+ #avatars{position:fixed;left:16px;top:99px;background:#15121df5;border:1px solid #a7895a;border-radius:14px;padding:5px;box-shadow:0 8px 32px #0004;max-height:calc(100dvh - 169px);overflow:auto}
+ #avatars button,#avatars select{font:600 13px system-ui;color:#ffedca;border-radius:9px;border:1px solid #846f54;background:#241e28;height:37px;padding:0 10px;cursor:pointer}
+ #avatars button:is(:hover,:focus-visible,[aria-pressed=true]){color:#1a1520;background:#ffdc9b}
+ #avatars select{width:128px}
+ #avatars button:disabled{opacity:.5;cursor:wait}
+ #studio{width:222px;text-align:center}
+ #studio canvas{width:216px;height:164px;margin:0 auto;pointer-events:none;background:radial-gradient(ellipse at center,#544354,transparent 70%)}
+ #studio div{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #studio .turn{grid-template-columns:auto 1fr auto;align-items:center;margin:0 0 6px}
+ #studio output{font:13px/1.3 system-ui;color:#ffdca1}
+ #info{left:auto;top:auto;right:10px;bottom:68px;max-width:90vw}
+ #msg{max-width:92vw;text-align:center;white-space:normal}
+ @media(max-width:600px),(max-height:700px){
+ header h1{font-size:24px}header{padding-top:11px}#avatars{left:8px;top:72px;max-height:calc(100dvh - 140px)}
+ #studio{width:205px}#studio canvas{width:179px;height:136px}
+ #avatars button,#avatars select{font-size:12px;height:34px;padding:0 6px}
+ #avatars select{width:116px}
+ }
+ @media(max-height:460px){#avatars{top:6px;max-height:calc(100dvh - 62px)}header{display:none}}
+ </style></head><body>
+ <canvas tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
+ <header><small>Avatar Engine &nbsp; / &nbsp; 03</small><h1>Greenwich Village</h1></header>
+ <nav aria-label="Câmera e controles"><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="help" title="Como jogar">?</button></nav>
+ <section id="avatars" aria-label="Avatar Engine">
+ <select id="model" aria-label="Personagem" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
+ <button id="toggle" aria-expanded="false" aria-controls="studio">Ações ＋</button>
+ <div id="studio" hidden>
+ <canvas id="preview" width="432" height="328" aria-label="Detalhe da animação"></canvas>
+ <div class="turn"><button id="prev" aria-label="Direção anterior">‹</button><output id="state"></output><button id="next" aria-label="Próxima direção">›</button></div>
+ <div>
+ <button data-act="run" aria-pressed="false">Correr</button><button data-act="flight">Decolar</button>
+ <button data-act="sit">Sentar</button><button data-act="lie">Deitar</button>
+ <button data-act="rise">Levantar</button><button data-act="wave">Acenar</button>
+ <button data-act="aura" aria-pressed="false">Aura</button><button data-act="cast">Conjurar</button>
+ <button data-act="hero">Pose heroica</button><button data-act="surprise">Surpresa</button>
+ </div></div></section>
+ <div id="msg" role="status">Carregando Greenwich Village…</div>
+ <aside hidden><small>Arquivo de Bleecker Street</small><h2></h2><p></p><button aria-label="Fechar relato">×</button></aside>
+ <div id="helpbox" hidden><h2>Ensaio de avatares</h2><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Correr altera o próximo deslocamento. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha.</p><button aria-label="Fechar ajuda">×</button></div>
+ <div id="info" hidden></div><footer><span id="score">0 / 3</span></footer>
+ <script type="module" src="${src.href}"></script></body></html>`;
+ return frame;
+}
