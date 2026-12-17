@@ -95,6 +95,42 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
 @media(max-width:800px){#records .identidade-celestial .cel-epithet{margin-inline:auto}}
 @media(forced-colors:active),print{body .cel-epithet,body .codex-mini+small{color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;background:none!important}}
 </style>
+<style>
+#stage .site-account{container:account / inline-size;flex-flow:row nowrap;gap:clamp(3px,.42vw,6px);padding:.36rem;box-sizing:border-box}
+#stage .site-account>button{flex:none;white-space:nowrap}
+#stage .site-account .account-button{padding-inline:.56rem;gap:.32rem;font-size:.84rem}
+#stage .site-account:has(#mundo-inicio:not([hidden])) #battle-clock{display:none}
+#stage #battle-clock{--account-accent:#ffdfa2;background:linear-gradient(120deg,#433022,#221524)}
+#stage #battle-clock svg,#stage #mundo-inicio svg{width:19px;height:19px;flex:none}
+@container account (max-width:42rem){
+ #stage .site-account :is(#admin-area,#sign-out,#player-area){width:42px;padding:0}
+ #stage .site-account :is(#admin-area,#sign-out,#player-area)>span{display:none}
+}
+@container account (max-width:25rem){
+ #stage .site-account #discord-login-open>span{display:none}
+ #stage .site-account #discord-login-open{width:42px;padding:0}
+ #stage .site-account:has(#player-area:not([hidden])) :is(#mundo-inicio,#battle-clock){font-size:0!important;gap:0;width:42px;padding:0}
+}
+@container account (max-width:17rem){
+ #stage .site-account>button:not(#battle-clock),#stage .site-account:has(#player-area:not([hidden])) #battle-clock,#stage .site-account #player-icon{width:14cqi!important;min-width:0;padding-inline:0}
+ #stage .site-account #player-icon{height:14cqi}
+}
+#battle-news{box-sizing:border-box;margin:auto;width:min(94vw,34rem);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,32px);background:radial-gradient(ellipse at 50% -15%,#593959,transparent 55%),linear-gradient(145deg,#201829,#100e1b);border:1px solid #ad8664;border-radius:16px;box-shadow:0 24px 80px #000a,inset 0 0 0 5px #160f1e,inset 0 0 0 6px #d9a96130;color:#f4e8e3;text-align:center;font:400 .95rem/1.5 var(--ui,sans-serif)}
+#battle-news::backdrop{background:#070510cd;backdrop-filter:blur(5px)}
+#battle-news button{cursor:pointer;color:#ffe2ae;background:#352339;border:1px solid #bf9265;border-radius:8px;min-height:44px;padding:0 1rem;font:600 .88rem var(--ui,sans-serif)}
+#battle-news button:is(:hover,:focus-visible){background:#55324a;border-color:#ffe1ac}
+#battle-news .bn-close{position:absolute;right:10px;top:10px;background:none;border:0;width:44px;padding:0;font-size:1.5rem}
+#battle-news .bn-star{display:block;margin:0 auto 10px;width:112px;color:#edc892}
+#battle-news small{font:600 .7rem var(--ui,sans-serif);letter-spacing:.18em;color:#e9bd96}
+#battle-news h2{font:italic 600 clamp(1.55rem,6vw,2.45rem)/1.16 var(--subtitle,Georgia,serif);color:#ffe2ac;margin:6px auto 12px}
+#battle-news p{font:inherit;color:inherit;text-align:left;margin:.9em 0}
+#battle-news b{color:#ffdc9c}
+#battle-news time{display:block;font-size:.86rem;color:#edd1ba;margin:16px auto}
+#battle-news [role=timer]{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(3px,1vw,9px);margin:22px 0 12px}
+#battle-news [role=timer] span{background:#0e0b19aa;border:1px solid #deb17657;border-radius:9px;padding:12px 0;color:#ead1c1;font-size:clamp(.61rem,2.7vw,.78rem)}
+#battle-news [role=timer] b{display:block;font:500 clamp(1.5rem,7vw,2.5rem)/1.2 var(--ui,sans-serif);font-variant-numeric:tabular-nums}
+#battle-news [hidden]{display:none}
+</style>
 </head>
   <body>
       <a class="skip" href="#conteudo">Ir ao conteúdo</a>
@@ -131,6 +167,9 @@ body :is(.cel-epithet,.codex-mini+small)::after{transform:scaleX(-1)}
           >
             <i data-icon="login" aria-hidden="true"></i
             ><span>Entrar com Discord</span>
+          </button>
+          <button type="button" id="battle-clock" class="account-button" aria-label="Mundo de Batalha" title="Mundo de Batalha" aria-haspopup="dialog" aria-controls="battle-news">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="5" ry="10"/><path d="M2 12H22M4 6Q12 10 20 6M4 18Q12 14 20 18"/></svg>Mundo de Batalha
           </button>
           <button
             type="button"
@@ -624,6 +663,55 @@ function welcome(){
  done=true;guide();
 }
 window.addEventListener("load",()=>setTimeout(welcome,1700),{once:true});
+</script>
+<dialog id="battle-news" aria-labelledby="bn-title" data-lenis-prevent>
+ <button type="button" class="bn-close" aria-label="Fechar Mundo de Batalha">×</button>
+ <svg class="bn-star" viewBox="0 0 112 44" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="56" cy="22" r="20" opacity=".45"/><ellipse cx="56" cy="22" rx="44" ry="9" transform="rotate(-12 56 22)"/><path fill="currentColor" d="M56 5 59 19 70 22 59 25 56 39 53 25 42 22 53 19Z"/><path d="M3 14h8m-4-4v8m92 11h8m-4-4v8"/></svg>
+ <small>MODO DE JOGO</small>
+ <h2 id="bn-title">Mundo de Batalha</h2>
+ <div id="bn-story">
+  <p>Você sobe as escadas da <b>Biblioteca dos Mundos</b>. Do outro lado da galeria, alguém chama seu codinome. Antes que você responda, as luzes se apagam. O que você faz?</p>
+  <p>Na <b>Fábrica de Avatares</b>, você vai dar ao personagem da sua ficha um lugar na cena. Explore cenários em 2,5D com traço de HQ, caminhe até seus aliados, sente-se à mesa ou acene de longe.</p>
+  <p><b>Interprete em tempo real.</b> Balões distinguem falas, pensamentos e ações. Enquanto vocês jogam, o mestre pode trazer novos personagens, mudar o clima e dar outro rumo ao encontro.</p>
+ </div>
+ <div id="bn-count" hidden>
+  <div role="timer" aria-label="Tempo até o lançamento"><span><b>00</b>dias</span><span><b>00</b>horas</span><span><b>00</b>minutos</span><span><b>00</b>segundos</span></div>
+  <small hidden>Aguardando liberação</small>
+ </div>
+ <time datetime="2027-01-15T00:00:00-03:00">15 de janeiro de 2027 · 00h de Brasília</time>
+ <button type="button" id="bn-next">Ver contagem regressiva</button>
+</dialog>
+<script type="module">
+const popup=document.getElementById("battle-news"),story=document.getElementById("bn-story"),clock=document.getElementById("bn-count"),next=document.getElementById("bn-next");
+const launch=Date.parse(popup.querySelector("time").dateTime),key="names:battle:jan27",digits=clock.querySelectorAll("b");
+let timer,seen=false;
+function tick(){
+ const s=Math.max(0,Math.ceil((launch-Date.now())/1000));
+ const parts=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
+ digits.forEach((el,i)=>{const v=String(parts[i]).padStart(2,"0");if(el.textContent!==v)el.textContent=v});
+ clock.querySelector("small").hidden=s>0;
+ if(s)timer=setTimeout(tick,1000);
+}
+function display(intro){
+ clearTimeout(timer);
+ story.hidden=!intro;next.hidden=!intro;clock.hidden=intro;
+ if(!intro)tick();
+ if(!popup.open)popup.showModal();
+ popup.scrollTop=0;
+ popup.querySelector(".bn-close").focus({preventScroll:true});
+ if(intro){seen=true;try{localStorage.setItem(key,"1")}catch{}}
+}
+popup.querySelector(".bn-close").onclick=()=>popup.close();
+popup.onclose=()=>clearTimeout(timer);
+popup.onkeydown=e=>{if(e.key==="Escape")e.stopPropagation()};
+next.onclick=document.getElementById("battle-clock").onclick=()=>display(false);
+function announce(){
+ if(seen||Date.now()>=launch)return;
+ try{if(localStorage.getItem(key))return}catch{}
+ if(document.hidden||document.querySelector("dialog[open]")){setTimeout(announce,1800);return}
+ display(true);
+}
+window.addEventListener("load",()=>setTimeout(announce,1100),{once:true});
 </script>
 </body>
 </html>
