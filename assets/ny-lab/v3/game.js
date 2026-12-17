@@ -1,4 +1,4 @@
-import {loadModel,labels,directions} from './avatar.js?v=3.1';
+import {loadModel,labels,directions} from './avatar.js?v=3.2';
 import {paint as sprite} from './paint.js?v=3.1';
 import {Walker,MotionClock} from '../v2/movement.js';
 import {height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
