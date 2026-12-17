@@ -24,7 +24,7 @@ for(const [key,model] of Object.entries(models)){
  }
  const cm=100*ranges.reduce((x,y)=>x+y,0)/ranges.length;
  assert.ok(ranges.length>0);
- assert.ok(cm<(mode==="rehearse"?0.001:{axoloteu:54,axio:51,morrigan:36}[key]));
+ assert.ok(cm<(mode==="rehearse"?0.001:{axoloteu:36,axio:37,morrigan:24}[key]));
  console.log(key,mode,ranges.length,cm.toFixed(1),"cm");
  }
 }
