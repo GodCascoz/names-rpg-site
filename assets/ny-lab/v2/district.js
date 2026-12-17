@@ -31,11 +31,18 @@ export const street=[[74,816],[293,707],[342,632],[495,647],[505,685],[547,697],
 export const steps=[[858,725],[896,648],[977,651],[946,734]];
 export const lamps=[[194,895,1.05],[555,680,1.04],[1273,813,.96],[455,438,.67]];
 export const solids=[...lamps.map(([x,y,k])=>[x,y,20*k+8,12*k+6]),[406,491,33,19],[606,625,40,21],[815,701,22,15],[1000,728,23,14]];
+// Skip distant polygons before the point-in-polygon test.
+const bounds=new Map([lane,...pavement,street,steps].map(poly=>{
+ const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+ return [poly,{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}];
+}));
 export function inside([x,y],poly){
+ const box=bounds.get(poly);
+ if(box&&(x<box.x0||x>box.x1||y<box.y0||y>box.y1))return false;
  let odd=false;
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-  const [a,b]=poly[i],[c,d]=poly[j];
-  if((b>y)!=(d>y)&&x<a+(c-a)*(y-b)/(d-b))odd=!odd;
+  const a=poly[i],b=poly[j];
+  if((a[1]>y)!=(b[1]>y)&&x<a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))odd=!odd;
  }
  return odd;
 }
@@ -62,10 +69,11 @@ export function kind(p){
  if(inside(p,street)||inside(p,lane))return 'Rua';
  return '';
 }
-export function allowed(p){
+function unobstructed(p){
  const [x,y]=p;
- return !!kind(p)&&!solids.some(([a,b,w,h])=>Math.abs(x-a)<w&&((x-a)/w)**2+((y-b)/h)**2<1);
+ return !solids.some(([a,b,w,h])=>Math.abs(x-a)<w&&((x-a)/w)**2+((y-b)/h)**2<1);
 }
+export const allowed=p=>!!kind(p)&&unobstructed(p);
 export const step=5,W=308;
 const key=([x,y])=>Math.round(y/step)*W+Math.round(x/step);
 export const cells=new Map();
@@ -79,7 +87,8 @@ export function clear(a,b){
  let z=height(a);
  for(let i=1;i<=n;i++){
   const p=[a[0]+dx*i/n,a[1]+dy*i/n],next=height(p);
-  if(!allowed(p)||Math.abs(next-z)>.19)return false;
+  // A positive elevation already identifies the pavement or stairs.
+  if(Math.abs(next-z)>.19||(!next&&!inside(p,street)&&!inside(p,lane))||!unobstructed(p))return false;
   z=next;
  }
  return true;
