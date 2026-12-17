@@ -10,7 +10,7 @@
       type="image/svg+xml"
       href="./assets/logo-rpg-celestial-C_OMEHU3.svg"
     />
-    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=escala-8664dea3","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=escala-8664dea3","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=escala-8664dea3"}}</script>
+    <script type="importmap">{"imports":{"./assets/registros-beta-v1.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/encyclopedia-cards-B9GJwW15.js":"./assets/cartas-ias-134a.js?v=grid-2-0-1","./assets/reading-eiN0YSCm.js":"./assets/leitura-beta-v1.js","./assets/encyclopedia-DxGDYg-L.js":"./assets/enciclopedia-ias-134a.js","./assets/registros-CaX6G45M.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/index-DF1uFrdi.js":"./assets/inicio-beta-v1.js","./assets/encyclopedia-cards-B9GJwW15.js?ranking=3":"./assets/cartas-ias-134a.js?v=grid-2-0-1","./assets/registros-ias-134a.js":"./assets/registros-rede-1.js?v=grid-2-0-1","./assets/leitura-ias-134a.js":"./assets/leitura-beta-v1.js","./assets/inicio-ias-134a.js":"./assets/inicio-beta-v1.js","./assets/cartas-ias-134a.js":"./assets/cartas-ias-134a.js?v=grid-2-0-1","./assets/registros-rede-1.js":"./assets/registros-rede-1.js?v=grid-2-0-1"}}</script>
     <script type="module" crossorigin src="./assets/inicio-beta-v1.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B2WLSP9Y.css">
     <link rel="stylesheet" href="./assets/areas-celestiais-v1.css">
@@ -498,5 +498,81 @@ body:has(#records[open])>.beta-bar{display:none}
         <button id="access-gate" type="button" disabled data-state="loading">
           <span>Carregando</span>
         </button>
-      </dialog></body>
+      </dialog><style>
+#pg-intro{color:#f7ece2;background:radial-gradient(ellipse 90% 45% at 90% 0%,#50273788,transparent),#17131e;border:1px solid #a27062;border-radius:1rem;width:min(37rem,94vw);max-width:94vw;max-height:90dvh;box-sizing:border-box;overflow:hidden;padding:0;box-shadow:0 20px 80px #000b;font:400 .98rem/1.55 var(--ui,sans-serif)}
+#pg-intro[open]{display:flex;flex-direction:column}
+#pg-intro::backdrop{background:#07050dd9;backdrop-filter:blur(5px)}
+#pg-intro :is(header,footer,nav){position:static;display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap;padding:1rem 1.25rem;flex:none}
+#pg-intro header{border-bottom:1px solid #dfa68038}
+#pg-intro small{color:#e9b889;font-weight:600;letter-spacing:.14em;font-size:.7rem}
+#pg-intro h2{font:italic 600 clamp(1.55rem,5vw,2rem)/1.18 var(--subtitle,serif);color:#ffdfae;margin:.2rem 0}
+#pg-intro h3{font:600 1.03rem/1.35 var(--ui,sans-serif);margin:.85rem 0 .4rem;color:#ffdaa0}
+#pg-intro .pg-body{padding:0 1.25rem 1rem;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+#pg-intro p{margin:.4rem 0 .85rem;text-align:left;font:inherit;color:#f1e6e0;overflow-wrap:anywhere}
+#pg-intro nav{padding-block:.75rem .25rem}
+#pg-intro button{font:600 .85rem/1.2 var(--ui,sans-serif);cursor:pointer;color:#eeded8;min-height:2.65rem;padding:.52rem .75rem;border-radius:.45rem;background:#241b28;border:1px solid #856064}
+#pg-intro nav button{flex:1 1 auto}
+#pg-intro button:is([aria-pressed=true],.next){background:linear-gradient(150deg,#813946,#491c2c);border-color:#f59979;color:#fff}
+#pg-intro button:focus-visible{outline:2px solid #ffd18a;outline-offset:2px}
+#pg-intro footer{border-top:1px solid #dfa68038}
+#pg-intro .pg-sample{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:.65rem 0}
+#pg-intro .pg-sample i{height:.65rem;background:#67b8ff;border-radius:2px}
+#pg-intro .pg-sample i:nth-child(n+3){background:#c18aff}
+#pg-intro .pg-sample i:nth-child(n+5){background:#ffac6e}
+#pg-intro .pg-sample i:nth-child(n+7){background:#433744}
+#pg-intro .pg-sample i:nth-child(n+8){box-shadow:inset 0 0 0 1px #c39360}
+#pg-intro .pg-box{background:#261b29;padding:.8rem 1rem;border-inline-start:3px solid #e6b77c;border-radius:.25rem .6rem;margin-top:.9rem}
+#pg-intro .pg-box p:last-child{margin-bottom:0}
+@media(max-width:420px),(max-height:550px){#pg-intro :is(header,nav,footer){padding:.52rem .75rem;gap:.25rem}#pg-intro .pg-body{padding:0 .8rem .65rem}#pg-intro nav button{font-size:.77rem;padding:.35rem}#pg-intro header small{display:none}}
+</style>
+<script type="module">
+const seenKey="names:power-grid:2.0";
+const pages=[
+ ["Escalas",`<h3>Sete atributos de 0 a X</h3>
+ <p>Seu Power Grid acompanha os poderes aprovados na ficha. Um novo nível abre possibilidades de evolução. Os índices mudam quando a Oficina aprova o que seu poder passou a fazer.</p>
+ <div class="pg-box"><b>Exemplo · Força VI</b><div class="pg-sample" aria-hidden="true">${"<i></i>".repeat(10)}</div>
+ <p><span style="color:#86caff">Espécie II</span> · <span style="color:#d6a5ff">Poder IV</span> · <span style="color:#ffac6e">Parafernália VI</span></p>
+ <p>Vale o maior índice aplicável. Toque na barra para consultar as fontes. O tracejado indica um efeito condicional. Use os botões para comparar formas, itens e deslocamentos.</p></div>
+ <h3>Maestria Corpórea</h3><p>Agilidade, reflexos, equilíbrio e acrobacia agora têm uma barra própria. Velocidade mede deslocamento e Estilo de Luta mede técnica marcial. O símbolo TP indica teleporte.</p>
+ <p>Força, Durabilidade, Projeção de Energia / Disparo e Inteligência completam a escala. Zero indica ausência de capacidade registrada. De I a VII permanecem as referências anteriores.</p>
+ <h3>O que muda no topo?</h3><p>VIII é Transcendente, IX é Supremo e X é Absoluto. Os contornos dourados identificam esses graus. O limite vale para cada atributo e respeita as restrições do poder.</p>`],
+ ["Oficina",`<h3>Da sessão à ficha</h3>
+ <p>Cada sessão encerrada com sua presença confirmada pela administração rende 3 PP para a conta.</p>
+ <div class="pg-box"><b>Nível 1 · 0 PP &nbsp; / &nbsp; Nível 2 · 9 PP</b><p>Nível 3 · 21 PP &nbsp; / &nbsp; Nível 4 · 36 PP<br>Nível 5 · 54 PP</p></div>
+ <h3>Como pedir uma evolução</h3><p>A partir de 9 PP, abra a Oficina de Habilidades na Área do Jogador. Escolha uma etapa conquistada e uma ficha. A cada nível, peça até duas melhorias em habilidades diferentes ou uma habilidade nova para a conta inteira.</p>
+ <p>Envie uma proposta por vez. As vagas guardadas continuam disponíveis. Após o nível 5, cada 15 PP extras liberam mais duas melhorias distintas, sem habilidade nova.</p>
+ <p>Descreva o ganho em potência, alcance, duração, controle ou versatilidade. Uma rajada pode passar de 6 para 8 quadrados e continuar em VI. A administração confere a técnica e atualiza a escala ao aprová-la. Se a proposta for recusada, a vaga volta a ficar disponível.</p>
+ <h3>Limites por etapa</h3><p>Níveis 1 a 3 permitem até VII. O nível 4 libera VIII e IX. O nível 5 libera X. Para IX e X, registre um marco narrativo e conquiste antes o grau anterior. Cada ficha pode ter até dois atributos em VIII ou acima, e apenas um deles em IX ou X.</p>`],
+ ["Ranking",`<h3>O que define sua posição?</h3>
+ <p>O ranking considera a capacidade permanente (35%), o conjunto equipado (15%), o potencial condicional (20%), o domínio (15%), a versatilidade (10%) e a autonomia (5%). Cada cenário inclui os recursos que já estavam disponíveis.</p>
+ <p>Nos atributos, Projeção pesa 19%, Durabilidade 17%, Força e Inteligência 15% cada, Velocidade e Estilo de Luta 12% cada e Maestria Corpórea 10%.</p>
+ <p>O sistema compara modalidades de movimento e alternativas exclusivas. Considera alcance, duração, área, controle, teleporte e variedade de aplicações. A leitura automática de descrições pode ser revista pela administração.</p>
+ <h3>Ameaça e narrativa</h3><p>A ameaça indica a dimensão das consequências na história. A régua anterior e as classificações narrativas fixadas pela administração continuam valendo. A posição pode mudar sem alterar a ameaça. A moralidade orienta as reações dos NPCs.</p>
+ <p>Recrutas e canônicos têm listas próprias. A posição não concede bônus de combate. Alterar a visualização da ficha não muda o ranking.</p>
+ <div class="pg-box"><small>EM DESENVOLVIMENTO</small><h3>Um vislumbre do Modo de Jogo</h3><p>Imagine atravessar a Biblioteca dos Mundos com seu avatar, subir as escadas e ver uma fala surgir sobre a cabeça de outro jogador. Estamos preparando cenários em 2,5D com traço de HQ, movimento e balões de fala, pensamento e ação.</p></div>`]
+];
+function guide(start=0){
+ if(document.getElementById("pg-intro"))return;
+ const d=document.createElement("dialog");d.id="pg-intro";d.dataset.lenisPrevent="";d.setAttribute("aria-labelledby","pg-heading");
+ d.innerHTML='<header><div><small>N.A.M.E.S. &nbsp; ✦ &nbsp; ATUALIZAÇÃO</small><h2 id="pg-heading">Power Grid 2.0</h2></div><button type="button" aria-label="Fechar guia">✕</button></header><nav aria-label="Guia do Power Grid"></nav><div tabindex="0" class="pg-body" data-lenis-prevent></div><footer><button type="button">Voltar</button><small></small><button type="button" class="next">Avançar</button></footer>';
+ const nav=d.querySelector("nav"),body=d.querySelector(".pg-body"),[close,back,next]=d.querySelectorAll("button");
+ let at=0;
+ function show(i){at=i;body.innerHTML=pages[i][1];body.scrollTop=0;back.disabled=!i;back.style.visibility=i?"visible":"hidden";next.textContent=i===2?"Entendi":"Avançar";d.querySelector("footer small").textContent=(i+1)+" / 3";Array.from(nav.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));body.focus({preventScroll:true})}
+ pages.forEach(([name],i)=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>show(i);nav.append(b)});
+ back.onclick=()=>show(at-1);next.onclick=()=>at<2?show(at+1):d.close();close.onclick=()=>d.close();
+ d.onclose=()=>{try{localStorage.setItem(seenKey,"1")}catch{}d.remove()};
+ d.onkeydown=e=>{if(e.key==="Escape")e.stopPropagation()};
+ document.body.append(d);d.showModal();show(start);
+}
+let done=false;
+window.addEventListener("names:grid-guide",e=>{done=true;guide([1,2].includes(e.detail)?e.detail:0)});
+function welcome(){
+ if(done)return;
+ try{if(localStorage.getItem(seenKey))return}catch{}
+ if(document.hidden||document.querySelector("dialog[open]:not(#records)")||document.querySelector("#loader[open]")){setTimeout(welcome,1500);return}
+ done=true;guide();
+}
+window.addEventListener("load",()=>setTimeout(welcome,1700),{once:true});
+</script>
+</body>
 </html>
