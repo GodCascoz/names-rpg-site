@@ -24,6 +24,9 @@ export function connect(frame,client){
  function failed(s,err){
   if(!valid(s))return;
   drop(s);emit('status',err?.message==='limit'?'Limite de sessões':'Reconectando…');
+  if(s.area>=8&&err?.message==='42501'){
+   emit('status','Conversa indisponível');return;
+  }
   retry=setTimeout(()=>{if(!closed&&s===current)start(s.area)},backoff);
   backoff=Math.min(15000,backoff*2);
  }
@@ -95,7 +98,7 @@ export function connect(frame,client){
  }
  port.onmessage=async({data:m})=>{
   if(closed||!m)return;
-  if(m.type==='room'&&Number.isInteger(m.area)&&m.area>=0&&m.area<8){
+  if(m.type==='room'&&Number.isInteger(m.area)&&m.area>=0&&m.area<11){
    if(m.area!==current?.area)start(m.area);
    return;
   }

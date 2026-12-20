@@ -2,9 +2,9 @@ export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
- frame.title='Lower Manhattan · Fase 6';
+ frame.title='Lower Manhattan · Fase 7';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=6.0',import.meta.url);
+ const src=new URL('./game.js?v=7.0',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -61,6 +61,7 @@ export function surface(){
  #atlas h2{font-size:27px}
  #atlas .close{float:right;justify-content:center}
  #stops{display:grid;gap:8px;position:relative;margin:19px 0;padding-left:29px;background:linear-gradient(#bd9956,#bd9956) 9px center/2px calc(100% - 38px) no-repeat}
+ #atlas #door[hidden]{display:none}
  #stops button{position:relative}
  #stops button::before{content:"";border:2px solid #edcc87;border-radius:50%;width:10px;height:10px;background:#151321;position:absolute;left:-27px;top:calc(50% - 7px)}
  #stops [aria-current]::before{background:#96f1dc}
@@ -95,7 +96,7 @@ export function surface(){
  @media(prefers-reduced-motion:reduce){.ny-slot{animation:none}}
  </style></head><body>
  <canvas tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
- <header><small>Lower Manhattan &nbsp; / &nbsp; 06</small><h1>Greenwich Village</h1></header>
+ <header><small>Lower Manhattan &nbsp; / &nbsp; 07</small><h1>Greenwich Village</h1></header>
  <nav aria-label="Câmera e controles"><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="help" title="Como jogar">?</button></nav>
  <section id="avatars" aria-label="Avatar Engine">
  <select id="model" aria-label="Personagem" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
@@ -118,7 +119,7 @@ export function surface(){
  <button id="districts" aria-haspopup="dialog">Bairros</button>
  <dialog id="atlas" aria-label="Mapa de Nova York">
  <button class="close" aria-label="Fechar mapa">×</button>
- <small>Nova York &nbsp; / &nbsp; 06</small><h2>Lower Manhattan</h2>
+ <small>Nova York &nbsp; / &nbsp; 07</small><h2>Lower Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
  <div id="balloons" aria-live="polite"></div>

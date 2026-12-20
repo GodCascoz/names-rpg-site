@@ -1,3 +1,4 @@
+import {extensions,crossings} from '../v7/lower.js';
 import {onSteps,path} from "../v2/district.js";
 // Each area uses the same 1536 x 1024 atlas coordinates as Greenwich.
 // Walkable polygons are inset from the art edge. A doorway is a return pair.
@@ -27,14 +28,23 @@ export const areas=[
    solids:[[150,743,31,18],[1386,744,32,19]],masks:[[150,744,17,52],[1386,744,17,52]]}}
 ];
 export const insideRoom={floorName:'Piso interno',floors:[[[201,653],[767,380],[1335,653],[768,929]]],solids:[],masks:[]};
+areas.push(...extensions.map(a=>({...a,entry:crossings.find(r=>r[1]===a.id)[3]})));
+names.push(...extensions.map(a=>a.name));
+export const interior=id=>id>=4&&id<=7;
 export function room(id){
- const a=areas[id%4];
- if(id>=4)return {id,geometry:insideRoom,name:doors[id-4],links:[{id:id-4,place:[768,886],name:names[id-4],icon:'↩'}]};
+ if(interior(id))return {id,parent:id-4,geometry:insideRoom,name:doors[id-4],links:[{id:id-4,place:[768,886],name:names[id-4],icon:'↩'}]};
+ const a=areas.find(x=>x.id===id);
+ if(!a)throw Error('Ambiente desconhecido');
  const links=[];
- if(a.north)links.push({id:id-1,place:a.north,name:names[id-1],icon:'↑'});
- if(a.south)links.push({id:id+1,place:a.south,name:names[id+1],icon:'↓'});
- links.push({id:id+4,place:a.door,name:doors[id],icon:'⌂'});
- return {...a,name:names[id],links};
+ if(a.north)links.push({id:id-1,place:a.north,name:names[id-1],icon:'↑',street:streets[id-1]});
+ if(a.south)links.push({id:id+1,place:a.south,name:names[id+1],icon:'↓',street:streets[id]});
+ for(const [from,to,street,start,end,forward,back] of crossings){
+  if(id!==from&&id!==to)continue;
+  const dest=id===from?to:from;
+  links.push({id:dest,street,place:id===from?start:end,icon:id===from?forward:back,name:names[areas.findIndex(x=>x.id===dest)]});
+ }
+ if(a.door)links.push({id:id+4,place:a.door,name:doors[id],icon:'⌂'});
+ return {...a,name:a.name||names[id],links};
 }
 export function release(el){
  if(!el)return;
@@ -50,7 +60,7 @@ export function prepare(id){
  const ready=(async()=>{
   try{
    const load=async()=>{
-    if(id>=4){
+    if(interior(id)){
      const {hall}=await import('./hall.js');
      if(!closed)texture=hall(id-4);
     }else{

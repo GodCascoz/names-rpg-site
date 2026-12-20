@@ -1,9 +1,9 @@
-import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js';
+import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js?v=7.0';
 import {figures,models,directions,motions} from './figure.js';
-import {render,advance} from './canvas.js';
-import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js';
+import {render,advance} from './canvas.js?v=7.0';
+import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js?v=7.0';
 import {layout} from './layout.js';
-import {names} from '../v4/rooms.js';
+import {names} from '../v4/rooms.js?v=7.0';
 
 const options=list=>Object.fromEntries(list.map((v,i)=>[i,v]));
 const strings=list=>Object.fromEntries(list.map(v=>[v,v]));
@@ -103,7 +103,7 @@ export function mount(host,mode,uid){
   }
   const create=()=>{
    left.querySelector('[data-custom]')?.remove();
-   if(template!==4)add(scene(template));
+   if(template!==names.length)add(scene(template));
    else{
     upload(left,'Imagem do cenário',src=>{
      const img=images.get(src);

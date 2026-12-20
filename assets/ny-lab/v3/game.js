@@ -5,7 +5,7 @@ import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,streets,prepare,release,passage} from '../v4/rooms.js';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=7.0';
 import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
@@ -138,18 +138,25 @@ function openAtlas(){
  stop();dismiss();showPanel(false);say('');
  const stops=$('#stops');
  stops.replaceChildren();
- $('#guide').textContent=area.id>=4?'Volte à rua para seguir a outro bairro.':'Escolha uma rua para ir ao bairro vizinho ou entre no local abaixo.';
- for(const [id,name] of names.entries()){
+ $('#guide').textContent=interior(area.id)?'Volte à rua para seguir a outro bairro.':'Escolha uma rua para ir ao bairro vizinho ou entre no local abaixo.';
+ for(const [i,name] of names.entries()){
+  const id=areas[i].id;
   const b=document.createElement('button'),sub=document.createElement('span');
-  const here=area.id%4===id,link=area.links.find(l=>l.id===id);
+  const here=(area.parent??area.id)===id,link=area.links.find(l=>l.id===id);
   b.disabled=here||!link;
   if(here)b.setAttribute('aria-current','location');
-  sub.textContent=here?'Você está aqui':link?streets[Math.min(id,area.id)]:'';
+  sub.textContent=here?'Você está aqui':link?.street||'';
   b.append(name,sub);b.onclick=()=>travel(link);stops.append(b);
  }
- const door=area.links.at(-1);
- $('#door').textContent=(area.id>=4?'Voltar para ':'Entrar · ')+door.name;
+ const door=area.links.find(l=>l.icon==='⌂'||l.icon==='↩');
+ $('#door').hidden=!door;
+ if(door){
+ $('#door').textContent=(interior(area.id)?'Voltar para ':'Entrar · ')+door.name;
  $('#door').onclick=()=>travel(door);
+ }else{
+  $('#door').onclick=null;
+  $('#guide').textContent=area.landmark+' · Escolha uma passagem para o bairro vizinho.';
+ }
  atlas.showModal();
 }
 $('#districts').onclick=openAtlas;
@@ -176,7 +183,7 @@ async function arrive(){
   trip.cancel();say('Aproxime-se da passagem.');return;
  }
  stop();drag=null;pointers.clear();
- crossing=true;veil.textContent=next.name;document.body.classList.add('travel');
+ crossing=true;veil.textContent=next.landmark?next.name+' · '+next.landmark:next.name;document.body.classList.add('travel');
  document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=true);
  let ok=false;
  try{
@@ -189,8 +196,8 @@ async function arrive(){
   texture.setAttribute('aria-hidden','true');
   cv.before(texture);
   const old=map;map=texture;mapTransform='';release(old);
-  if(next.id>=4){streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
-  else if(area.id>=4)camera.z=clamp(streetZoom,min,max);
+  if(interior(next.id)){streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
+  else if(interior(area.id))camera.z=clamp(streetZoom,min,max);
   area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
   actor.animate(false,0);mesh=null;info.hidden=!debug;
   chat.room(area.id);others=[];describe();center();draw(performance.now());ok=true;
