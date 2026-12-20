@@ -2,9 +2,9 @@ export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
- frame.title='Lower Manhattan · Fase 4';
+ frame.title='Lower Manhattan · Fase 5';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=4.0',import.meta.url);
+ const src=new URL('./game.js?v=5.0',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -70,9 +70,32 @@ export function surface(){
  @media(max-height:490px){#districts{bottom:65px;right:8px}#atlas{padding:10px 18px}#stops{margin:7px 0;gap:3px}}
  @media(max-width:370px){footer button{padding:0 4px}#atlas button{font-size:12px;padding:6px}}
  @media(prefers-reduced-motion:reduce){#veil{transition:none}}
+ #chatButton,#conversation{position:fixed;left:14px;bottom:80px;background:#151321f7;border:1px solid #a7895a;color:#ffedca;border-radius:14px;font:600 14px system-ui}
+ #chatButton{padding:0 14px;display:flex;gap:10px}
+ #connection,#feedback,#length{font:12px system-ui;color:#91ebd2}
+ #conversation{width:min(385px,94vw);bottom:70px;padding:10px;z-index:3;max-height:80dvh;overflow:auto}
+ #conversation button,#speech,#words{font:14px system-ui;border:1px solid #806641;border-radius:9px;color:#fff0d0;background:#2b2232;padding:6px;height:34px}
+ #conversation button[aria-pressed=true],#conversation button:hover{color:#151321;background:#ffdf9a}
+ #conversation button:disabled{opacity:.52}
+ #talk>div,#conversation>div.top{display:flex;align-items:center;gap:5px;margin:4px 0}
+ #words{flex:1;min-width:0;background:#0d1019;user-select:text}
+ #length,#hideChat{margin-left:auto}
+ #lines{max-height:32dvh;overflow-y:auto;user-select:text}
+ #balloons{position:fixed;left:50%;transform:translateX(-50%);top:12px;width:min(460px,50vw);display:flex;flex-direction:column;gap:6px;pointer-events:none;max-height:54dvh;overflow:hidden;mask-image:linear-gradient(to bottom,black 95%,transparent)}
+ .ny-line{display:flex;align-items:center;gap:8px;background:#191729f5;color:#fff1ce;overflow-wrap:anywhere;border-radius:15px;border:1px solid #987c57;padding:7px 10px;font:14px/1.3 system-ui}
+ .ny-line b{font:600 12px system-ui;color:#ffda90;display:block}
+ .ny-line>div{min-width:0;flex:1}
+ .ny-line canvas{flex:none;width:34px;height:34px;border:1px solid #a68654;border-radius:50%;background:#393345;pointer-events:none}
+ .ny-line.acao{background:#164246f5}.ny-line.pensamento{border-style:dashed;background:#332643f5}.ny-line.off{background:#283443fa;color:#d0deef}
+ .ny-slot{animation:rise5 .28s ease-out}
+ @keyframes rise5{from{transform:translateY(14px);opacity:0}}
+ @media(max-width:920px){#balloons{top:130px;width:calc(100vw - 100px);left:10px;transform:none;max-height:40dvh}}
+ @media(max-width:590px){#chatButton,#conversation{left:7px}#connection{font-size:11px}#conversation{bottom:64px}.ny-line{font-size:13px}}
+ @media(max-height:460px){#balloons{top:59px;max-height:41dvh}#chatButton{bottom:63px}#conversation{bottom:8px}}
+ @media(prefers-reduced-motion:reduce){.ny-slot{animation:none}}
  </style></head><body>
  <canvas tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
- <header><small>Lower Manhattan &nbsp; / &nbsp; 04</small><h1>Greenwich Village</h1></header>
+ <header><small>Lower Manhattan &nbsp; / &nbsp; 05</small><h1>Greenwich Village</h1></header>
  <nav aria-label="Câmera e controles"><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="help" title="Como jogar">?</button></nav>
  <section id="avatars" aria-label="Avatar Engine">
  <select id="model" aria-label="Personagem" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
@@ -95,9 +118,20 @@ export function surface(){
  <button id="districts" aria-haspopup="dialog">Bairros</button>
  <dialog id="atlas" aria-label="Mapa de Nova York">
  <button class="close" aria-label="Fechar mapa">×</button>
- <small>Nova York &nbsp; / &nbsp; 04</small><h2>Lower Manhattan</h2>
+ <small>Nova York &nbsp; / &nbsp; 05</small><h2>Lower Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
+ <div id="balloons" aria-live="polite"></div>
+ <button id="chatButton">Conversa <span id="connection">Conectando…</span></button>
+ <section id="conversation" aria-label="Conversa da sala" hidden>
+ <div class="top"><button id="history">Histórico</button><span id="feedback" role="status"></span><button id="hideChat" aria-label="Fechar conversa">×</button></div>
+ <div id="lines" hidden></div>
+ <div id="talk"><div>
+ <select id="speech" aria-label="Modo"><option value="fala">Fala</option><option value="pensamento">Pensamento</option><option value="acao">Ação</option><option value="off">Off</option></select>
+ <button type="button" aria-label="Negrito" aria-pressed="false" data-bit="1"><b>N</b></button><button type="button" aria-label="Itálico" aria-pressed="false" data-bit="2"><i>I</i></button>
+ <span id="length">0 / 200</span></div>
+ <div><input id="words" placeholder="Mensagem para a sala" aria-label="Mensagem" autocomplete="off" maxlength="400"><button id="submitChat" disabled>Enviar</button></div>
+ </div></section>
  <div id="veil" role="status"></div>
  <script type="module" src="${src.href}"></script></body></html>`;
  return frame;

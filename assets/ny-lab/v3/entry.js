@@ -1,3 +1,4 @@
+import {connect} from '../v5/link.js';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
 let current;
@@ -60,7 +61,7 @@ function open(trigger, client, uid) {
   current = dialog;
   const life = new AbortController();
   const options = {signal:life.signal};
-  let subscription, refresh, expiry, sequence=0, rendered;
+  let disconnect,subscription, refresh, expiry, sequence=0, rendered;
   const observer = new MutationObserver(() => {
     if (!trigger.isConnected || !dialog.isConnected) close();
   });
@@ -73,6 +74,7 @@ function open(trigger, client, uid) {
     clearTimeout(refresh);
     clearTimeout(expiry);
     subscription?.unsubscribe();
+    disconnect?.();
     content.replaceChildren();
     dialog.close();
     dialog.remove();
@@ -84,6 +86,7 @@ function open(trigger, client, uid) {
     sequence++;
     clearTimeout(refresh);
     clearTimeout(expiry);
+    disconnect?.();disconnect=null;
     rendered = null;
     status.textContent='Acesso indisponível. Feche esta janela e tente novamente pela sua área.';
     content.style.visibility='';
@@ -97,7 +100,7 @@ function open(trigger, client, uid) {
     if (ticket !== sequence) return;
     if (!data) return denied();
     try {
-      const {surface} = await import('./surface.js?v=4.0');
+      const {surface} = await import('./surface.js?v=5.0');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
@@ -106,7 +109,10 @@ function open(trigger, client, uid) {
       content.style.visibility='';
       const key = JSON.stringify([data.access,data.briefing]);
       if (rendered !== key) {
-        content.replaceChildren(surface());
+        disconnect?.();
+        const frame=surface();
+        disconnect=connect(frame,client);
+        content.replaceChildren(frame);
         rendered = key;
       }
       if (remaining > 30000) refresh=setTimeout(check,30000);
