@@ -1,5 +1,5 @@
 import {createRecordsClient,isDiscord} from '../../supabase-client-CC04ShdM.js';
-import {attach} from './entry.js?v=3.6';
+import {attach} from './entry.js?v=4.0';
 
 const login = document.querySelector('#login');
 const status = document.querySelector('#status');
@@ -29,7 +29,7 @@ async function verify() {
     await attach(nav,client,user.id);
     if (id !== serial) {nav.replaceChildren(login);return;}
     status.textContent = nav.querySelector('[data-ny-lab]')
-      ? 'Rank Ômega confirmado. Teste Axoloteu, Dr. Axio e Morrigan em Greenwich Village.'
+      ? 'Rank Ômega confirmado. Explore Greenwich Village, SoHo, Tribeca e Financial District.'
       : 'O servidor não liberou a entrada. Confira o Rank Ômega e tente novamente.';
   } catch {
     login.hidden = false;

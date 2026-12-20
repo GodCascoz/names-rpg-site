@@ -46,14 +46,31 @@ export function inside([x,y],poly){
  }
  return odd;
 }
-export const onSteps=([x,y])=>x>=858&&x<=977&&y<=734&&y>=648&&inside([x,y],steps);
+// One grid per sandbox. Null restores the original Greenwich geometry.
+let room=null;
+export function useRoom(next){
+ room=next;
+ cells.clear();
+ build();
+}
+export const onSteps=([x,y])=>!room&&x>=858&&x<=977&&y<=734&&y>=648&&inside([x,y],steps);
 const run=([x,y])=>722+.12*(x-858)-y;
 export function height(p){
+ if(room){
+  if(!room.walks?.some(q=>inside(p,q)))return 0;
+  const a=room.stairs;
+  return a && a.bottom>p[1] ? .13+a.lift*clamp((a.bottom-p[1])/(a.bottom-a.top),0,1):.13;
+ }
  if(onSteps(p))return .13+clamp(run(p)/59,0,1)*1.44;
  return pavement.some(poly=>inside(p,poly))?.13:0;
 }
 export const screen=p=>project(world(p,height(p)));
 export function pick([x,y]){
+ if(room?.stairs){
+  const {top,bottom,lift}=room.stairs;
+  const scale=ppm*C*lift/(bottom-top),v=(y+ppm*C*.13+scale*bottom)/(1+scale);
+  if(v>=top&&v<bottom&&height([x,v])>.13)return [x,v];
+ }
  // Invert the stair slope and the flat landing before checking the base plane.
  const top=y+1.57*ppm*C;
  if(onSteps([x,top])&&run([x,top])>=59)return [x,top];
@@ -64,6 +81,7 @@ export function pick([x,y]){
  return height(p)===.13?p:[x,y];
 }
 export function kind(p){
+ if(room)return height(p)>.13?'Escadaria':height(p)?'Calçada':room.floors.some(q=>inside(p,q))?room.floorName||'Rua':'';
  if(onSteps(p))return run(p)>59?'Patamar':'Escadaria';
  if(pavement.some(q=>inside(p,q)))return 'Calçada';
  if(inside(p,street)||inside(p,lane))return 'Rua';
@@ -71,7 +89,7 @@ export function kind(p){
 }
 function unobstructed(p){
  const [x,y]=p;
- return !solids.some(([a,b,w,h])=>Math.abs(x-a)<w&&((x-a)/w)**2+((y-b)/h)**2<1);
+ return !(room?.solids??solids).some(([a,b,w,h])=>Math.abs(x-a)<w&&((x-a)/w)**2+((y-b)/h)**2<1);
 }
 export const allowed=p=>!!kind(p)&&unobstructed(p);
 export const step=5,W=308;
@@ -79,7 +97,7 @@ const key=([x,y])=>Math.round(y/step)*W+Math.round(x/step);
 export const cells=new Map();
 export function build(){
  if(cells.size)return;
- for(let y=345;y<980;y+=step)for(let x=35;x<1450;x+=step)
+ for(let y=room?250:345;y<980;y+=step)for(let x=35;x<(room?1520:1450);x+=step)
   if(allowed([x,y]))cells.set(key([x,y]),[x,y]);
 }
 export function clear(a,b){
@@ -88,7 +106,7 @@ export function clear(a,b){
  for(let i=1;i<=n;i++){
   const p=[a[0]+dx*i/n,a[1]+dy*i/n],next=height(p);
   // A positive elevation already identifies the pavement or stairs.
-  if(Math.abs(next-z)>.19||(!next&&!inside(p,street)&&!inside(p,lane))||!unobstructed(p))return false;
+  if(Math.abs(next-z)>.19||(!next&&!(room?room.floors.some(q=>inside(p,q)):inside(p,street)||inside(p,lane)))||!unobstructed(p))return false;
   z=next;
  }
  return true;

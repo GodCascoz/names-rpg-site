@@ -3,7 +3,8 @@ import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
+import {room,names,streets,prepare,release,passage} from '../v4/rooms.js';
+import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
 const clock=new MotionClock(hero);
@@ -36,6 +37,7 @@ function syncPace(){
  $('[data-act="rehearse"]')?.setAttribute('aria-pressed',String(actor.rehearsal));
 }
 function stop(){
+ cancelTrip();
  keys.clear();hero.route=[];task=null;routeStart=null;routeTime='';
  hero.moving=false;clock.reset(performance.now());
 }
@@ -65,9 +67,10 @@ async function switchModel(){
   controls.forEach(b=>b.disabled=!actor);
  }
 }
-menu.onchange=async()=>{await switchModel();cv.focus({preventScroll:true})};
+menu.onchange=async()=>{if(pending)say('');await switchModel();cv.focus({preventScroll:true})};
 for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
- if(!actor)return;
+ if(!actor||crossing)return;
+ if(pending){stop();say('')}
  const name=button.dataset.act;
  // The isolated Omega rehearsal only allows low flight above walkable ground.
  if(!actor.command(name,{floor:flat(),flight:true,ceiling:3.6})){
@@ -106,6 +109,7 @@ function center(){
 }
 function dismiss(){panel.hidden=help.hidden=true;msg.textContent=''}
 function examine(i){
+ if(area.id!==0)return;
  const c=clues[i];
  if(dist(hero.pos,c.place)>1.15)return;
  if(actor.pose!=='idle'){say('Pouse ou levante antes de investigar.');return}
@@ -116,16 +120,118 @@ function examine(i){
  $('#score').textContent=seen.size+' / 3';
  c.button.classList.add('done');
 }
-function go(p,i=null){
- if(!actor||menu.disabled)return;
+let area=room(0),streetZoom,pending=null,crossing=false;
+const atlas=$('#atlas'),veil=$('#veil');
+function cancelTrip(){
+ pending?.cancel();pending=null;
+}
+function openAtlas(){
+ if(!actor||menu.disabled||crossing)return;
+ stop();dismiss();showPanel(false);say('');
+ const stops=$('#stops');
+ stops.replaceChildren();
+ $('#guide').textContent=area.id>=4?'Volte à rua para seguir a outro bairro.':'Escolha uma rua para ir ao bairro vizinho ou entre no local abaixo.';
+ for(const [id,name] of names.entries()){
+  const b=document.createElement('button'),sub=document.createElement('span');
+  const here=area.id%4===id,link=area.links.find(l=>l.id===id);
+  b.disabled=here||!link;
+  if(here)b.setAttribute('aria-current','location');
+  sub.textContent=here?'Você está aqui':link?streets[Math.min(id,area.id)]:'';
+  b.append(name,sub);b.onclick=()=>travel(link);stops.append(b);
+ }
+ const door=area.links.at(-1);
+ $('#door').textContent=(area.id>=4?'Voltar para ':'Entrar · ')+door.name;
+ $('#door').onclick=()=>travel(door);
+ atlas.showModal();
+}
+$('#districts').onclick=openAtlas;
+$('#atlas .close').onclick=()=>atlas.close();
+function travel(link){
+ if(!link||crossing||menu.disabled)return;
+ atlas.close();
+ if(!actor.ready||actor.pose!=='idle')return say('Levante ou pouse antes de atravessar.');
+ if(!go(link.place,null,true))return;
+ pending=prepare(link.id);
+ say('A caminho de '+link.name+'…',0);
+}
+function describe(){
+ $('h1').textContent=area.name;
+ cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
+ $('footer').hidden=area.id!==0;
+}
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function arrive(){
+ const trip=pending;pending=null;
+ const {next}=trip;
+ const link=area.links.find(l=>l.id===next.id);
+ if(!link||dist(hero.pos,link.place)>.1||actor.pose!=='idle'){
+  trip.cancel();say('Aproxime-se da passagem.');return;
+ }
+ stop();drag=null;pointers.clear();
+ crossing=true;veil.textContent=next.name;document.body.classList.add('travel');
+ document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=true);
+ let ok=false;
+ try{
+  const [texture]=await Promise.all([trip.ready,pause(210)]);
+  if(!texture)throw Error('map');
+  const target=next.links.find(l=>l.id===area.id).place;
+  useRoom(next.geometry);
+  if(!allowed(target))throw Error('portal');
+  texture.style.cssText='position:fixed;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform;width:1536px;height:1024px';
+  texture.setAttribute('aria-hidden','true');
+  cv.before(texture);
+  const old=map;map=texture;mapTransform='';release(old);
+  if(next.id>=4){streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
+  else if(area.id>=4)camera.z=clamp(streetZoom,min,max);
+  area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
+  actor.animate(false,0);mesh=null;info.hidden=!debug;
+  describe();center();draw(performance.now());ok=true;
+ }catch{
+  if(area!==next){useRoom(area.geometry);trip.cancel()}
+ }finally{
+  document.body.classList.remove('travel');
+  document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=false);
+  crossing=false;previous=performance.now();clock.reset(previous);cv.focus({preventScroll:true});
+  say(ok?'':'Falha na travessia. Abra Bairros para tentar de novo.',4500);
+ }
+}
+function drawLinks(z){
+ for(const link of area.links){
+  const [x,y]=screen(link.place);
+  ctx.save();ctx.translate(x,y);ctx.scale(1/z,1/z);
+  ctx.strokeStyle='#94eed9';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(0,0,17,8,0,0,Math.PI*2);ctx.stroke();
+  if(dist(link.place,hero.pos)>1){
+   circle(0,-24,15,'#0a2227ee');ctx.stroke();
+   ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#b4ffea';
+   ctx.fillText(link.icon,0,-18);
+  }
+  ctx.restore();
+ }
+}
+function maskRoom(){
+ const masks=[];
+ for(const [x,y,w,h] of area.geometry.masks){
+  const tree=w>50;
+  const points=h<60?[[-w,0],[-w,-h],[w,-h],[w,0]]:tree?[[-7,0],[-8,-79],[-w,-136],[-w,-189],[-20,-h],[34,-h+11],[w,-182],[w,-123],[11,-85],[8,0]]:
+   [[-w*.65,0],[-w*.65,-18],[-5,-35],[-5,-h+39],[-w,-h+26],[0,-h],[w,-h+26],[5,-h+39],[5,-35],[w*.65,-18],[w*.65,0]];
+  masks.push({x,y,w,h,points:points.map(([u,v])=>[x+u,y+v])});
+ }
+ return masks;
+}
+
+function go(p,i=null,portal=false){
+ if(!actor||menu.disabled||crossing)return;
+ if(pending){stop();say('')}
  if(i!==null&&actor.pose==='hover'){say('Pouse antes de investigar.');return}
  if(innerWidth<650)showPanel(false);
  const start=performance.now();
  clock.reset(start);
  routeTime='';routeStart=null;
  dismiss();task=null;
- if(!hero.go(p)){hero.route=[];say('Passagem bloqueada');return}
- routeStart=start;task=i;follow(true);cv.focus({preventScroll:true});
+ if(portal)hero.route=passage(hero.pos,p)??[];
+ if(portal ? !hero.route.length : !hero.go(p)){hero.route=[];say('Passagem bloqueada');return}
+ routeStart=start;task=i;follow(true);cv.focus({preventScroll:true});return true;
 }
 clues.forEach((c,i)=>{
  const b=document.createElement('button');c.button=b;
@@ -159,7 +265,10 @@ cv.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null};
 cv.onpointerup=e=>{
  pointers.delete(e.pointerId);
  if(drag&&!drag.pan){
-  const p=inverse(point(e)),idx=clues.findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
+  const p=inverse(point(e));
+  const exit=area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21});
+  if(exit){travel(exit);drag=null;return}
+  const idx=area.id!==0?-1:clues.findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
   if(idx>=0)go(clues[idx].place,idx);
   else go(pick(p));
  }
@@ -168,16 +277,20 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(crossing||atlas.open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='KeyM'){openAtlas();return}
  if(controls.includes(e.code)){
+  if(pending){stop();say('')}
   e.preventDefault();
   if(keys.has(e.code))return;
   updateMotion(performance.now());
   keys.add(e.code);routeStart=null;routeTime='';hero.route=[];dismiss();follow(true);task=null;
  }else if(e.code==='KeyE'){
-  const i=clues.findIndex(c=>dist(hero.pos,c.place)<=1.15);
-  if(i>=0)examine(i);else say('Aproxime-se de uma pista');
- }else if(e.code==='Escape'){dismiss();showPanel(false)}
+  const exit=area.links.find(l=>dist(hero.pos,l.place)<.65);
+  if(exit){travel(exit);return}
+  const i=area.id!==0?-1:clues.findIndex(c=>dist(hero.pos,c.place)<=1.15);
+  if(i>=0)examine(i);else say('Aproxime-se da passagem ou abra Bairros.');
+ }else if(e.code==='Escape'){stop();dismiss();showPanel(false);say('')}
 });
 addEventListener('keyup',e=>{
  if(keys.has(e.code)){updateMotion(performance.now());keys.delete(e.code)}
@@ -196,7 +309,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('resize',resize);
 const held=(k,l)=>Number(keys.has(k)||keys.has(l));
-const map=new Image();
+let map=new Image(),roomMasks=null;
 let mapTransform='';
 map.alt='';
 map.style.cssText='position:fixed;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform';
@@ -235,11 +348,11 @@ function drawHero(t){
   const label=actor.pose==='hover'||actor.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
  }
- for(const m of masks){
-  if(hero.pos[1]>=m.y||Math.abs(x-m.x)>m.w+size||y<m.y-230)continue;
+ for(const m of roomMasks??masks){
+  if(hero.pos[1]>=m.y||Math.abs(x-m.x)>m.w+size||y<m.y-(m.h??230))continue;
   ctx.save();polygon(m.points);ctx.clip();
-  const left=m.x-m.w,top=m.y-235;
-  ctx.drawImage(map,left,top,2*m.w,240,left,top,2*m.w,240);
+  const left=m.x-m.w,top=m.y-(m.h??235);
+  ctx.drawImage(map,left,top,2*m.w,(m.h??235)+5,left,top,2*m.w,(m.h??235)+5);
   ctx.restore();
  }
 }
@@ -255,7 +368,7 @@ function draw(t){
    mesh=document.createElement('canvas');mesh.width=1536;mesh.height=1024;
    const g=mesh.getContext('2d');
    for(const p of cells.values()){const [x,y]=screen(p);g.fillStyle=height(p)>.14?'#ffd972bb':'#61ffe08a';g.fillRect(x-2,y-2,4,4)}
-   for(const [x,y,w,h] of solids){g.fillStyle='#ff3059b0';g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
+   for(const [x,y,w,h] of area.geometry?.solids??solids){g.fillStyle='#ff3059b0';g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
   }
   ctx.drawImage(mesh,0,0);
   const xyz=world(hero.pos,height(hero.pos)+actor.z).map(n=>n.toFixed(2));
@@ -268,8 +381,9 @@ function draw(t){
   ctx.setLineDash([4/z,6/z]);ctx.lineWidth=2/z;ctx.strokeStyle='#ffe4aabf';ctx.stroke();
   circle(...screen(hero.route.at(-1)),5/z,'#ffdf9d');ctx.restore();
  }
+ drawLinks(z);
  drawHero(t);
- clues.forEach(({pin},i)=>{
+ if(area.id===0)clues.forEach(({pin},i)=>{
   ctx.save();ctx.translate(...pin);ctx.scale(1/z,1/z);
   ctx.translate(0,Math.sin(t*.002+i)*2);
   const color=seen.has(i)?'#92edd2':'#ffda92';
@@ -281,6 +395,7 @@ function draw(t){
 }
 let last=0,paint=-Infinity;
 function updateMotion(now){
+ if(crossing)return;
  const x=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),y=held('KeyS','ArrowDown')-held('KeyW','ArrowUp');
  const dt=previous===undefined?0:Math.max(0,(now-previous)/1000);
  previous=now;
@@ -294,12 +409,13 @@ function updateMotion(now){
  if(!hero.route.length&&routeStart!==null){
   routeTime=' · '+((now-routeStart)/1000).toFixed(2).replace('.',',')+' s';
   routeStart=null;
+  if(pending){void arrive();return}
   if(task!==null){examine(task);task=null}
  }
 }
 function frame(t){
  requestAnimationFrame(frame);
- if(document.hidden)return;
+ if(document.hidden||crossing)return;
  const now=performance.now();
  const dt=last?(now-last)/1000:0;
  last=now;
@@ -318,6 +434,6 @@ function frame(t){
 alignGardenPavement();
 resize();center();
 Promise.all([map.decode(),switchModel()]).then(()=>{
- build();say('Escolha uma pista ou toque no chão para andar.',3600);
+ build();describe();say('Escolha uma pista ou abra Bairros para viajar.',3600);
  cv.focus();requestAnimationFrame(frame);
 }).catch(()=>say('Não foi possível carregar o mapa. Reabra o laboratório.',0));
