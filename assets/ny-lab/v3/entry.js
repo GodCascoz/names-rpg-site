@@ -1,3 +1,4 @@
+import {movable} from '../v6/drag.js';
 import {connect} from '../v5/link.js';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
@@ -31,9 +32,14 @@ export async function attach(nav, client, uid) {
   trigger.append(icon, 'Engine Lab');
   nav.append(trigger);
   trigger.onclick = () => open(trigger, client, uid);
+  for(const [mode,title] of [['world','World Editor'],['avatar','Fábrica de Avatares']]){
+    const edit=document.createElement('button');
+    edit.textContent=title;edit.type='button';edit.setAttribute('aria-haspopup','dialog');
+    edit.onclick=()=>open(edit,client,uid,mode);nav.append(edit);
+  }
 }
 
-function open(trigger, client, uid) {
+function open(trigger, client, uid, mode) {
   if (current || !trigger.isConnected || client.previewBeta) return;
   const dialog = document.createElement('dialog');
   dialog.id = ID;
@@ -48,6 +54,7 @@ function open(trigger, client, uid) {
   exit.type='button';
   exit.textContent='Fechar ×';
   exit.style.cssText='white-space:nowrap;font:600 14px system-ui;background:transparent;border:1px solid #60847c;padding:9px 15px;color:inherit;cursor:pointer';
+  if(mode)label.textContent='Ω  /  ESTÚDIO DE CRIAÇÃO';
   header.append(label,exit);
   const content = document.createElement('div');
   const status = document.createElement('p');
@@ -61,6 +68,7 @@ function open(trigger, client, uid) {
   current = dialog;
   const life = new AbortController();
   const options = {signal:life.signal};
+  movable(dialog,header,life.signal);
   let disconnect,subscription, refresh, expiry, sequence=0, rendered;
   const observer = new MutationObserver(() => {
     if (!trigger.isConnected || !dialog.isConnected) close();
@@ -100,7 +108,7 @@ function open(trigger, client, uid) {
     if (ticket !== sequence) return;
     if (!data) return denied();
     try {
-      const {surface} = await import('./surface.js?v=5.0');
+      const ui=mode?await import('../v6/studio.js'):await import('./surface.js?v=6.0');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
@@ -110,9 +118,15 @@ function open(trigger, client, uid) {
       const key = JSON.stringify([data.access,data.briefing]);
       if (rendered !== key) {
         disconnect?.();
-        const frame=surface();
-        disconnect=connect(frame,client);
-        content.replaceChildren(frame);
+        if(mode){
+          const host=document.createElement('div');
+          content.replaceChildren(host);
+          disconnect=ui.mount(host,mode,uid);
+        }else{
+          const frame=ui.surface();
+          disconnect=connect(frame,client);
+          content.replaceChildren(frame);
+        }
         rendered = key;
       }
       if (remaining > 30000) refresh=setTimeout(check,30000);

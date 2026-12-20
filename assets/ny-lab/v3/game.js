@@ -1,3 +1,4 @@
+import {movable} from '../v6/drag.js';
 import {social} from '../v5/social.js';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
@@ -23,6 +24,10 @@ const flight=$('[data-act="flight"]'),state=$('#state');
 let actor,selected,previous;
 const chat=social($,()=>actor,()=>keys.clear());
 let others=[];
+for(const [panel,grip] of [['aside','h2'],['#helpbox','h2'],['#conversation','.top'],['#atlas','h2'],['#avatars','#studio']]){
+ const box=$(panel);
+ movable(box,box.querySelector(grip));
+}
 function showPanel(open){
  studio.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
  toggle.textContent=open?'Ações −':'Ações ＋';
