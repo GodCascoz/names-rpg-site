@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {budget,transmitter,receives,Crowd} from '../../assets/ny-lab/v5/peers.js';
+import {Avatar,models} from '../../assets/ny-lab/v3/avatar.js';
+import atlas from '../../assets/ny-lab/v3/axio.js';
+import {spawn,allowed} from '../../assets/ny-lab/v2/district.js';
+const actor=new Avatar(atlas,models.axio);
+const hero={pos:spawn.slice(),moving:true,route:[[820,825]],direction:6};
+const packets=[],tx=transmitter(p=>packets.push(p));
+tx(hero,actor,0,1);assert.equal(packets.length,0);
+tx(hero,actor,20,2);tx(hero,actor,200,2);
+assert.equal(packets.length,1);
+const [packet]=packets;
+assert.ok(receives(packet,null,250));
+const prior={packet,atMs:250};
+const next={...packet,seq:2,at:[742,825]};
+assert.ok(receives(next,prior,620));
+assert.ok(!receives(next,prior,270));
+for(const bad of [{seq:1},{speed:9},{at:[0,0]},{at:[900,825]},{pose:'run'},{avatar:'../other'},{z:2},{d:8},{to:[Infinity,0]}]){
+ assert.ok(!receives({...next,...bad},prior,620));
+}
+const crowd=new Crowd();
+crowd.receive('remote',packet,250,actor);
+crowd.receive('remote',next,620,actor);
+crowd.receive('remote',packet,650,actor);
+const [p]=crowd.update(730,.08);
+assert.ok(p.actor!==actor&&allowed(p.pos)&&p.pos[0]>spawn[0]&&p.pos[0]<next.to[0]);
+assert.equal(p.packet.seq,2);
+assert.deepEqual(hero.pos,spawn);
+crowd.retain([]);assert.equal(crowd.update(840,.1).length,0);
+actor.rehearsal=true;tx(hero,actor,980,2);
+assert.ok(receives(packets.at(-1),null,1300));
+for(const n of [2,4,10,25,50,75])assert.ok(n*n*1000/budget(n)<=55);
+console.log('OK · delayed packets, speed, bounds, ordering, smoothing, cleanup and estimated fan-out');

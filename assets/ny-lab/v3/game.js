@@ -1,3 +1,4 @@
+import {social} from '../v5/social.js';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
@@ -20,6 +21,8 @@ function say(s,ms=2300){
 const menu=$('#model'),studio=$('#studio'),toggle=$('#toggle'),preview=$('#preview').getContext('2d');
 const flight=$('[data-act="flight"]'),state=$('#state');
 let actor,selected,previous;
+const chat=social($,()=>actor,()=>keys.clear());
+let others=[];
 function showPanel(open){
  studio.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
  toggle.textContent=open?'Ações −':'Ações ＋';
@@ -185,7 +188,7 @@ async function arrive(){
   else if(area.id>=4)camera.z=clamp(streetZoom,min,max);
   area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
   actor.animate(false,0);mesh=null;info.hidden=!debug;
-  describe();center();draw(performance.now());ok=true;
+  chat.room(area.id);others=[];describe();center();draw(performance.now());ok=true;
  }catch{
   if(area!==next){useRoom(area.geometry);trip.cancel()}
  }finally{
@@ -332,24 +335,24 @@ masks.push({x:414,y:494,w:33,points:[[385,493],[401,462],[403,361],[396,317],[43
  {x:846,y:713,w:45,points:[[831,704],[836,627],[850,625],[870,571],[870,553],[887,553],[888,583],[855,678],[855,710]]},
  {x:977,y:737,w:50,points:[[950,724],[955,648],[967,644],[985,585],[984,563],[1005,564],[1003,600],[977,680],[976,727]]},
  ...[[815,702],[1000,727]].map(([x,y])=>({x,y,w:26,points:[[-12,0],[-10,-13],[-23,-50],[0,-64],[22,-50],[10,-13],[13,0]].map(([a,b])=>[a+x,b+y])})));
-function drawHero(t){
- const [x,y]=screen(hero.pos),xyz=world(hero.pos,height(hero.pos)+actor.z);
- const [u,v]=project(xyz),size=actor.model.meters*ppm*C;
- ctx.fillStyle=actor.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
+function drawHero(t,person=actor,body=hero,local=true){
+ const [x,y]=screen(body.pos),xyz=world(body.pos,height(body.pos)+person.z);
+ const [u,v]=project(xyz),size=person.model.meters*ppm*C;
+ ctx.fillStyle=person.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
- sprite(ctx,actor,hero.direction,u,v,size,t);
- if(!studio.hidden&&!menu.disabled){
+ sprite(ctx,person,body.direction,u,v,size,t);
+ if(local&&!studio.hidden&&!menu.disabled){
   preview.clearRect(0,0,432,328);
-  const lying=['lie','lie_idle','get_up'].includes(actor.pose);
-  sprite(preview,actor,hero.direction,216,lying?211:266,lying?181:199,t);
-  const text=(actor.rehearsal&&actor.state==='walk'?'Ensaio':actor.action?(actor.state==='idle'?'':labels[actor.state]+' + ')+labels[actor.action]:labels[actor.state])+' · '+directions[hero.direction]+' · '+actor.model.meters.toFixed(2).replace('.',',')+' m';
+  const lying=['lie','lie_idle','get_up'].includes(person.pose);
+  sprite(preview,actor,body.direction,216,lying?211:266,lying?181:199,t);
+  const text=(person.rehearsal&&person.state==='walk'?'Ensaio':person.action?(person.state==='idle'?'':labels[person.state]+' + ')+labels[person.action]:labels[person.state])+' · '+directions[body.direction]+' · '+person.model.meters.toFixed(2).replace('.',',')+' m';
   if(state.textContent!==text)state.textContent=text;
-  const label=actor.pose==='hover'||actor.pose==='takeoff'?'Pousar':'Decolar';
+  const label=person.pose==='hover'||person.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
  }
  for(const m of roomMasks??masks){
-  if(hero.pos[1]>=m.y||Math.abs(x-m.x)>m.w+size||y<m.y-(m.h??230))continue;
+  if(body.pos[1]>=m.y||Math.abs(x-m.x)>m.w+size||y<m.y-(m.h??230))continue;
   ctx.save();polygon(m.points);ctx.clip();
   const left=m.x-m.w,top=m.y-(m.h??235);
   ctx.drawImage(map,left,top,2*m.w,(m.h??235)+5,left,top,2*m.w,(m.h??235)+5);
@@ -382,7 +385,12 @@ function draw(t){
   circle(...screen(hero.route.at(-1)),5/z,'#ffdf9d');ctx.restore();
  }
  drawLinks(z);
- drawHero(t);
+ let here=false;
+ for(const peer of others){
+  if(!here&&peer.pos[1]>hero.pos[1]){drawHero(t);here=true}
+  drawHero(t,peer.actor,peer,false);
+ }
+ if(!here)drawHero(t);
  if(area.id===0)clues.forEach(({pin},i)=>{
   ctx.save();ctx.translate(...pin);ctx.scale(1/z,1/z);
   ctx.translate(0,Math.sin(t*.002+i)*2);
@@ -419,8 +427,9 @@ function frame(t){
  const now=performance.now();
  const dt=last?(now-last)/1000:0;
  last=now;
- const active=actor.busy||hero.moving||hero.route.length||keys.size||pointers.size;
+ const active=chat.active()||actor.busy||hero.moving||hero.route.length||keys.size||pointers.size;
  updateMotion(now);
+ others=chat.step(hero,actor,now,dt);
  const oldX=camera.x,oldY=camera.y;
  if(camera.follow){
   const [u,v]=screen(hero.pos),alpha=1-Math.exp(-dt*8);

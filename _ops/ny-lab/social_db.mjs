@@ -1,0 +1,58 @@
+// Run in a disposable @electric-sql/pglite instance, without live credentials.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();
+const file=name=>readFileSync('_ops/ny-lab/'+name+'.sql','utf8');
+const user='11111111-1111-4111-8111-111111111111',ticket=crypto.randomUUID();
+try{
+ await db.exec(`
+ create role authenticated;create role anon;
+ create schema auth; create schema realtime;
+ grant usage on schema auth,realtime to authenticated;
+ create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;
+ create function auth.jwt() returns jsonb language sql as $$select '{"app_metadata":{"provider":"custom:discord-identify"}}'::jsonb$$;
+ create function realtime.topic() returns text language sql as $$select current_setting('test.topic')$$;
+ create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$select 1$$;
+ create table realtime.messages(extension text);alter table realtime.messages enable row level security;grant select,insert on realtime.messages to authenticated;
+ create table public.profiles(id uuid,rank text);grant select on public.profiles to authenticated;
+ insert into public.profiles values ('${user}','admin');set test.uid='${user}';`);
+ await db.exec(file('install'));
+ await db.exec(file('social'));
+ const rpc=async (op,room='0',item={})=>(await db.query('select public.ny_lab_social_v5($1,$2,$3,$4) as r',[op,ticket,room,JSON.stringify(item)])).rows[0].r;
+ await db.exec('set role authenticated');
+ await assert.rejects(()=>rpc('join'));
+ await db.exec('reset role;update ny_lab.release set enabled=true;set role authenticated');
+ await assert.rejects(()=>rpc('join','9'));
+ await assert.rejects(()=>db.query('select * from ny_lab.chat'));
+ const {me}=await rpc('join');assert.ok(me);
+ const perm=async(topic,ext,w)=>(await db.query('select ny_lab.can_stream($1,$2,$3) ok',[topic,ext,w])).rows[0].ok;
+ assert.equal(await perm('ny5:0','broadcast',true),false);
+ assert.equal(await perm('ny5:0','presence',true),true);
+ assert.equal(await perm('ny5:0:'+me,'broadcast',true),true);
+ assert.equal(await perm('ny5:0:'+crypto.randomUUID(),'broadcast',true),false);
+ assert.equal(await perm('ny5:1','broadcast',false),false);
+ await db.exec("set test.topic='ny5:0';insert into realtime.messages values('presence')");
+ await assert.rejects(()=>db.exec("insert into realtime.messages values('broadcast')"));
+ const other=crypto.randomUUID();
+ await db.exec(`reset role;insert into public.profiles values ('${other}','player');set test.uid='${other}';set role authenticated;`);
+ await assert.rejects(()=>rpc('join'));
+ assert.equal(await perm('ny5:0','presence',true),false);
+ await db.exec(`reset role;update public.profiles set rank='admin' where id='${other}';set role authenticated`);
+ await assert.rejects(()=>rpc('pulse'));
+ await db.exec(`select public.ny_lab_social_v5('join','${crypto.randomUUID()}','0')`);
+ assert.equal(await perm('ny5:0:'+me,'broadcast',false),true);
+ assert.equal(await perm('ny5:0:'+me,'broadcast',true),false);
+ await db.exec(`set test.uid='${user}'`);
+ const msg={avatar:'axio',mode:'off',body:'prova',style:3};
+ assert.equal((await rpc('say','0',{...msg,body:'a'.repeat(201)})).error,'text');
+ const row=await rpc('say','0',{...msg,peer:'spoof'});assert.equal(row.peer,me);
+ assert.equal((await rpc('say','0',msg)).error,'slow');
+ await assert.rejects(()=>rpc('history','1'));
+ assert.equal((await rpc('history')).length,1);
+ await rpc('remove','0',{id:row.id});assert.equal((await rpc('history')).length,0);
+ await rpc('join','1');assert.equal(await perm('ny5:0','presence',true),false);
+ await rpc('leave','1');await assert.rejects(()=>rpc('pulse','1'));
+ await db.exec('set role anon');await assert.rejects(()=>rpc('join'));
+ console.log('OK · local PostgreSQL, access, isolation, length, identity, rate, moderation and exit');
+}catch(e){console.error(e.message,e.where);process.exitCode=1}finally{await db.close()}
