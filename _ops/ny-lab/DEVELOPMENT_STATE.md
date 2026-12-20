@@ -52,3 +52,8 @@
 - Passaram stride, support, heading, rig e avatar (Node), incluindo 11.411 subpassos, sem desvios de direção nem amostras externas. avatar_touch.py passou no Chromium com sessão simulada, 3 pilotos, ações, toque, voo, 3/3 pistas e fechamento.
 - Pages confirmado em https://godcascoz.github.io/names-rpg-site/homologacao.html?release=14d1bec com verify.js e game.js 3.6, sessão real Ômega. Axoloteu no Sanctum, Dr. Axio no Jardim e Morrigan na Livraria, 3/3 pistas.
 - Próximo passo na Fase 3 (raciocínio médio) — aprovação artística pelo responsável do ritmo e apoio residual, especialmente sob a capa de Morrigan. A cobertura das botas continua igual. Fase 4 não iniciada.
+
+### 20/12/2026 — Teaser de gameplay do Dr. Axio
+
+- Entregue Timely-Universe-Dr-Axio-Teaser.mp4 em arquivo separado. Logo Timely Universe fornecido na abertura, arte de Axio e Greenwich Village do projeto, motor 3.6 local com percurso programado, câmera e contador de pistas de edição, trilha e efeitos originais. Referência do YouTube identificada por título, sem reprodução direta.
+- Validação de chegada às três pistas, revisão de quadros, decodificação integral e medição de áudio. MP4 H.264, 1920 × 1080, 30 fps, 1.350 quadros, 45 s, AAC estéreo, −13,9 LUFS. Sem publicação do vídeo ou mudanças no jogo. Fase 4 não iniciada. Próximo passo sugerido é a revisão editorial pelo responsável (raciocínio leve).
