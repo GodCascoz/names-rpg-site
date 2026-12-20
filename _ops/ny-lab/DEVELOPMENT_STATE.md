@@ -83,3 +83,8 @@
 
 - Os oito arquivos do laboratório e social.sql coincidem com a1489fc. A revisão automática bloqueou a instalação persistente no Supabase compartilhado por falta de autorização explícita da Fase 5. Migração pendente, main preservada em ad4152e. Não publicar a página antes da instalação e da verificação das permissões.
 - Passou node _ops/ny-lab/social_pair.mjs. Duas instâncias de link.js com MessageChannel e transporte em memória confirmaram presença, envio de movimento e mensagem em sentidos opostos, isolamento ao sair do ambiente, recuperação do histórico ao voltar e encerramento dos canais. Sem sessão Discord ou tráfego real. Continuam pendentes autorização e homologação real. Raciocínio alto.
+
+### 20/12/2026 — Fase 5 · Instalação autorizada
+
+- Autorizadas as três operações, incluindo duas sessões da mesma conta em sala separada. Instalada a migração ny_lab_social_phase5 no Supabase atual. Verificados RLS em visits e chat, políticas ny5_read e ny5_write, ausência de acesso direto às tabelas pelo papel authenticated, RPC indisponível a anon e negativa de transmissão sem identidade.
+- main f2879477c105b3d95f354b6f89c7cfbc0fd01728. Conferidos os oito arquivos publicados em relação à versão testada. Nenhuma alteração fora de homologacao.html e assets/ny-lab. Para voltar à Fase 4, reverter o commit isolado. O ensaio real ainda precisa de registro separado.
