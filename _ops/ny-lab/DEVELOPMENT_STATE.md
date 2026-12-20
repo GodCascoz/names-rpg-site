@@ -37,3 +37,9 @@
 - Versão efc447f validada no GitHub Pages com sessão real já autenticada e Rank Ômega confirmado. Axoloteu chegou ao Sanctum (1/3), Dr. Axio ao Jardim (2/3) e Morrigan saiu do Jardim e chegou à Livraria (3/3). As trocas preservaram as pistas e o relato final abriu.
 - Homologação técnica concluída para os percursos testados, em conjunto com os testes de orientação, colisão, profundidade e velocidade registrados acima. Esta rodada alterou apenas a documentação experimental. Modo Jogador preservado.
 - Falta a aprovação artística das passadas em velocidade normal, especialmente do apoio dos pés e da leitura das botas sob a capa de Morrigan. Recomenda-se raciocínio médio. Fase 4 não iniciada.
+
+### 20/12/2026 — Revisão artística da marcha normal
+
+- Chromium local com o renderizador da Fase 3, 3,15 m/s, oito amostras por ciclo em O, NO e N para cada avatar. Foram 72 observações com a base centralizada para comparar silhuetas. O teste não mede deslizamento no cenário.
+- De perfil, a alternância das pernas é legível em Axoloteu e Dr. Axio. Por trás, a cauda cobre parte das botas em ambos. Em Morrigan, a bota elevada aparece de perfil, mas a capa esconde quase todo o apoio visto de costas. Isso limita a avaliação do contato com o solo.
+- Recomendação para o responsável pela arte (nível médio) — comparar marcha normal e passo de ensaio no laboratório e decidir se a cobertura da capa e o deslizamento residual são aceitáveis. Aprovação artística em aberto. Apenas documentação, sem iniciar a Fase 4.
