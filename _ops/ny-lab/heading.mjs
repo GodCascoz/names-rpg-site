@@ -3,6 +3,8 @@ import {Walker,MotionClock} from '../../assets/ny-lab/v2/movement.js';
 import {AvatarWalker} from '../../assets/ny-lab/v3/heading.js';
 import {Avatar,models} from '../../assets/ny-lab/v3/avatar.js';
 import {build,clues,height,screen,world,allowed} from '../../assets/ny-lab/v2/district.js';
+import {alignGardenPavement} from '../../assets/ny-lab/v3/garden.js';
+alignGardenPavement();
 build();
 // Ground-space unit vectors in sprite order S, SW, W, NW, N, NE, E, SE.
 const axes=[[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1],[1,0]];
@@ -18,12 +20,8 @@ function same(a,b){
  assert.equal(b.travel,a.travel);
  assert.equal(b.moving,a.moving);
  assert.equal(b.route.length,a.route.length);
- // Preserve the baseline at the subpixel pavement seam near the Garden.
- assert.equal(allowed(b.pos),allowed(a.pos));
- if(!allowed(a.pos)){
-  assert.ok(Math.abs(a.pos[0]-1246)<1&&Math.abs(a.pos[1]-758)<.2);
-  edgeSamples++;
- }
+ if(!allowed(b.pos))edgeSamples++;
+ assert.ok(allowed(b.pos),'outside the walkable area: '+b.pos);
 }
 for(const [key,model] of Object.entries(models)){
  const {default:atlas}=await import('../../assets/ny-lab/v3/'+key+'.js');

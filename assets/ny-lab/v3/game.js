@@ -1,3 +1,4 @@
+import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.3';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
@@ -314,6 +315,7 @@ function frame(t){
  const settling=Math.abs(camera.x-oldX)+Math.abs(camera.y-oldY)>.05;
  if(active||settling||now-paint>=80){draw(t);paint=now}
 }
+alignGardenPavement();
 resize();center();
 Promise.all([map.decode(),switchModel()]).then(()=>{
  build();say('Escolha uma pista ou toque no chão para andar.',3600);
