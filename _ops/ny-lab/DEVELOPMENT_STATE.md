@@ -31,3 +31,9 @@
 - node _ops/ny-lab/heading.mjs agora exige que todos os pontos sejam válidos, sem exceção para o Jardim. Nos 11.411 subpassos dos três pilotos, as quatro ocorrências externas caíram para zero, sem divergências de orientação. Passaram curvas, relógio e colisão com poste. python _ops/ny-lab/avatar_touch.py passou em Chromium local com autenticação simulada, três pilotos, toque, 3/3 pistas e fechamento.
 - Rollback autorizado por reversão isolada de efc447fc47870cd2664bb6a77a565adba9277b67. Permanece pendente a aprovação artística humana, sobretudo do contato dos pés na marcha normal. Raciocínio médio para a revisão. Fase 4 não iniciada.
 - GitHub Pages verificado byte a byte nos três arquivos em https://godcascoz.github.io/names-rpg-site/homologacao.html?release=efc447f
+
+## 20/12/2026 — Homologação técnica da Fase 3 no laboratório Ômega
+
+- Versão efc447f validada no GitHub Pages com sessão real já autenticada e Rank Ômega confirmado. Axoloteu chegou ao Sanctum (1/3), Dr. Axio ao Jardim (2/3) e Morrigan saiu do Jardim e chegou à Livraria (3/3). As trocas preservaram as pistas e o relato final abriu.
+- Homologação técnica concluída para os percursos testados, em conjunto com os testes de orientação, colisão, profundidade e velocidade registrados acima. Esta rodada alterou apenas a documentação experimental. Modo Jogador preservado.
+- Falta a aprovação artística das passadas em velocidade normal, especialmente do apoio dos pés e da leitura das botas sob a capa de Morrigan. Recomenda-se raciocínio médio. Fase 4 não iniciada.
