@@ -81,12 +81,19 @@ export class Avatar {
   }
   let cycle=2*this.model.meters*this.atlas.stride;
   if(this.state!=='fly'){
-   // A complete stride in the rehearsal uses measured sole travel. Preserve
-   // map speed in transit, with a cadence ceiling for the short-legged rigs.
+   // Rehearsal uses measured sole travel. Transit preserves map speed.
    cycle=this.support.cycle*this.model.meters;
-   if(!this.rehearsal)cycle=Math.max(cycle,this.speed/(this.running?3:2.25));
+   // Eight poses at 20 poses/s give 3 display frames per pose at 60 Hz.
+   // Limit transit cadence below running without moving the sprite pivot.
+   if(!this.rehearsal)cycle=Math.max(cycle,this.speed/(this.running?3:2.5));
   }
   this.phase=(this.phase+distance/cycle)%1;
+  if(this.state==='walk'&&!this.rehearsal){
+   // Floating point sums can miss a pose boundary by a few ulps. Snap
+   // only at the boundary so the sole and the sprite change together.
+   const boundary=Math.round(this.phase*8)/8;
+   if(Math.abs(this.phase-boundary)<1e-10)this.phase=boundary%1;
+  }
  }
  frame(direction){
   const ground=this.pose==='idle'&&!this.moving;

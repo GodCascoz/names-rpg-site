@@ -1,5 +1,5 @@
 import {alignGardenPavement} from './garden.js';
-import {loadModel,labels,directions} from './avatar.js?v=3.3';
+import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
