@@ -5,7 +5,7 @@ import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=7.0';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=8.0';
 import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
@@ -116,17 +116,26 @@ function center(){
  camera.x=x;camera.y=y-90;limit();
 }
 function dismiss(){panel.hidden=help.hidden=true;msg.textContent=''}
+const visits=new Set();
+function points(){return area.id===0?clues:area.notes||[]}
+function visited(i){return area.id===0?seen.has(i):visits.has(points()[i])}
+function progress(){
+ const list=points();
+ $('#score').textContent=list.filter((_,i)=>visited(i)).length+' / '+list.length;
+}
 function examine(i){
- if(area.id!==0)return;
- const c=clues[i];
+ const c=points()[i];
+ if(!c)return;
  if(dist(hero.pos,c.place)>1.15)return;
  if(actor.pose!=='idle'){say('Pouse ou levante antes de investigar.');return}
- showPanel(false);dismiss();seen.add(i);hero.direction=c.face;
+ showPanel(false);dismiss();hero.direction=c.face;
+ if(area.id===0)seen.add(i);else visits.add(c);
+ panel.querySelector('small').textContent=area.id===0?'Arquivo de Bleecker Street':area.name+' · '+area.landmark;
  panel.hidden=false;
  panel.querySelector('h2').textContent=c.name;
- panel.querySelector('p').textContent=c.story+(seen.size===3?' As três pistas se encaixam. O endereço oculto é 177A, Bleecker Street.':'');
- $('#score').textContent=seen.size+' / 3';
- c.button.classList.add('done');
+ panel.querySelector('p').textContent=c.story+(area.id===0&&seen.size===3?' As três pistas se encaixam. O endereço oculto é 177A, Bleecker Street.':'');
+ progress();
+ $('footer').querySelectorAll('button')[i].classList.add('done');
 }
 let area=room(0),streetZoom,pending=null,crossing=false;
 const atlas=$('#atlas'),veil=$('#veil');
@@ -139,13 +148,21 @@ function openAtlas(){
  const stops=$('#stops');
  stops.replaceChildren();
  $('#guide').textContent=interior(area.id)?'Volte à rua para seguir a outro bairro.':'Escolha uma rua para ir ao bairro vizinho ou entre no local abaixo.';
- for(const [i,name] of names.entries()){
-  const id=areas[i].id;
+ // List direct passages first, followed by the first hop to each remote district.
+ const origin=area.parent??area.id;
+ const paths=new Map([[origin,null]]);
+ for(const [current,first] of paths){
+  for(const link of room(current).links){
+   if(!interior(link.id)&&!paths.has(link.id))paths.set(link.id,first||link);
+  }
+ }
+ for(const [id,first] of paths){
+  const name=names[areas.findIndex(x=>x.id===id)];
   const b=document.createElement('button'),sub=document.createElement('span');
   const here=(area.parent??area.id)===id,link=area.links.find(l=>l.id===id);
   b.disabled=here||!link;
   if(here)b.setAttribute('aria-current','location');
-  sub.textContent=here?'Você está aqui':link?.street||'';
+  sub.textContent=here?'Você está aqui':link?.street||('Via '+first.name);
   b.append(name,sub);b.onclick=()=>travel(link);stops.append(b);
  }
  const door=area.links.find(l=>l.icon==='⌂'||l.icon==='↩');
@@ -157,7 +174,7 @@ function openAtlas(){
   $('#door').onclick=null;
   $('#guide').textContent=area.landmark+' · Escolha uma passagem para o bairro vizinho.';
  }
- atlas.showModal();
+ atlas.showModal();stops.scrollTop=0;atlas.scrollTop=0;
 }
 $('#districts').onclick=openAtlas;
 $('#atlas .close').onclick=()=>atlas.close();
@@ -172,7 +189,14 @@ function travel(link){
 function describe(){
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
- $('footer').hidden=area.id!==0;
+ const footer=$('footer'),list=points();
+ footer.hidden=!list.length;
+ footer.replaceChildren($('#score'));
+ if(list.length)progress();
+ list.forEach((c,i)=>{
+  const b=document.createElement('button');b.textContent=c.name;b.title=c.name;
+  b.classList.toggle('done',visited(i));b.onclick=()=>go(c.place,i);footer.append(b);
+ });
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function arrive(){
@@ -248,10 +272,6 @@ function go(p,i=null,portal=false){
  if(portal ? !hero.route.length : !hero.go(p)){hero.route=[];say('Passagem bloqueada');return}
  routeStart=start;task=i;follow(true);cv.focus({preventScroll:true});return true;
 }
-clues.forEach((c,i)=>{
- const b=document.createElement('button');c.button=b;
- b.textContent=c.name;b.onclick=()=>go(c.place,i);$('footer').append(b);
-});
 $('#plus').onclick=()=>zoom(1.22);
 $('#minus').onclick=()=>zoom(1/1.22);
 $('#follow').onclick=center;
@@ -283,8 +303,8 @@ cv.onpointerup=e=>{
   const p=inverse(point(e));
   const exit=area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21});
   if(exit){travel(exit);drag=null;return}
-  const idx=area.id!==0?-1:clues.findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
-  if(idx>=0)go(clues[idx].place,idx);
+  const idx=points().findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
+  if(idx>=0)go(points()[idx].place,idx);
   else go(pick(p));
  }
  if(!pointers.size)drag=null;
@@ -303,7 +323,7 @@ addEventListener('keydown',e=>{
  }else if(e.code==='KeyE'){
   const exit=area.links.find(l=>dist(hero.pos,l.place)<.65);
   if(exit){travel(exit);return}
-  const i=area.id!==0?-1:clues.findIndex(c=>dist(hero.pos,c.place)<=1.15);
+  const i=points().findIndex(c=>dist(hero.pos,c.place)<=1.15);
   if(i>=0)examine(i);else say('Aproxime-se da passagem ou abra Bairros.');
  }else if(e.code==='Escape'){stop();dismiss();showPanel(false);say('')}
 });
@@ -403,12 +423,12 @@ function draw(t){
   drawHero(t,peer.actor,peer,false);
  }
  if(!here)drawHero(t);
- if(area.id===0)clues.forEach(({pin},i)=>{
+ points().forEach(({pin},i)=>{
   ctx.save();ctx.translate(...pin);ctx.scale(1/z,1/z);
   ctx.translate(0,Math.sin(t*.002+i)*2);
-  const color=seen.has(i)?'#92edd2':'#ffda92';
+  const color=visited(i)?'#92edd2':'#ffda92';
   circle(0,0,15,'#15121dea');ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke();
-  ctx.fillStyle=color;ctx.font='bold 16px Georgia';ctx.textAlign='center';ctx.fillText(seen.has(i)?'✓':i+1,0,5);
+  ctx.fillStyle=color;ctx.font='bold 16px Georgia';ctx.textAlign='center';ctx.fillText(visited(i)?'✓':i+1,0,5);
   ctx.restore();
  });
  ctx.restore();

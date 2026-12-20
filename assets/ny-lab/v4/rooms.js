@@ -1,4 +1,6 @@
-import {extensions,crossings} from '../v7/lower.js';
+import {extensions as lower,crossings as lowerRoutes} from '../v7/lower.js';
+import {neighborhoods,avenues} from '../v8/manhattan.js';
+const extensions=[...lower,...neighborhoods],crossings=[...lowerRoutes,...avenues];
 import {onSteps,path} from "../v2/district.js";
 // Each area uses the same 1536 x 1024 atlas coordinates as Greenwich.
 // Walkable polygons are inset from the art edge. A doorway is a return pair.

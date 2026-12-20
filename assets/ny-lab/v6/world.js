@@ -1,5 +1,5 @@
 import {inside,street,pavement,lane,spawn,solids,steps} from '../v2/district.js';
-import {areas,names} from '../v4/rooms.js?v=7.0';
+import {areas,names} from '../v4/rooms.js?v=8.0';
 export const shapes={floor:'Área caminhável',wall:'Colisão',stair:'Escada',slope:'Rampa',deck:'Andar',mask:'Oclusão',layer:'Camada'};
 export const pins={start:'Entrada',object:'Objeto',portal:'Portal',npc:'NPC',light:'Luz',sound:'Áudio',fx:'Efeito'};
 export const types={...shapes,...pins};
@@ -16,6 +16,7 @@ export function scene(id=1){
   ...(g.masks||[]).map(([x,y,w,h])=>item('mask',[[x-w,y-h],[x+w,y-h],[x+w,y],[x-w,y]]))];
  if(id===0)parts.push({...item('stair',steps),z:1.44});
  if(g.stairs)parts.push({...item('stair',g.walks.at(-1)),z:g.stairs.lift});
+ for(const note of a.notes||[])parts.push({...item('object',[note.place]),name:note.name,text:note.story});
  parts.push(item('start',[a.entry||a.north||spawn]));
  return structuredClone({name:names[id],base:id,image:'',w:1536,h:1024,origin:[768,720],ppm:50,angle:35,
   climate:'Limpo',night:0,parts});
