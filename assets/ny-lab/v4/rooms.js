@@ -1,6 +1,7 @@
 import {extensions as lower,crossings as lowerRoutes} from '../v7/lower.js';
 import {neighborhoods,avenues} from '../v8/manhattan.js';
-const extensions=[...lower,...neighborhoods],crossings=[...lowerRoutes,...avenues];
+import {uptown,routes} from '../v9/uptown.js';
+const extensions=[...lower,...neighborhoods,...uptown],crossings=[...lowerRoutes,...avenues,...routes];
 import {onSteps,path} from "../v2/district.js";
 // Each area uses the same 1536 x 1024 atlas coordinates as Greenwich.
 // Walkable polygons are inset from the art edge. A doorway is a return pair.
@@ -30,7 +31,7 @@ export const areas=[
    solids:[[150,743,31,18],[1386,744,32,19]],masks:[[150,744,17,52],[1386,744,17,52]]}}
 ];
 export const insideRoom={floorName:'Piso interno',floors:[[[201,653],[767,380],[1335,653],[768,929]]],solids:[],masks:[]};
-areas.push(...extensions.map(a=>({...a,entry:crossings.find(r=>r[1]===a.id)[3]})));
+areas.push(...extensions.map(a=>({...a,entry:crossings.find(r=>r[1]===a.id)[4]})));
 names.push(...extensions.map(a=>a.name));
 export const interior=id=>id>=4&&id<=7;
 export function room(id){

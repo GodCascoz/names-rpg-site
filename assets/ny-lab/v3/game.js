@@ -5,7 +5,7 @@ import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=8.0';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=9.0';
 import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();

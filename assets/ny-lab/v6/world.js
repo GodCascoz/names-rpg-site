@@ -1,5 +1,5 @@
 import {inside,street,pavement,lane,spawn,solids,steps} from '../v2/district.js';
-import {areas,names} from '../v4/rooms.js?v=8.0';
+import {areas,names} from '../v4/rooms.js?v=9.0';
 export const shapes={floor:'Área caminhável',wall:'Colisão',stair:'Escada',slope:'Rampa',deck:'Andar',mask:'Oclusão',layer:'Camada'};
 export const pins={start:'Entrada',object:'Objeto',portal:'Portal',npc:'NPC',light:'Luz',sound:'Áudio',fx:'Efeito'};
 export const types={...shapes,...pins};
