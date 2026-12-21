@@ -18,3 +18,17 @@ Chromium local com dados sintéticos. Entrada do laboratório, vinte moradores e
 2. Empacotar a mesma versão em uma rota isolada e versionada no Timely. Preservar URLs relativas, proporções, resolução, políticas do iframe e tipos MIME. Comparar hashes do conteúdo publicado e evitar cache misto entre versões.
 3. Em pré-produção, configurar origem, login Discord, retornos permitidos e integração Supabase com as mesmas permissões. Validar perfis, salas e sincronização entre contas sem copiar chaves privadas para o navegador.
 4. Comparar capturas na mesma câmera, horário e fase de animação, trajetos, colisões, entradas, som, desempenho e reconexão nos dois sites, em desktop e celular. Exigir paridade aprovada. Só depois de autorização, alternar a entrada e manter retorno à versão anterior. Nenhuma transferência iniciada.
+
+## Otimização gráfica · 21/12/2026
+
+Base 98d2e38. Cada pedestre visível reutiliza até oito poses na direção atual. Virar ou iniciar a fuga invalida os quadros. O cache usa até 13,75 MiB de pixels RGBA para 20 civis, contra 1,72 MiB antes. A camada de fissuras usa até 6 MiB enquanto o evento estiver ativo. A fumaça e os brilhos reutilizam texturas de cor fixa. A lava mantém o pulso animado. O furacão ganhou névoa nas faixas de vento.
+
+Medição local com Chromium, tela de 1152 × 768, 20 civis animados, qualidade completa, 16 quadros de aquecimento e 80 medidos por cena. Tempo mediano em ms, antes → depois, nas camadas gráficas isoladas após aquecimento.
+
+- Civis 1,4 → 0,4. Inverno 6,6 → 5,3. Tempestade 6,9 → 5,2.
+- Destruição 10,4 → 6,7. Terremoto 6,7 → 4,2. Erupção 12,9 → 9,0.
+- Furacão 4,3 → 3,5. Tsunami 4,5 → 3,0. Maremoto 4,3 → 3,3. Meteoros 2,5 → 1,1.
+
+Reprodução com CHROMIUM configurado e `node _ops/ny-lab/v18/urban_render.mjs` na raiz. Saída por cena em [mediana, percentil 95]. Não mede FPS de partida, rede ou uso real de memória. Uma tentativa de otimizar o gradiente do céu foi descartada por falta de ganho.
+
+Passaram o teste local --urban e a conferência das silhuetas em 1.800 comparações entre versões. Nenhuma pose ausente. No máximo 0,12% de divergência por silhueta para diferenças de alfa acima de 12 em 255. Pendente conferir memória e fluidez em aparelho físico na homologação. Sem alteração de produção ou migração.

@@ -2,10 +2,18 @@
 const tau=Math.PI*2,fract=x=>x-Math.floor(x);
 export const disasters={quake:'Terremoto',tsunami:'Tsunami',hurricane:'Furacão',meteors:'Meteoros',eruption:'Erupção',seaquake:'Maremoto'};
 const seeds=Array.from({length:144},(_,i)=>[fract(.21+i*.75488),fract(.34+i*.56984),fract(.17+i*.61803)]);
-function haze(c,x,y,r,color){
- const g=c.createRadialGradient(x,y,0,x,y,r);
- g.addColorStop(0,color);g.addColorStop(1,'transparent');
- c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+// Only constant hues are cached. Vary opacity independently for moving smoke.
+const halos=new Map();
+export function haze(c,x,y,r,color,opacity=1){
+ let stamp=halos.get(color);
+ if(!stamp){
+  stamp=document.createElement('canvas');stamp.width=stamp.height=192;
+  const ctx=stamp.getContext('2d'),g=ctx.createRadialGradient(96,96,0,96,96,96);
+  g.addColorStop(0,color);g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(0,0,192,192);halos.set(color,stamp);
+ }
+ const alpha=c.globalAlpha;c.globalAlpha=alpha*opacity;
+ c.drawImage(stamp,x-r,y-r,r*2,r*2);c.globalAlpha=alpha;
 }
 function line(c,path,color,width){
  c.strokeStyle=color;c.lineWidth=width;c.stroke(path);
@@ -24,17 +32,31 @@ export function sites(s){
  }
  return list;
 }
-function debris(c,s){
- const hot=s.mode==='eruption',dust=s.mode==='quake';
- c.save();c.clip(s.paths.boundary);
+// Static fractures live on the event, so clearing or replacing it releases them.
+function fissures(s,hot,dust){
+ const layer=document.createElement('canvas');layer.width=1536;layer.height=1024;
+ const c=layer.getContext('2d');
+ if(s.mode==='damage'){c.fillStyle='#350d1235';c.fillRect(0,0,1536,1024)}
+ c.clip(s.paths.boundary);
  c.fillStyle=hot?'#800d155e':dust?'#5d351b4f':'#300d1a35';c.fillRect(0,0,1536,1024);
  const path=s.paths.faults;
  c.lineJoin='bevel';
  line(c,path,'#d5a86a88',hot?21:10);
  line(c,path,'#21161c',hot?17:8);
  line(c,path,dust?'#070708':hot?'#fe4514':'#e65d28',hot?12:2);
- if(hot)line(c,path,'#ffdb54',4+Math.sin(4*s.t)*2);
- c.restore();
+ if(hot)line(c,path,'#ffab34',6);
+ return layer;
+}
+function debris(c,s){
+ const hot=s.mode==='eruption',dust=s.mode==='quake';
+ s.bed??=fissures(s,hot,dust);
+ c.drawImage(s.bed,0,0);
+ if(hot){
+  c.save();c.clip(s.paths.boundary);
+  c.globalAlpha*=.75+.23*Math.sin(s.t*4);
+  c.lineJoin='bevel';line(c,s.paths.faults,'#fff17f',3+1.5*Math.sin(4*s.t));
+  c.restore();
+ }
  for(const [i,[x,y]] of s.sites.entries()){
   const t=s.t+i;
   if(dust){
@@ -53,7 +75,7 @@ function debris(c,s){
   oval(c,0,0,64,15,'#2a1220aa');
   for(let j=0;j<(s.eco?3:6);j++){
    const f=fract(t*.33+j/(s.eco?3:6));
-   haze(c,f*76+15*Math.sin(5*f+i),-42-f*225,38+f*73,'rgba(28,20,29,'+(1-f)+')');
+   haze(c,f*76+15*Math.sin(5*f+i),-42-f*225,38+f*73,'#1c141d',1-f);
   }
   haze(c,0,-32,110,'#ff5406d0');
   for(let j=0;j<5;j++){
@@ -84,8 +106,9 @@ function surge(c,s){
  line(c,wave,'#7fe6f693',front?45:23);line(c,wave,'#e0ffff',7);
  for(let i=0;i<(s.eco?44:116);i++){
   const [a,b,r]=seeds[i],x=a*width,f=fract(b+t*.82);
-  oval(c,x,crest(x)-f*(1-f)*(front?215:90),2+5*r,2+6*r,'#efffffba');
-  oval(c,x,crest(x)+f*370,4+22*r,1+3*r,'#b3faff69');
+  const edge=crest(x);
+  oval(c,x,edge-f*(1-f)*(front?215:90),2+5*r,2+6*r,'#efffffba');
+  oval(c,x,edge+f*370,4+22*r,1+3*r,'#b3faff69');
  }
  c.restore();
  if(!front){
@@ -102,6 +125,7 @@ function vortex(c,s){
   const f=i/37,u=x+f*Math.sin(t+f*3)*135,v=y-550*f,r=42+295*f*f;
   oval(c,u,v,r,r*.24,'#26374773');
   const a=t*4+i*.53;
+  if(i%3===0)haze(c,u+Math.cos(a)*r*.8,v,r*.46,'#8bafbf68');
   c.beginPath();c.ellipse(u,v,r,r*.27,0,a,a+4.2);c.lineWidth=6+f*12;
   c.strokeStyle=i%2?'#d3f0ff78':'#7899b79a';c.stroke();
  }

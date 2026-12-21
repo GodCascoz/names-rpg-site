@@ -1,4 +1,5 @@
 // Map-space light, distortion and damage passes. No writes to map art or collision data.
+import {haze} from './calamity.js';
 const tau=2*Math.PI;
 const frac=x=>x-Math.floor(x);
 const motes=Array.from({length:108},(_,i)=>[frac(.17+i*.618034),frac(i*.75488+.43),frac(.29+i*.41421)]);
@@ -135,7 +136,6 @@ export function damagePath(surfaces,x,y){
 function damage(c,s){
  const {boundary}=s.paths;
  const {x,y,t,eco}=s;
- c.fillStyle='#350d1235';c.fillRect(0,0,1536,1024);
  c.save();c.clip(boundary);
  glow(c,x,y,224,'#190e19ec');
  for(let i=0;i<(eco?13:35);i++){
@@ -151,9 +151,9 @@ function damage(c,s){
   const count=eco?6:12;
   for(let j=count-1;j>=0;j--){
    const k=frac(j/count+t*.27+.16*i),u=ax+k*(58+Math.sin(t+7*k+i)*23);
-   glow(c,u,ay-40-k*229,32+58*k,'rgba(14,11,21,'+(.76*(1-k))+')');
+   haze(c,u,ay-40-k*229,32+58*k,'#0e0b15',.76*(1-k));
   }
-  glow(c,ax,ay-14,93,'#ff5108b8');
+  haze(c,ax,ay-14,93,'#ff5108b8');
   for(let j=0;j<(eco?4:8);j++){
    const u=ax+Math.sin(j*5.29)*29,v=ay+Math.cos(j*4)*6;
    const h=(32+24*Math.sin(t*3.7+i+j)+22*motes[j][1])*(i===0?1.38:1);

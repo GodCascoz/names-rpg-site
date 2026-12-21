@@ -68,7 +68,7 @@ function umbrella(c,size,color,wind){
  }
  c.restore();
 }
-// Cache just the current eight-pose cycle frame for each visible pedestrian.
+// Fill a single stride lazily per walker. A turn reuses the same eight slots.
 // Gallery portraits and close zoom retain the original sheet resolution.
 const strides=new WeakMap();
 export function paintPerson(c,n,x,y,size,t,still=false){
@@ -77,18 +77,21 @@ export function paintPerson(c,n,x,y,size,t,still=false){
  const moving=n.moving&&!still;
  const frame=moving?Math.floor(n.phase*4/Math.PI)%8:-1;
  if(moving&&size<110&&c.getTransform().a*size<=150){
-  const key=(frame*8+n.direction)*2+Number(!!n.fleeing);
+  const key=n.direction*2+Number(!!n.fleeing);
   let item=strides.get(n);
   if(!item){
-   const canvas=document.createElement('canvas');canvas.width=128;canvas.height=176;
+   const canvas=document.createElement('canvas');canvas.width=128*4;canvas.height=176*2;
    item={canvas,ctx:canvas.getContext('2d')};strides.set(n,item);
   }
-  if(item.key!==key){
-   item.ctx.clearRect(0,0,128,176);
-   body(item.ctx,n,64,158,144,frame);item.key=key;
+  if(item.key!==key){item.key=key;item.ready=0}
+  const sx=128*(frame%4),sy=176*(frame>>2);
+  if(!(item.ready&(1<<frame))){
+   item.ctx.clearRect(sx,sy,128,176);
+   body(item.ctx,n,sx+64,sy+158,144,frame);
+   item.ready|=1<<frame;
   }
   const f=size/144;
-  c.drawImage(item.canvas,x-64*f,y-158*f,128*f,176*f);
+  c.drawImage(item.canvas,sx,sy,128,176,x-64*f,y-158*f,128*f,176*f);
  }else body(c,n,x,y,size,frame);
  if(n.rain){c.save();c.translate(x,y);umbrella(c,size,color,still?0:Math.sin(t*.003+id)*.04);c.restore()}
  if(n.alert>0)alertMark(c,n,x,y,size);
