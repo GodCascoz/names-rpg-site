@@ -1,17 +1,27 @@
-import {social} from '../v5/social.js';
+import {movable} from '../v6/drag.js';
+import {controlSky} from '../v11/controls.js';
+import {streetLife} from '../v12/residents.js?v=13.0';
+import {director} from '../v13/director.js?v=15.0';
+import {gameModes} from '../v15/modes.js';
+import {activity} from '../v15/activities.js';
+import {paintPerson} from '../v12/portraits.js';
+import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
+import {street,lane,pavement} from '../v2/district.js';
+import {social} from '../v5/social.js?v=15.0';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,streets,prepare,release,passage} from '../v4/rooms.js';
-import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=12.0';
+import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project,spawn} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
 const clock=new MotionClock(hero);
 let routeStart=null,pausedAt=null,routeTime='';
-const camera={x:768,y:650,z:1,follow:true},view=p=>[(p[0]-camera.x)*camera.z+innerWidth/2,(p[1]-camera.y)*camera.z+innerHeight/2];
-const inverse=([x,y])=>[camera.x+(x-innerWidth/2)/camera.z,camera.y+(y-innerHeight/2)/camera.z];
+let shakeX=0,shakeY=0;
+const camera={x:768,y:650,z:1,follow:true},view=p=>[(p[0]-camera.x)*camera.z+innerWidth/2+shakeX,(p[1]-camera.y)*camera.z+innerHeight/2+shakeY];
+const inverse=([x,y])=>[camera.x+(x-innerWidth/2-shakeX)/camera.z,camera.y+(y-innerHeight/2-shakeY)/camera.z];
 let ratio,min,max,drag,task=null,debug=false,toast,touchGap,mesh;
 const msg=$('#msg'),panel=$('aside'),help=$('#helpbox'),info=$('#info');
 function say(s,ms=2300){
@@ -21,8 +31,12 @@ function say(s,ms=2300){
 const menu=$('#model'),studio=$('#studio'),toggle=$('#toggle'),preview=$('#preview').getContext('2d');
 const flight=$('[data-act="flight"]'),state=$('#state');
 let actor,selected,previous;
-const chat=social($,()=>actor,()=>keys.clear());
+const chat=social($,()=>actor,()=>keys.clear(),true);
 let others=[];
+for(const [panel,grip] of [['aside','h2'],['#helpbox','h2'],['#conversation','.top'],['#atlas','h2'],['#avatars','#studio']]){
+ const box=$(panel);
+ movable(box,box.querySelector(grip));
+}
 function showPanel(open){
  studio.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
  toggle.textContent=open?'Ações −':'Ações ＋';
@@ -72,7 +86,7 @@ async function switchModel(){
 }
 menu.onchange=async()=>{if(pending)say('');await switchModel();cv.focus({preventScroll:true})};
 for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
- if(!actor||crossing)return;
+ if(!actor||crossing||modes.paused)return;
  if(pending){stop();say('')}
  const name=button.dataset.act;
  // The isolated Omega rehearsal only allows low flight above walkable ground.
@@ -82,6 +96,7 @@ for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
  if(name==='run'||name==='rehearse')syncPace();
  else if(name==='aura')button.setAttribute('aria-pressed',String(actor.aura));
  else if(name!=='cast'||actor.pose!=='hover')stop();
+ if(name==='cast')fx.spell();
  dismiss();
 };
 function follow(b){camera.follow=b;$('#follow').setAttribute('aria-pressed',String(b))}
@@ -111,58 +126,183 @@ function center(){
  camera.x=x;camera.y=y-90;limit();
 }
 function dismiss(){panel.hidden=help.hidden=true;msg.textContent=''}
+const visits=new Set();
+function points(){return modes.locked?[]:area.id===0?clues:area.notes||[]}
+function visited(i){return area.id===0?seen.has(i):visits.has(points()[i])}
+function progress(){
+ const list=points();
+ $('#score').textContent=list.filter((_,i)=>visited(i)).length+' / '+list.length;
+}
 function examine(i){
- if(area.id!==0)return;
- const c=clues[i];
+ const c=points()[i];
+ if(!c)return;
  if(dist(hero.pos,c.place)>1.15)return;
  if(actor.pose!=='idle'){say('Pouse ou levante antes de investigar.');return}
- showPanel(false);dismiss();seen.add(i);hero.direction=c.face;
+ showPanel(false);dismiss();hero.direction=c.face;
+ if(area.id===0)seen.add(i);else visits.add(c);
+ panel.querySelector('small').textContent=area.id===0?'Arquivo de Bleecker Street':area.name+' · '+area.landmark;
  panel.hidden=false;
  panel.querySelector('h2').textContent=c.name;
- panel.querySelector('p').textContent=c.story+(seen.size===3?' As três pistas se encaixam. O endereço oculto é 177A, Bleecker Street.':'');
- $('#score').textContent=seen.size+' / 3';
- c.button.classList.add('done');
+ panel.querySelector('p').textContent=c.story+(area.id===0&&seen.size===3?' As três pistas se encaixam. O endereço oculto é 177A, Bleecker Street.':'');
+ activity(panel,area.id,i);
+ progress();
+ $('footer').querySelectorAll('button')[i].classList.add('done');
 }
 let area=room(0),streetZoom,pending=null,crossing=false;
 const atlas=$('#atlas'),veil=$('#veil');
+const sky=controlSky($,()=>{
+ if(crossing||!actor||menu.disabled||!modes.directing)return false;
+ fx.cancelMark();
+ stop();dismiss();showPanel(false);return true;
+});
+let light,posts=[],surfaces=[];
+const civilians=streetLife($,say);
+const fx=director($,{hero,civilians,prepare(){
+ if(crossing||!actor||menu.disabled||!modes.directing)return false;
+ stop();dismiss();showPanel(false);drag=null;pointers.clear();return true;
+}});
+const modes=gameModes($,{
+ fx,location:()=>area,relocate,
+ halt(){
+  stop();dismiss();showPanel(false);drag=null;pointers.clear();fx.dismiss();
+  for(const dialog of [atlas,$('#sky')])if(dialog.open)dialog.close();
+ },
+ beforeOpen(){
+  if(crossing||!actor||menu.disabled||fx.busy||atlas.open||$('#sky').open)return false;
+  fx.cancelMark();stop();dismiss();showPanel(false);drag=null;pointers.clear();
+  return true;
+ },
+ resume(){
+  describeMode();describePoints();last=0;previous=performance.now();clock.reset(previous);
+  say(!modes.locked?'Abra Bairros para viajar ou Modo para ver suas atividades.':'',3200);
+  cv.focus({preventScroll:true});
+ }
+});
 function cancelTrip(){
  pending?.cancel();pending=null;
 }
 function openAtlas(){
- if(!actor||menu.disabled||crossing)return;
+ if(modes.locked||!actor||menu.disabled||crossing)return;
+ fx.cancelMark();
  stop();dismiss();showPanel(false);say('');
  const stops=$('#stops');
  stops.replaceChildren();
- $('#guide').textContent=area.id>=4?'Volte à rua para seguir a outro bairro.':'Escolha uma rua para ir ao bairro vizinho ou entre no local abaixo.';
- for(const [id,name] of names.entries()){
+ $('#atlas h2').textContent=area.borough||'Manhattan';
+ const ferry=area.links.some(l=>l.transport==='ferry');
+ $('#guide').textContent=interior(area.id)?'Volte à rua para seguir a outro bairro.':
+  ferry?'Escolha a balsa para cruzar o East River ou siga por terra.':'Escolha uma conexão ou entre no local abaixo.';
+ // List direct passages first, followed by the first hop to each remote district.
+ const origin=area.parent??area.id;
+ const paths=new Map([[origin,null]]);
+ for(const [current,first] of paths){
+  const links=room(current).links;
+  if(current===origin&&ferry)links.sort((a,b)=>Number(b.transport==='ferry')-Number(a.transport==='ferry'));
+  for(const link of links){
+   if(!interior(link.id)&&!paths.has(link.id))paths.set(link.id,first||link);
+  }
+ }
+ for(const [id,first] of paths){
+  const index=areas.findIndex(x=>x.id===id);
+  const name=names[index],borough=areas[index].borough||'Manhattan';
   const b=document.createElement('button'),sub=document.createElement('span');
-  const here=area.id%4===id,link=area.links.find(l=>l.id===id);
-  b.disabled=here||!link;
+  const here=(area.parent??area.id)===id,link=area.links.find(l=>l.id===id);
+  b.disabled=here||!link;b.dataset.area=id;
   if(here)b.setAttribute('aria-current','location');
-  sub.textContent=here?'Você está aqui':link?streets[Math.min(id,area.id)]:'';
+  const boat=link?.transport==='ferry';
+  if(boat)b.classList.add('ferry');
+  sub.textContent=here?'Você está aqui':boat?'Balsa · '+link.street:link?.street||('Via '+first.name);
+  if(borough!==(area.borough||'Manhattan'))sub.textContent=borough+' · '+sub.textContent;
   b.append(name,sub);b.onclick=()=>travel(link);stops.append(b);
  }
- const door=area.links.at(-1);
- $('#door').textContent=(area.id>=4?'Voltar para ':'Entrar · ')+door.name;
+ const door=area.links.find(l=>l.icon==='⌂'||l.icon==='↩');
+ $('#door').hidden=!door;
+ if(door){
+ $('#door').textContent=(interior(area.id)?'Voltar para ':'Entrar · ')+door.name;
  $('#door').onclick=()=>travel(door);
- atlas.showModal();
+ }else{
+  $('#door').onclick=null;
+  $('#guide').textContent=area.landmark+' · '+(ferry
+   ? (area.borough?'Escolha o desembarque em Manhattan.':'Pegue a balsa para Brooklyn ou siga por terra.')
+   :'Escolha uma passagem para o bairro vizinho.');
+ }
+ atlas.showModal();stops.scrollTop=0;atlas.scrollTop=0;
 }
 $('#districts').onclick=openAtlas;
 $('#atlas .close').onclick=()=>atlas.close();
 function travel(link){
- if(!link||crossing||menu.disabled)return;
+ if(modes.locked||!link||crossing||menu.disabled)return;
  atlas.close();
  if(!actor.ready||actor.pose!=='idle')return say('Levante ou pouse antes de atravessar.');
  if(!go(link.place,null,true))return;
  pending=prepare(link.id);
- say('A caminho de '+link.name+'…',0);
+ say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
+}
+function describeMode(){
+ $('header small').textContent=(area.base?'Afiliação':area.borough||'Manhattan')+'  /  15 · '+modes.label;
 }
 function describe(){
+ civilians.enter(area,interior(area.id),hero,points());
+ const g=area.geometry;
+ surfaces=g?[...g.floors,...(g.walks||[])]:[street,lane,...pavement];
+ fx.setup(area,surfaces);
+ // Existing masks use narrow, tall silhouettes for street lights.
+ posts=g?g.masks.filter(([x,y,w,h])=>w<=26&&h>=190).map(([x,y,w,h])=>[x,y-h+34,(h-34)/169])
+  :lamps.map(([x,y,k])=>[x,y-169*k,k]);
+ describeMode();
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
- $('footer').hidden=area.id!==0;
+ describePoints();
+}
+function describePoints(){
+ const footer=$('footer'),list=points();
+ footer.hidden=!list.length;
+ footer.replaceChildren($('#score'));
+ if(list.length)progress();
+ list.forEach((c,i)=>{
+  const b=document.createElement('button');b.textContent=c.name;b.title=c.name;
+  b.classList.toggle('done',visited(i));b.onclick=()=>go(c.place,i);footer.append(b);
+ });
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Only preparation can select a starting district directly. During play a
+// crossing still requires walking to the outgoing link and its return point.
+async function relocate(id,scope,moderate,base){
+ if(id===area.id&&!base&&!area.base){
+  chat.room(id,scope,moderate);others=[];return;
+ }
+ const trip=prepare(id),next=trip.next;
+ crossing=true;
+ try{
+  const texture=await trip.ready;
+  if(!texture)throw Error('map');
+  if(base){
+   next.name=base;next.base=true;next.links=[];
+   const c=texture.getContext('2d');
+   c.save();c.fillStyle='#102333';c.fillRect(564,406,408,55);
+   c.strokeStyle='#deb96c';c.strokeRect(564,406,408,55);
+   c.font='bold 22px Georgia';c.textAlign='center';c.fillStyle='#ffe7a6';
+   c.fillText(base,768,442,383);c.restore();
+  }
+  actor.transition('idle');actor.z=0;
+  installRoom(next,texture,interior(id)?[768,818]:next.entry??next.north??spawn,scope,moderate);
+ }catch(error){
+  if(area!==next){useRoom(area.geometry);trip.cancel()}
+  throw Error('map');
+ }finally{crossing=false}
+}
+function installRoom(next,texture,target,scope='free',moderate=modes.moderate){
+ useRoom(next.geometry);
+ if(!target||!allowed(target))throw Error('portal');
+ texture.style.cssText='position:fixed;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform;width:1536px;height:1024px';
+ texture.setAttribute('aria-hidden','true');
+ cv.before(texture);
+ const old=map;map=texture;mapTransform='';release(old);
+ if(interior(next.id)){if(!interior(area.id))streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
+ else if(interior(area.id))camera.z=clamp(streetZoom,min,max);
+ area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
+ actor.animate(false,0);mesh=null;info.hidden=!debug;
+ chat.room(area.id,scope,moderate);others=[];describe();center();draw(performance.now());
+}
 async function arrive(){
  const trip=pending;pending=null;
  const {next}=trip;
@@ -171,43 +311,43 @@ async function arrive(){
   trip.cancel();say('Aproxime-se da passagem.');return;
  }
  stop();drag=null;pointers.clear();
- crossing=true;veil.textContent=next.name;document.body.classList.add('travel');
+ const ferry=link.transport==='ferry';
+ crossing=true;
+ document.body.classList.add('travel');
  document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=true);
  let ok=false;
  try{
-  const [texture]=await Promise.all([trip.ready,pause(210)]);
+  const [texture]=await Promise.all([trip.ready,fx.passage(veil,next,ferry,pause)]);
   if(!texture)throw Error('map');
   const target=next.links.find(l=>l.id===area.id).place;
-  useRoom(next.geometry);
-  if(!allowed(target))throw Error('portal');
-  texture.style.cssText='position:fixed;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform;width:1536px;height:1024px';
-  texture.setAttribute('aria-hidden','true');
-  cv.before(texture);
-  const old=map;map=texture;mapTransform='';release(old);
-  if(next.id>=4){streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
-  else if(area.id>=4)camera.z=clamp(streetZoom,min,max);
-  area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
-  actor.animate(false,0);mesh=null;info.hidden=!debug;
-  chat.room(area.id);others=[];describe();center();draw(performance.now());ok=true;
+  installRoom(next,texture,target);ok=true;
  }catch{
   if(area!==next){useRoom(area.geometry);trip.cancel()}
  }finally{
   document.body.classList.remove('travel');
   document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=false);
-  crossing=false;previous=performance.now();clock.reset(previous);cv.focus({preventScroll:true});
+  crossing=false;last=0;previous=performance.now();clock.reset(previous);cv.focus({preventScroll:true});
   say(ok?'':'Falha na travessia. Abra Bairros para tentar de novo.',4500);
+  if(ok)fx.arrival();
  }
 }
 function drawLinks(z){
  for(const link of area.links){
   const [x,y]=screen(link.place);
   ctx.save();ctx.translate(x,y);ctx.scale(1/z,1/z);
-  ctx.strokeStyle='#94eed9';ctx.lineWidth=1.8;
+  const ferry=link.transport==='ferry';
+  ctx.strokeStyle=ferry?'#9cdeff':'#94eed9';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.ellipse(0,0,17,8,0,0,Math.PI*2);ctx.stroke();
   if(dist(link.place,hero.pos)>1){
-   circle(0,-24,15,'#0a2227ee');ctx.stroke();
-   ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#b4ffea';
+   circle(0,-24,15,ferry?'#082d4a':'#0a2227ee');ctx.stroke();
+   ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle=ferry?'#d3f3ff':'#b4ffea';
    ctx.fillText(link.icon,0,-18);
+   if(ferry){
+    ctx.font='600 12px system-ui';
+    const width=link.labelWidth??=Math.ceil(ctx.measureText(link.name).width)+16;
+    ctx.fillStyle='#082d4a';ctx.fillRect(-width/2,-60,width,20);
+    ctx.fillStyle='#e6f8ff';ctx.fillText(link.name,0,-46);
+   }
   }
   ctx.restore();
  }
@@ -224,7 +364,7 @@ function maskRoom(){
 }
 
 function go(p,i=null,portal=false){
- if(!actor||menu.disabled||crossing)return;
+ if(!actor||menu.disabled||crossing||modes.paused)return;
  if(pending){stop();say('')}
  if(i!==null&&actor.pose==='hover'){say('Pouse antes de investigar.');return}
  if(innerWidth<650)showPanel(false);
@@ -236,10 +376,6 @@ function go(p,i=null,portal=false){
  if(portal ? !hero.route.length : !hero.go(p)){hero.route=[];say('Passagem bloqueada');return}
  routeStart=start;task=i;follow(true);cv.focus({preventScroll:true});return true;
 }
-clues.forEach((c,i)=>{
- const b=document.createElement('button');c.button=b;
- b.textContent=c.name;b.onclick=()=>go(c.place,i);$('footer').append(b);
-});
 $('#plus').onclick=()=>zoom(1.22);
 $('#minus').onclick=()=>zoom(1/1.22);
 $('#follow').onclick=center;
@@ -269,10 +405,16 @@ cv.onpointerup=e=>{
  pointers.delete(e.pointerId);
  if(drag&&!drag.pan){
   const p=inverse(point(e));
-  const exit=area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21});
+  if(fx.place(p)){drag=null;return}
+  const exit=!modes.locked&&area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21})
+   ||!modes.locked&&area.links.find(l=>{
+    if(!l.labelWidth||dist(l.place,hero.pos)<=1)return false;
+    const [x,y]=screen(l.place);
+    return Math.abs((x-p[0])*camera.z)<=l.labelWidth/2&&Math.abs((y-p[1])*camera.z-50)<=10;
+   });
   if(exit){travel(exit);drag=null;return}
-  const idx=area.id!==0?-1:clues.findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
-  if(idx>=0)go(clues[idx].place,idx);
+  const idx=points().findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
+  if(idx>=0)go(points()[idx].place,idx);
   else go(pick(p));
  }
  if(!pointers.size)drag=null;
@@ -280,7 +422,10 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(crossing||atlas.open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(crossing||modes.busy||!modes.running||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='KeyG'){modes.open();return}
+ if(e.code==='KeyF'){if(modes.directing)fx.open();return}
+ if(modes.paused)return;
  if(e.code==='KeyM'){openAtlas();return}
  if(controls.includes(e.code)){
   if(pending){stop();say('')}
@@ -289,11 +434,11 @@ addEventListener('keydown',e=>{
   updateMotion(performance.now());
   keys.add(e.code);routeStart=null;routeTime='';hero.route=[];dismiss();follow(true);task=null;
  }else if(e.code==='KeyE'){
-  const exit=area.links.find(l=>dist(hero.pos,l.place)<.65);
+  const exit=!modes.locked&&area.links.find(l=>dist(hero.pos,l.place)<.65);
   if(exit){travel(exit);return}
-  const i=area.id!==0?-1:clues.findIndex(c=>dist(hero.pos,c.place)<=1.15);
+  const i=points().findIndex(c=>dist(hero.pos,c.place)<=1.15);
   if(i>=0)examine(i);else say('Aproxime-se da passagem ou abra Bairros.');
- }else if(e.code==='Escape'){stop();dismiss();showPanel(false);say('')}
+ }else if(e.code==='Escape'){fx.cancelMark();stop();dismiss();showPanel(false);say('')}
 });
 addEventListener('keyup',e=>{
  if(keys.has(e.code)){updateMotion(performance.now());keys.delete(e.code)}
@@ -338,10 +483,11 @@ masks.push({x:414,y:494,w:33,points:[[385,493],[401,462],[403,361],[396,317],[43
 function drawHero(t,person=actor,body=hero,local=true){
  const [x,y]=screen(body.pos),xyz=world(body.pos,height(body.pos)+person.z);
  const [u,v]=project(xyz),size=person.model.meters*ppm*C;
+ castShadow(ctx,light,x,y,size,person.z);
  ctx.fillStyle=person.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
- sprite(ctx,person,body.direction,u,v,size,t);
+ sprite(ctx,person,body.direction,u,v-fx.lift(),size,t);
  if(local&&!studio.hidden&&!menu.disabled){
   preview.clearRect(0,0,432,328);
   const lying=['lie','lie_idle','get_up'].includes(person.pose);
@@ -351,6 +497,19 @@ function drawHero(t,person=actor,body=hero,local=true){
   const label=person.pose==='hover'||person.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
  }
+ occlude(body,x,y,size);
+}
+function drawCivilian(t,n){
+ const [x,y]=screen(n.pos),size=n.profile.meters*ppm*C;
+ const [u,v]=view([x,y]),margin=size*camera.z;
+ if(u < -margin||v < -margin||u>innerWidth+margin||v>innerHeight+margin*1.7)return;
+ castShadow(ctx,light,x,y,size);
+ ctx.fillStyle='#1d0c1b75';ctx.beginPath();
+ ctx.ellipse(x,y,size*.26,size*.078,0,0,Math.PI*2);ctx.fill();
+ paintPerson(ctx,n,x,y,size,t,light.reduced);
+ occlude(n,x,y,size);
+}
+function occlude(body,x,y,size){
  for(const m of roomMasks??masks){
   if(body.pos[1]>=m.y||Math.abs(x-m.x)>m.w+size||y<m.y-(m.h??230))continue;
   ctx.save();polygon(m.points);ctx.clip();
@@ -361,11 +520,16 @@ function drawHero(t,person=actor,body=hero,local=true){
 }
 function draw(t){
  const z=camera.z;
+ [shakeX,shakeY]=fx.tremor();
+ light=sky(t/1000,interior(area.id));
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
  ctx.save();ctx.translate(...view([0,0]));ctx.scale(z,z);
  const [ox,oy]=view([0,0]);
  const transform='translate3d('+ox+'px,'+oy+'px,0) scale('+z+')';
  if(transform!==mapTransform){map.style.transform=transform;mapTransform=transform}
+ groundLight(ctx,light,area,surfaces);
+ civilians.water(ctx,light);
+ fx.under(ctx,map,camera);
  if(debug){
   if(!mesh){
    mesh=document.createElement('canvas');mesh.width=1536;mesh.height=1024;
@@ -384,19 +548,26 @@ function draw(t){
   ctx.setLineDash([4/z,6/z]);ctx.lineWidth=2/z;ctx.strokeStyle='#ffe4aabf';ctx.stroke();
   circle(...screen(hero.route.at(-1)),5/z,'#ffdf9d');ctx.restore();
  }
- drawLinks(z);
+ if(!fx.presenting&&!modes.locked)drawLinks(z);
  let here=false;
- for(const peer of others){
+ const crowd=civilians.list.length?[...others,...civilians.list].sort((a,b)=>a.pos[1]-b.pos[1]):others;
+ for(const peer of crowd){
   if(!here&&peer.pos[1]>hero.pos[1]){drawHero(t);here=true}
-  drawHero(t,peer.actor,peer,false);
+  if(peer.profile)drawCivilian(t,peer);
+  else drawHero(t,peer.actor,peer,false);
  }
  if(!here)drawHero(t);
- if(area.id===0)clues.forEach(({pin},i)=>{
+ lighting(ctx,light,1536,1024,posts);
+ fx.over(ctx);
+ ctx.save();ctx.setTransform(ratio,0,0,ratio,0,0);
+ weather(ctx,light,innerWidth,innerHeight);
+ ctx.restore();
+ if(!fx.presenting)points().forEach(({pin},i)=>{
   ctx.save();ctx.translate(...pin);ctx.scale(1/z,1/z);
   ctx.translate(0,Math.sin(t*.002+i)*2);
-  const color=seen.has(i)?'#92edd2':'#ffda92';
+  const color=visited(i)?'#92edd2':'#ffda92';
   circle(0,0,15,'#15121dea');ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke();
-  ctx.fillStyle=color;ctx.font='bold 16px Georgia';ctx.textAlign='center';ctx.fillText(seen.has(i)?'✓':i+1,0,5);
+  ctx.fillStyle=color;ctx.font='bold 16px Georgia';ctx.textAlign='center';ctx.fillText(visited(i)?'✓':i+1,0,5);
   ctx.restore();
  });
  ctx.restore();
@@ -423,13 +594,16 @@ function updateMotion(now){
 }
 function frame(t){
  requestAnimationFrame(frame);
- if(document.hidden||crossing)return;
+ if(document.hidden||crossing||!modes.running)return;
  const now=performance.now();
  const dt=last?(now-last)/1000:0;
  last=now;
  const active=chat.active()||actor.busy||hero.moving||hero.route.length||keys.size||pointers.size;
- updateMotion(now);
+ if(!modes.paused)updateMotion(now);else{previous=now;clock.reset(now)}
+ if(crossing)return;
+ fx.advance(dt);
  others=chat.step(hero,actor,now,dt);
+ if(!modes.paused)civilians.advance(dt,hero,actor,others,light,fx.danger);
  const oldX=camera.x,oldY=camera.y;
  if(camera.follow){
   const [u,v]=screen(hero.pos),alpha=1-Math.exp(-dt*8);
@@ -438,11 +612,12 @@ function frame(t){
  }
  // Keep the camera responsive while limiting stationary map repaints.
  const settling=Math.abs(camera.x-oldX)+Math.abs(camera.y-oldY)>.05;
- if(active||settling||now-paint>=80){draw(t);paint=now}
+ if(active||settling||now-paint>=(fx.active?32:civilians.list.some(n=>n.moving)?40:80)){draw(t);paint=now}
 }
 alignGardenPavement();
 resize();center();
 Promise.all([map.decode(),switchModel()]).then(()=>{
- build();describe();say('Escolha uma pista ou abra Bairros para viajar.',3600);
- cv.focus();requestAnimationFrame(frame);
-}).catch(()=>say('Não foi possível carregar o mapa. Reabra o laboratório.',0));
+ build();describe();draw(performance.now());say('');
+ $('#modeButton').disabled=false;
+ modes.open();requestAnimationFrame(frame);
+}).catch(()=>say('Não foi possível carregar o mapa. Reabra o Mundo de Batalha.',0));

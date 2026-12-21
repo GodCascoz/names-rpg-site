@@ -1,4 +1,5 @@
-import {connect} from '../v5/link.js';
+import {movable} from '../v6/drag.js';
+import {connect} from '../v5/link.js?v=15.0';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
 let current;
@@ -7,9 +8,9 @@ async function grant(client, uid) {
   if (!uid || client.previewBeta) return null;
   const timer = AbortSignal.timeout(8000);
   try {
-    const {data, error} = await client.rpc('ny_lab_v1').abortSignal(timer);
-    if (error || client.previewBeta || data?.version !== 1 || data.uid !== uid ||
-        data.access !== 'omega' || !Number.isInteger(data.ttl) ||
+    const {data, error} = await client.rpc('ny_lab_access_v15').abortSignal(timer);
+    if (error || client.previewBeta || data?.version !== 15 || data.uid !== uid ||
+        !['admin','alpha','sigma','player'].includes(data.access) || !Number.isInteger(data.ttl) ||
         data.ttl < 1 || data.ttl > 60 || typeof data.briefing !== 'string' ||
         !data.briefing.trim() || data.briefing.length > 720) return null;
     return data;
@@ -17,7 +18,8 @@ async function grant(client, uid) {
 }
 
 export async function attach(nav, client, uid) {
-  if (!nav?.isConnected || !await grant(client, uid) || !nav.isConnected ||
+  const initial=await grant(client,uid);
+  if (!initial || !nav?.isConnected ||
       nav.querySelector('[data-ny-lab]')) return;
   const trigger = document.createElement('button');
   trigger.type = 'button';
@@ -28,26 +30,33 @@ export async function attach(nav, client, uid) {
   icon.className = 'records-nav-icon';
   icon.setAttribute('aria-hidden','true');
   icon.textContent = '◎';
-  trigger.append(icon, 'Engine Lab');
+  trigger.append(icon, 'Jogar');
   nav.append(trigger);
   trigger.onclick = () => open(trigger, client, uid);
+  if(initial.access!=='admin')return;
+  for(const [mode,title] of [['world','World Editor'],['avatar','Fábrica de Avatares']]){
+    const edit=document.createElement('button');
+    edit.textContent=title;edit.type='button';edit.setAttribute('aria-haspopup','dialog');
+    edit.onclick=()=>open(edit,client,uid,mode);nav.append(edit);
+  }
 }
 
-function open(trigger, client, uid) {
+function open(trigger, client, uid, mode) {
   if (current || !trigger.isConnected || client.previewBeta) return;
   const dialog = document.createElement('dialog');
   dialog.id = ID;
-  dialog.setAttribute('aria-label', "MARVEL'S NEW YORK — ENGINE LAB");
+  dialog.setAttribute('aria-label', "Mundo de Batalha · Nova York");
   dialog.setAttribute('data-lenis-prevent','');
   dialog.style.cssText = 'padding:0;border:1px solid #b9a777;background:#061519;color:#f3ecdc;width:min(1440px,95vw);max-width:95vw;max-height:94dvh;overflow:auto;margin:auto;box-shadow:0 0 0 100vmax #01070be6';
   const header = document.createElement('div');
   header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;font:600 12px system-ui;letter-spacing:.14em';
   const label = document.createElement('span');
-  label.textContent = 'N.A.M.E.S.  ·  ENGINE LAB';
+  label.textContent = 'N.A.M.E.S.  ·  MUNDO DE BATALHA';
   const exit = document.createElement('button');
   exit.type='button';
   exit.textContent='Fechar ×';
   exit.style.cssText='white-space:nowrap;font:600 14px system-ui;background:transparent;border:1px solid #60847c;padding:9px 15px;color:inherit;cursor:pointer';
+  if(mode)label.textContent='Ω  /  ESTÚDIO DE CRIAÇÃO';
   header.append(label,exit);
   const content = document.createElement('div');
   const status = document.createElement('p');
@@ -61,6 +70,7 @@ function open(trigger, client, uid) {
   current = dialog;
   const life = new AbortController();
   const options = {signal:life.signal};
+  movable(dialog,header,life.signal);
   let disconnect,subscription, refresh, expiry, sequence=0, rendered;
   const observer = new MutationObserver(() => {
     if (!trigger.isConnected || !dialog.isConnected) close();
@@ -98,9 +108,9 @@ function open(trigger, client, uid) {
     const start = performance.now();
     const data = await grant(client,uid);
     if (ticket !== sequence) return;
-    if (!data) return denied();
+    if (!data || (mode && data.access!=='admin')) return denied();
     try {
-      const {surface} = await import('./surface.js?v=5.0');
+      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=15.0');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
@@ -110,9 +120,15 @@ function open(trigger, client, uid) {
       const key = JSON.stringify([data.access,data.briefing]);
       if (rendered !== key) {
         disconnect?.();
-        const frame=surface();
-        disconnect=connect(frame,client);
-        content.replaceChildren(frame);
+        if(mode){
+          const host=document.createElement('div');
+          content.replaceChildren(host);
+          disconnect=ui.mount(host,mode,uid);
+        }else{
+          const frame=ui.surface();
+          disconnect=connect(frame,client,data.access);
+          content.replaceChildren(frame);
+        }
         rendered = key;
       }
       if (remaining > 30000) refresh=setTimeout(check,30000);

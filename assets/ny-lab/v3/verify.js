@@ -1,5 +1,5 @@
 import {createRecordsClient,isDiscord} from '../../supabase-client-CC04ShdM.js';
-import {attach} from './entry.js?v=5.0';
+import {attach} from './entry.js?v=15.0';
 
 const login = document.querySelector('#login');
 const status = document.querySelector('#status');
@@ -7,6 +7,7 @@ const nav = document.querySelector('nav');
 const client = createRecordsClient();
 let serial = 0;
 let checking = false;
+let launch = location.hash === '#jogar';
 async function verify() {
   if (document.querySelector('#names-ny-lab-v3') || checking) return;
   checking = true;
@@ -20,7 +21,7 @@ async function verify() {
     if (error) throw error;
     if (!session || !isDiscord(session)) {
       login.hidden = false;
-      status.textContent = 'Acesso exclusivo ao Rank Ômega. Entre pelo site oficial na nova aba e volte aqui para abrir o laboratório.';
+      status.textContent = 'Entre pelo site oficial na nova aba e volte aqui para abrir o Mundo de Batalha.';
       return;
     }
     const {data:{user},error:invalid} = await client.auth.getUser();
@@ -29,8 +30,13 @@ async function verify() {
     await attach(nav,client,user.id);
     if (id !== serial) {nav.replaceChildren(login);return;}
     status.textContent = nav.querySelector('[data-ny-lab]')
-      ? 'Rank Ômega confirmado. Explore Greenwich Village, SoHo, Tribeca e Financial District.'
-      : 'O servidor não liberou a entrada. Confira o Rank Ômega e tente novamente.';
+      ? 'Acesso confirmado. Selecione Jogar para abrir o menu de modos.'
+      : 'Acesso antecipado exclusivo para Ômega, Alfa e Sigma. Verifique sua conta e a conexão.';
+    const play = nav.querySelector('[data-ny-lab]');
+    if (play && launch && !document.hidden) {
+      launch = false;
+      play.click();
+    }
   } catch {
     login.hidden = false;
     status.textContent = 'Não foi possível confirmar a sessão. Entre novamente pelo site ou verifique sua conexão.';

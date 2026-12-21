@@ -1,15 +1,25 @@
 // Lives in the authenticated parent. Only this broker has the Discord session.
 // Private motion topics bind sender identity to RLS, not to packet fields.
-export function connect(frame,client){
+export function connect(frame,client,role){
  const {port1:port,port2}=new MessageChannel();
  const ticket=crypto.randomUUID();
- const test=new URLSearchParams(location.search).get('ensaio');
- const prefix=/^[a-f0-9]{32}$/.test(test)?'t'+test+'-':'';
+ const {port1:control,port2:remote}=new MessageChannel();
+ // A distinct port carries only the fixed director RPC, never credentials.
+ control.onmessage=async({data:m})=>{
+  if(closed||!Number.isSafeInteger(m?.seq))return;
+  let result;
+  try{
+   const {data,error}=await client.rpc('ny_lab_direct_v15',{op:m.op,item:m.item||{}})
+    .abortSignal(AbortSignal.timeout(8500));
+   if(!error)result=data;
+  }catch{}
+  if(!closed)control.postMessage({seq:m.seq,result:result||{error:'denied'}});
+ };
  let current,closed=false,retry,backoff=900;
- const emit=(type,data)=>{if(!closed)port.postMessage({type,data,area:current?.area})};
+ const emit=(type,data)=>{if(!closed)port.postMessage({type,data,area:current?.area,scope:current?.scope})};
  const valid=s=>!closed&&s===current&&s.alive;
  async function call(s,op,item={}){
-  const {data,error}=await client.rpc('ny_lab_social_v5',{op,ticket,place:prefix+s.area,item})
+  const {data,error}=await client.rpc('ny_lab_social_v15',{op,ticket,place:s.scope+':'+s.area,item})
     .abortSignal(AbortSignal.timeout(8500));
   if(error||!data)throw Error(error?.code||'network');
   return data;
@@ -24,7 +34,10 @@ export function connect(frame,client){
  function failed(s,err){
   if(!valid(s))return;
   drop(s);emit('status',err?.message==='limit'?'Limite de sessões':'Reconectando…');
-  retry=setTimeout(()=>{if(!closed&&s===current)start(s.area)},backoff);
+  if(err?.message==='42501'){
+   emit('status','Conversa indisponível');return;
+  }
+  retry=setTimeout(()=>{if(!closed&&s===current)start(s.area,s.scope)},backoff);
   backoff=Math.min(15000,backoff*2);
  }
  function subscribe(s,key,channel,onReady){
@@ -66,9 +79,9 @@ export function connect(frame,client){
    if(s.ready)emit('status','Online · '+s.count);
   }catch(e){failed(s,e)}
  }
- async function start(area){
+ async function start(area,scope){
   clearTimeout(retry);drop(current);
-  const s=current={area,alive:true,pending:[],channels:new Map(),serial:0,count:1,topic:'ny5:'+prefix+area};
+  const s=current={area,scope,alive:true,pending:[],channels:new Map(),serial:0,count:1,topic:'ny15:'+scope+':'+area};
   emit('status','Conectando…');
   try{
    const joined=await call(s,'join');
@@ -77,7 +90,13 @@ export function connect(frame,client){
    s.me=joined.me;
    const ch=s.room=client.channel(s.topic,{config:{private:true,presence:{key:s.me}}})
     .on('presence',{event:'sync'},()=>refresh(s))
-    .on('broadcast',{event:'social'},({payload})=>{if(valid(s)){if(s.ready)emit('event',payload);else s.pending.push(payload)}});
+    .on('broadcast',{event:'social'},async({payload})=>{
+     if(!valid(s)||!Number.isSafeInteger(payload?.id))return;
+     try{
+      const msg=await call(s,'read',{id:payload.id});
+      if(valid(s)){if(s.ready)emit('event',msg);else s.pending.push(msg)}
+     }catch(err){failed(s,err)}
+    });
    subscribe(s,'room',ch,async()=>{
     if(await ch.track({peer:s.me})!=='ok')throw Error('presence');
     if(!valid(s))return;
@@ -95,12 +114,13 @@ export function connect(frame,client){
  }
  port.onmessage=async({data:m})=>{
   if(closed||!m)return;
-  if(m.type==='room'&&Number.isInteger(m.area)&&m.area>=0&&m.area<8){
-   if(m.area!==current?.area)start(m.area);
+  if(m.type==='room'&&Number.isInteger(m.area)&&m.area>=0&&m.area<25){
+   if(!/^(free|(session|team):[a-f0-9-]{36})$/.test(m.scope))return;
+   if(m.area!==current?.area||m.scope!==current.scope||!current.alive)start(m.area,m.scope);
    return;
   }
   const s=current;
-  if(!s||!valid(s)||!s.ready||s.area!==m.area)return;
+  if(!s||!valid(s)||!s.ready||s.area!==m.area||s.scope!==m.scope)return;
   if(m.type==='motion'){
    const now=performance.now();
    if(s.count<2||now-(s.last??-Infinity)<Math.max(245,1000*s.count*s.count/60))return;
@@ -116,10 +136,13 @@ export function connect(frame,client){
   }catch(e){failed(s,e)}finally{s.busy=false}
  };
  frame.addEventListener('load',()=>{
-  if(!closed)frame.contentWindow.postMessage('ny5:port','*',[port2]);
+  if(!closed){
+   frame.contentWindow.postMessage('ny5:port','*',[port2]);
+   frame.contentWindow.postMessage({type:'ny15:control',role},'*',[remote]);
+  }
  },{once:true});
  return ()=>{
-  closed=true;clearTimeout(retry);port.close();drop(current);
+  closed=true;clearTimeout(retry);port.close();control.close();drop(current);
   if(current)call(current,'leave').catch(()=>{});
  };
 }

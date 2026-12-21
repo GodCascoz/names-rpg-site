@@ -1,10 +1,12 @@
+import {modeStyles,modeMarkup} from '../v15/view.js';
+import {styles,markup} from '../v13/view.js';
 export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
- frame.title='Lower Manhattan · Fase 5';
+ frame.title='Nova York · Fase 15';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=5.0',import.meta.url);
+ const src=new URL('./game.js?v=15.0',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -22,6 +24,7 @@ export function surface(){
  footer{bottom:14px;left:50%;transform:translateX(-50%);padding:5px 13px;border-radius:32px;display:flex;align-items:center;gap:7px;max-width:96vw}
  footer button{background:none;border:0;white-space:nowrap;font:600 13px system-ui;border-radius:18px;height:36px;padding:0 13px}
  footer button.done{color:#87e9c9}footer button.done:hover{color:#15121d}
+ footer button{min-width:0;overflow:hidden;text-overflow:ellipsis}
  #score{font:13px Georgia;color:#f5c580;white-space:nowrap}
  aside,#helpbox{bottom:78px;left:50%;transform:translateX(-50%);width:min(92vw,440px);padding:16px 48px 16px 20px;border-radius:10px}
  aside button,#helpbox button{position:absolute;top:5px;right:5px;background:none;border:0}
@@ -61,12 +64,24 @@ export function surface(){
  #atlas h2{font-size:27px}
  #atlas .close{float:right;justify-content:center}
  #stops{display:grid;gap:8px;position:relative;margin:19px 0;padding-left:29px;background:linear-gradient(#bd9956,#bd9956) 9px center/2px calc(100% - 38px) no-repeat}
+ #stops{max-height:44dvh;overflow-y:auto;overscroll-behavior:contain;padding-right:5px}
+ #stops button span{max-width:52%;text-align:right}
+ #atlas #door[hidden]{display:none}
  #stops button{position:relative}
  #stops button::before{content:"";border:2px solid #edcc87;border-radius:50%;width:10px;height:10px;background:#151321;position:absolute;left:-27px;top:calc(50% - 7px)}
  #stops [aria-current]::before{background:#96f1dc}
+ #stops button.ferry{background:#102d43;color:#def6ff;border-color:#609ebc;align-items:center}
+ #stops button.ferry::before{background:#9cdeff;border-color:#102d43;box-shadow:0 0 0 1px #9cdeff}
+ #stops button.ferry span{color:#b3e6ff}
+ #stops button.ferry:is(:hover,:focus-visible){background:#194868}
  #door{width:100%}
  #veil{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#100f1b;color:#ffe6b6;pointer-events:none;opacity:0;transition:opacity .19s;font:26px Georgia}
  body.travel #veil{opacity:1;pointer-events:auto}
+ #veil.ferry{background:radial-gradient(ellipse at bottom,#164059,#091320 76%);padding:20px;color:#edfbff}
+ #veil.ferry::before{content:"Balsa · East River";color:#9cdeff;font:600 12px system-ui;text-transform:uppercase;letter-spacing:.2em;margin-bottom:12px}
+ #veil.ferry::after{content:"";background:#9cdeff;height:2px;margin:20px auto 0;width:min(235px,65vw);transform-origin:left}
+ @media(prefers-reduced-motion:no-preference){body.travel #veil.ferry::after{animation:sailing .85s ease-out both}}
+ @keyframes sailing{from{transform:scaleX(0)}to{transform:scaleX(1)}}
  @media(max-height:490px){#districts{bottom:65px;right:8px}#atlas{padding:10px 18px}#stops{margin:7px 0;gap:3px}}
  @media(max-width:370px){footer button{padding:0 4px}#atlas button{font-size:12px;padding:6px}}
  @media(prefers-reduced-motion:reduce){#veil{transition:none}}
@@ -93,10 +108,50 @@ export function surface(){
  @media(max-width:590px){#chatButton,#conversation{left:7px}#connection{font-size:11px}#conversation{bottom:64px}.ny-line{font-size:13px}}
  @media(max-height:460px){#balloons{top:59px;max-height:41dvh}#chatButton{bottom:63px}#conversation{bottom:8px}}
  @media(prefers-reduced-motion:reduce){.ny-slot{animation:none}}
+ #sky{position:fixed;inset:0 12px 0 auto;margin:auto 0;width:min(302px,94vw);max-height:94dvh;overflow:auto;padding:18px;border-radius:16px;color:#ffefce;border:1px solid #aa8755;background:#131320f7;box-shadow:0 14px 50px #0007}
+ #sky fieldset{margin:14px 0 0;border:1px solid #705c48;border-radius:10px;padding:0 10px 10px;min-width:0}
+ #sky legend{color:#ffc986;padding:0 6px;font:18px Georgia}
+ #sky #rotateCast{width:100%;height:34px}
+ #sky #portraits{width:100%;height:auto;background:linear-gradient(110deg,#333044,#231e2f);border-radius:8px;cursor:default;touch-action:pan-y}
+ #sky::backdrop{background:transparent}
+ #sky label{display:block;margin:10px 0;font-size:13px}
+ #sky select,#sky input[type=range]{display:block;width:100%;margin:5px 0 0}
+ #sky select,#sky button{border:1px solid #987651;border-radius:8px;padding:7px;font:600 14px system-ui;background:#292331;color:#fff0d0}
+ #sky button:hover,#sky button:focus-visible{background:#ffdc9b;color:#171122}
+ #sky input{accent-color:#f6be72;vertical-align:middle}
+ #sky label:has(:disabled){opacity:.58}
+ #sky output{float:right;color:#f4c990}
+ #sky form{display:flex;justify-content:space-between;margin-top:14px}
+ #sky p{font:12px/1.4 system-ui;color:#ded0bc}
+ @media(max-width:540px){#sky{inset:auto 0 6px;margin:0 auto;max-height:65dvh;padding:12px 16px}#sky label{margin:6px 0}}
+ @media(max-height:580px){nav{grid-template-columns:repeat(3,1fr)}}
+ ${styles}
+ ${modeStyles}
  </style></head><body>
- <canvas tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
- <header><small>Lower Manhattan &nbsp; / &nbsp; 05</small><h1>Greenwich Village</h1></header>
- <nav aria-label="Câmera e controles"><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="help" title="Como jogar">?</button></nav>
+ <canvas id="gameView" tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
+ <header><small>Manhattan &nbsp; / &nbsp; 15</small><h1>Greenwich Village</h1></header>
+ <nav aria-label="Câmera e controles"><button id="modeButton" title="Modo de jogo (G)" aria-label="Modo de jogo" aria-haspopup="dialog" disabled>Modo</button><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="skyButton" aria-label="Ambiente" aria-haspopup="dialog" title="Ambiente">☀︎</button><button id="fxButton" title="Efeitos de cena (F)" aria-label="Efeitos de cena" aria-haspopup="dialog" aria-pressed="false">VFX</button><button id="help" title="Como jogar">?</button></nav>
+ <dialog id="sky" aria-labelledby="skyTitle">
+ <small id="skyStatus"></small><h2 id="skyTitle">Ambiente</h2>
+ <p>Ajustes locais para os espaços ao ar livre. O ciclo automático dura 3 min e 30 s.</p>
+ <label>Período<select id="period"></select></label>
+ <label>Clima<select id="climate"></select></label>
+ <label><output id="powerLabel" for="power"></output>Intensidade<input type="range" min="0" max="100" step="5" id="power"></label>
+ <label><input type="checkbox" id="life"> Aves, vaga-lumes e estrelas</label>
+ <label><input type="checkbox" id="still"> Reduzir movimento</label>
+ <label><input type="checkbox" id="thunder"> Som de trovão</label>
+ <p id="audioNote" role="status"></p>
+ <fieldset><legend>Civis</legend>
+ <label>Pedestres por bairro<select id="residents"><option value="0">Desativados</option><option value="3">3 · Poucos</option><option value="5" selected>5 · Normal</option><option value="8">8 · Todos</option></select></label>
+ <button id="rotateCast" type="button">Alternar moradores</button>
+ <label>Ameaça simulada<select id="risk"><option value="0">Apenas ações visíveis</option><option value="1">Urbana</option><option value="2">Continental</option><option value="3">Planetária</option><option value="4">Cósmica</option><option value="5">Multiversal</option></select></label>
+ <label><input type="checkbox" id="evacuate"> Simular perigo por destruição</label>
+ <p>Simulação local em áreas externas. Não altera fichas nem danifica o mapa.</p>
+ <label>Galeria de moradores<select id="portrait"></select></label>
+ <canvas id="portraits" width="600" height="300" aria-label="Vistas de frente, costas e perfil"></canvas>
+ </fieldset>
+ <form method="dialog"><button type="button" id="resetSky">Restaurar</button><button>Fechar</button></form>
+ </dialog>
  <section id="avatars" aria-label="Avatar Engine">
  <select id="model" aria-label="Personagem" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
  <button id="toggle" aria-expanded="false" aria-controls="studio">Ações ＋</button>
@@ -113,12 +168,12 @@ export function surface(){
  </div></div></section>
  <div id="msg" role="status">Carregando Greenwich Village…</div>
  <aside hidden><small>Arquivo de Bleecker Street</small><h2></h2><p></p><button aria-label="Fechar relato">×</button></aside>
- <div id="helpbox" hidden><h2>Explorar Manhattan</h2><p>Em Bairros (M), escolha uma conexão ou um interior. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha.</p><button aria-label="Fechar ajuda">×</button></div>
+ <div id="helpbox" hidden><h2>Explorar Nova York</h2><p>Em Modo (G), entre no Modo Livre ou abra Convites. Sessão aparece para inscritos no início. Equipe abre a base da afiliação após nove convites ou ao aceitar um convite. Em Bairros (M), escolha uma conexão ou um interior. Para ir a Greenpoint, pegue a balsa no Financial District ou em Midtown. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha. Mestres autorizados podem usar Ambiente e VFX (F) para prévias locais. O Painel do Mestre controla a cena compartilhada. Esc cancela a marcação ou encerra a cinemática.</p><button aria-label="Fechar ajuda">×</button></div>
  <div id="info" hidden></div><footer><span id="score">0 / 3</span></footer>
  <button id="districts" aria-haspopup="dialog">Bairros</button>
  <dialog id="atlas" aria-label="Mapa de Nova York">
  <button class="close" aria-label="Fechar mapa">×</button>
- <small>Nova York &nbsp; / &nbsp; 05</small><h2>Lower Manhattan</h2>
+ <small>Nova York &nbsp; / &nbsp; 15</small><h2>Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
  <div id="balloons" aria-live="polite"></div>
@@ -132,6 +187,8 @@ export function surface(){
  <span id="length">0 / 200</span></div>
  <div><input id="words" placeholder="Mensagem para a sala" aria-label="Mensagem" autocomplete="off" maxlength="400"><button id="submitChat" disabled>Enviar</button></div>
  </div></section>
+ ${markup}
+ ${modeMarkup}
  <div id="veil" role="status"></div>
  <script type="module" src="${src.href}"></script></body></html>`;
  return frame;
