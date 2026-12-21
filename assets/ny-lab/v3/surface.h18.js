@@ -1,13 +1,14 @@
 import {modeStyles,modeMarkup} from '../v15/view.js';
-import {styles,markup} from '../v13/view.js';
-import {characterMarkup,characterStyles} from '../v16/view.h18.js';
+import {styles,markup} from '../v13/view.h18.js?rev=84d0e7d';
+import {characterMarkup,characterStyles} from '../v16/view.h18.js?rev=84d0e7d';
+import {dock,dockStyles} from '../v18/dock.h18.js?rev=84d0e7d';
 export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
  frame.title='Nova York · Homologação 18';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.h18.js',import.meta.url);
+ const src=new URL('./game.h18.js?rev=84d0e7d',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -129,22 +130,26 @@ export function surface(){
  ${styles}
  ${modeStyles}
  ${characterStyles}
+ ${dockStyles}
  </style></head><body>
  <canvas id="gameView" tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
  <header><small>Manhattan &nbsp; / &nbsp; 17</small><h1>Greenwich Village</h1></header>
  <nav aria-label="Câmera e controles"><button id="modeButton" title="Modo de jogo (G)" aria-label="Modo de jogo" aria-haspopup="dialog" disabled>Modo</button><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="skyButton" aria-label="Ambiente" aria-haspopup="dialog" title="Ambiente">☀︎</button><button id="fxButton" title="Efeitos de cena (F)" aria-label="Efeitos de cena" aria-haspopup="dialog" aria-pressed="false">VFX</button><button id="help" title="Como jogar">?</button></nav>
  <dialog id="sky" aria-labelledby="skyTitle">
  <small id="skyStatus"></small><h2 id="skyTitle">Ambiente</h2>
- <p>Ajustes locais para os espaços ao ar livre. O ciclo automático dura 3 min e 30 s.</p>
+ <p>Prévia ao ar livre. Compartilhe apenas o período, clima e intensidade. Som e movimento são individuais.</p>
  <label>Período<select id="period"></select></label>
  <label>Clima<select id="climate"></select></label>
  <label><output id="powerLabel" for="power"></output>Intensidade<input type="range" min="0" max="100" step="5" id="power"></label>
+ <p id="roomWeather" role="status">Clima local</p>
+ <button type="button" id="publishSky">Aplicar à sala</button>
+ <button type="button" id="releaseSky" disabled>Retirar da sala</button>
  <label><input type="checkbox" id="life"> Aves, vaga-lumes e estrelas</label>
  <label><input type="checkbox" id="still"> Reduzir movimento</label>
  <label><input type="checkbox" id="thunder"> Som de trovão</label>
  <p id="audioNote" role="status"></p>
  <fieldset><legend>Civis</legend>
- <label>Pedestres por bairro<select id="residents"><option value="0">Desativados</option><option value="3">3 · Poucos</option><option value="5" selected>5 · Normal</option><option value="8">8 · Todos</option></select></label>
+ <label>Pedestres por bairro<select id="residents"><option value="0">Desativados</option><option value="3">3 · Poucos</option><option value="5" selected>5 · Normal</option><option value="8">8 · Movimento</option><option value="12">12 · Cheio</option><option value="20">20 · Todos</option></select></label>
  <button id="rotateCast" type="button">Alternar moradores</button>
  <label>Ameaça simulada<select id="risk"><option value="0">Apenas ações visíveis</option><option value="1">Urbana</option><option value="2">Continental</option><option value="3">Planetária</option><option value="4">Cósmica</option><option value="5">Multiversal</option></select></label>
  <label><input type="checkbox" id="evacuate"> Simular perigo por destruição</label>
@@ -179,17 +184,19 @@ export function surface(){
  <small>Nova York &nbsp; / &nbsp; 17</small><h2>Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
+ ${dock}
  <div id="balloons" aria-live="polite"></div>
- <button id="chatButton">Conversa <span id="connection">Conectando…</span></button>
+ <button id="chatButton">Histórico <span id="connection">Conectando…</span></button>
  <section id="conversation" aria-label="Conversa da sala" hidden>
- <div class="top"><button id="history">Histórico</button><span id="feedback" role="status"></span><button id="hideChat" aria-label="Fechar conversa">×</button></div>
- <div id="lines" hidden></div>
+ <div class="top"><button id="history">Histórico</button><button id="hideChat" aria-label="Fechar conversa">×</button></div>
+ <div id="lines"></div></section>
+ <span id="feedback" role="status"></span>
  <div id="talk"><div>
  <select id="speech" aria-label="Modo"><option value="fala">Fala</option><option value="pensamento">Pensamento</option><option value="acao">Ação</option><option value="off">Off</option></select>
  <button type="button" aria-label="Negrito" aria-pressed="false" data-bit="1"><b>N</b></button><button type="button" aria-label="Itálico" aria-pressed="false" data-bit="2"><i>I</i></button>
  <span id="length">0 / 200</span></div>
- <div><input id="words" placeholder="Mensagem para a sala" aria-label="Mensagem" autocomplete="off" maxlength="400"><button id="submitChat" disabled>Enviar</button></div>
- </div></section>
+ <div><input id="words" placeholder="Fale aqui…"  aria-label="Mensagem" autocomplete="off" maxlength="400"><button id="submitChat" aria-label="Enviar" disabled>Enviar</button></div>
+ </div>
  ${markup}
  ${modeMarkup}
  ${characterMarkup}

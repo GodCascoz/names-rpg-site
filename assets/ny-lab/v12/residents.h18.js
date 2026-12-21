@@ -1,7 +1,9 @@
-import {AvatarWalker} from '../v3/heading.h18.js';
-import {cells,clear,height,ppm,S,screen} from '../v2/district.h18.js';
-import {people,loadPeople,paintPerson} from './portraits.js';
+import {supportFor} from '../v3/support.js?v=3.3';
+import {AvatarWalker} from '../v3/heading.h18.js?rev=84d0e7d';
+import {cells,clear,height,ppm,S,screen} from '../v2/district.h18.js?rev=84d0e7d';
+import {people,loadPeople,paintPerson} from './portraits.h18.js?rev=84d0e7d';
 
+const cycle=supportFor('axio',true).cycle;
 const gap=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])/S)/ppm;
 const weatherRisk=new Set(['Nevasca','Tempestade','Tempestade de areia']);
 const drops=new Set(['Chuva','Garoa','Tempestade']);
@@ -36,14 +38,25 @@ export function streetLife($,say){
  }
  const gallery=$('#portrait'),sheet=$('#portraits').getContext('2d');
  for(const p of people)gallery.add(new Option(p.name+' · '+p.age+' anos',p.id));
+ const sky=$('#sky'),still=$('#still'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let timer;
  function preview(){
+  clearTimeout(timer);
+  const moving=sky.open&&!still.checked&&!reduced.matches&&!document.hidden;
+  const phase=performance.now()*.007;
+  if(moving)timer=setTimeout(preview,80);
   const profile=people[Number(gallery.value)];
   sheet.clearRect(0,0,600,300);
   for(const [i,direction] of [0,4,6].entries()){
-   paintPerson(sheet,{profile,direction},100+i*200,282,266,0,true);
+   paintPerson(sheet,{profile,direction,moving,phase},100+i*200,270,244,0,!moving);
   }
  }
  gallery.onchange=preview;
+ $('#skyButton').addEventListener('click',preview);
+ sky.addEventListener('close',()=>clearTimeout(timer));
+ still.addEventListener('change',preview);
+ $('#resetSky').addEventListener('click',preview);
+ document.addEventListener('visibilitychange',()=>{if(sky.open)preview()});
  loadPeople().then(()=>{ready=true;preview();populate()}).catch(()=>{
   density.disabled=true;say('Arte dos civis indisponível. O mapa continua acessível.',4500);
  });
@@ -64,7 +77,7 @@ export function streetLife($,say){
    if(i++%interval||height(p)>.14||reserved.some(q=>gap(p,q)<1.1))continue;
    if(clear([p[0]-12,p[1]], [p[0]+12,p[1]])&&clear([p[0],p[1]-6],[p[0],p[1]+6]))pool.push(p);
   }
-  for(let j=0;j<16&&puddles.length<5&&pool.length;j++){
+  for(let j=0;j<38&&puddles.length<12&&pool.length;j++){
    const p=pick();
    if(puddles.every(q=>gap(p,q)>2.5))puddles.push(p);
   }
@@ -122,7 +135,7 @@ export function streetLife($,say){
     const base=radii[Number(rank.value)];
     let danger=(disaster.checked?36:Math.max(base,actor.action==='cast'?(radii[actor.threat]||5):actor.aura?2.5:0))*n.profile.vigilance-gap(n.pos,source);
     if(incident){
-     const impact=8*n.profile.vigilance-gap(n.pos,incident);
+     const impact=75*n.profile.vigilance-gap(n.pos,incident);
      if(impact>danger){danger=impact;source=incident}
     }
     for(const peer of peers){
@@ -131,7 +144,7 @@ export function streetLife($,say){
      const impact=radius*n.profile.vigilance-gap(n.pos,peer.pos);
      if(impact>danger){danger=impact;source=peer.pos}
     }
-    plan(n,source,disaster.checked||danger>(n.fleeing?-.8:0),storm,wind,wet);
+    plan(n,source,!!incident||disaster.checked||danger>(n.fleeing?-.8:0),storm,wind,wet);
    }
    if(!n.route.length){n.moving=false;continue}
    const from=n.pos,goal=n.route[0];
@@ -143,7 +156,8 @@ export function streetLife($,say){
     continue;
    }
    n.blocked=0;
-   n.phase+=gap(from,n.pos)*Math.PI/(n.profile.meters*.36);
+   const stride=Math.max(cycle*n.profile.meters,n.speed/(n.fleeing?3:2.5));
+   n.phase=(n.phase+gap(from,n.pos)*2*Math.PI/stride)%(2*Math.PI);
    if(!n.route.length){
     n.wait=n.fleeing? .1:storm?3+random()*4:.7+random()*2.3;
     n.direction=storm?4:0;n.moving=false;
@@ -151,7 +165,7 @@ export function streetLife($,say){
   }
  }
  function water(c,e){
-  if(!drops.has(e.climate)||!e.strength||!list.length)return;
+  if(!drops.has(e.climate)||!e.strength)return;
   c.save();c.globalAlpha=e.strength*.55;
   for(const p of puddles){
    const [x,y]=screen(p);

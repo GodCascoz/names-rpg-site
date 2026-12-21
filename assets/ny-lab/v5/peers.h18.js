@@ -1,5 +1,5 @@
 import {Avatar,loadModel,models,labels} from '../v3/avatar.js?v=3.6';
-import {clear,dist,allowed} from '../v2/district.h18.js';
+import {clear,dist,allowed} from '../v2/district.h18.js?rev=84d0e7d';
 
 // Inbound motion is cosmetic only. Never apply it to the local player.
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&allowed(p);
@@ -62,7 +62,7 @@ export class Crowd{
    p.packet=packet;p.atMs=now;return;
   }
   if(!p||p.packet.avatar!==packet.avatar){
-   p={pos:packet.at.slice(),key:packet.avatar,packet,atMs:now};
+   p={seat:id,pos:packet.at.slice(),key:packet.avatar,packet,atMs:now};
    this.people.set(id,p);
    if(local?.model.key===packet.avatar)this.spawn(p,local);
    else{

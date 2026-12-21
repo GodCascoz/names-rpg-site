@@ -1,5 +1,5 @@
-import {Walker} from '../v2/movement.h18.js';
-import {S} from '../v2/district.h18.js';
+import {Walker} from '../v2/movement.h18.js?rev=84d0e7d';
+import {S} from '../v2/district.h18.js?rev=84d0e7d';
 
 // Keep v2 pathfinding and collisions. Face the actual ground displacement
 // of each physics step, even when several steps run before the next paint.

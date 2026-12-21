@@ -1,21 +1,22 @@
-import {movable} from '../v6/drag.js';
-import {controlSky} from '../v11/controls.js';
-import {streetLife} from '../v12/residents.h18.js';
-import {director} from '../v13/director.h18.js';
-import {gameModes} from '../v15/modes.h18.js';
-import {characterPanel} from '../v16/panel.h18.js';
+import {hubUI} from '../v18/hub.h18.js?rev=84d0e7d';
+import {movable} from '../v6/drag.h18.js?rev=84d0e7d';
+import {controlSky} from '../v11/controls.h18.js?rev=84d0e7d';
+import {streetLife} from '../v12/residents.h18.js?rev=84d0e7d';
+import {director} from '../v13/director.h18.js?rev=84d0e7d';
+import {gameModes} from '../v15/modes.h18.js?rev=84d0e7d';
+import {characterPanel} from '../v16/panel.h18.js?rev=84d0e7d';
 import {activity} from '../v15/activities.js';
-import {paintPerson} from '../v12/portraits.js';
-import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
-import {street,lane,pavement} from '../v2/district.h18.js';
-import {social} from '../v5/social.h18.js';
-import {alignGardenPavement} from './garden.h18.js';
+import {paintPerson} from '../v12/portraits.h18.js?rev=84d0e7d';
+import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.h18.js?rev=84d0e7d';
+import {street,lane,pavement} from '../v2/district.h18.js?rev=84d0e7d';
+import {social} from '../v5/social.h18.js?rev=84d0e7d';
+import {alignGardenPavement} from './garden.h18.js?rev=84d0e7d';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
-import {AvatarWalker} from './heading.h18.js';
-import {MotionClock} from '../v2/movement.h18.js';
-import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.h18.js';
-import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project,spawn} from '../v2/district.h18.js';
+import {AvatarWalker} from './heading.h18.js?rev=84d0e7d';
+import {MotionClock} from '../v2/movement.h18.js?rev=84d0e7d';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.h18.js?rev=84d0e7d';
+import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,S,ppm,allowed,project,spawn} from '../v2/district.h18.js?rev=84d0e7d';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
 const clock=new MotionClock(hero);
@@ -152,17 +153,33 @@ function examine(i){
 }
 let area=room(0),streetZoom,pending=null,crossing=false;
 const atlas=$('#atlas'),veil=$('#veil');
+function publishScene(kind,value){
+ if(!modes.directing||!chat.publish(kind,value)){
+  say('Sem acesso à direção da sala ou sem conexão.',3500);return false;
+ }
+ say('Enviando para a sala…',2000);return true;
+}
 const sky=controlSky($,()=>{
  if(crossing||!actor||menu.disabled||!modes.directing)return false;
  fx.cancelMark();
  stop();dismiss();showPanel(false);return true;
-});
+},publishScene);
 let light,posts=[],surfaces=[];
 const civilians=streetLife($,say);
-const fx=director($,{hero,civilians,prepare(){
+const fx=director($,{hero,civilians,publishScene,prepare(){
  if(crossing||!actor||menu.disabled||!modes.directing)return false;
  stop();dismiss();showPanel(false);drag=null;pointers.clear();return true;
 }});
+chat.listenScene((scene,ack,rtt)=>{
+ if(scene!==undefined){
+  // Translate server timestamps into this tab's monotonic clock.
+  const now=performance.now()-Math.min(1000,(rtt||0)/2);
+  const local=value=>value&&{...value,origin:now-(scene.now-value.start)};
+  sky.receive(local(scene?.sky));fx.receive(local(scene?.fx));
+ }
+ if(ack)say(({ok:'Sala atualizada.',stale:'A cena mudou. Confira e tente novamente.',
+  busy:'Aguarde a atualização em andamento.',denied:'Direção não autorizada.'})[ack]||'Ajuste de cena inválido.',3500);
+});
 const modes=gameModes($,{
  fx,location:()=>area,relocate,characters:()=>characters,
  halt(){
@@ -214,6 +231,32 @@ const characters=characterPanel($,{
  },
  setThreat(value){actor.threat=value}
 });
+const hub=hubUI($,{chat,modes,characters,hero,stop,say,locate,actor:()=>actor,studio:showPanel});
+function locate(id){
+ const body=id?chat.crowd.people.get(id):hero,person=id?body?.actor:actor;
+ if(!person)return null;
+ const [u,v]=screen(body.pos),scale=camera.z;
+ const [x,bottom]=view([u,v-person.z*ppm*C-fx.lift()]);
+ const lying=['lie','lie_idle','get_up'].includes(person.pose);
+ const h=person.model.meters*ppm*C*scale;
+ return {x,y:bottom-h*(lying?.4:person.pose.startsWith('sit')?.72:1),bottom,w:Math.max(15,h*(lying?.66:.31)),body};
+}
+let lastPick;
+function pickPlayer([x,y]){
+ const hits=[0,...chat.crowd.people.keys()].map(id=>({id,box:locate(id)}))
+  .filter(({box:b})=>b&&Math.abs(x-b.x)<=b.w&&y>b.y-7&&y<=b.bottom+5)
+  .sort((a,b)=>b.box.bottom-a.box.bottom||Math.abs(x-a.box.x)-Math.abs(x-b.box.x));
+ if(!hits.length){lastPick=null;hub.hideMenu();return false}
+ // Repeated taps cycle through overlapping characters at shared spawn points.
+ const index=lastPick&&Math.hypot(x-lastPick.x,y-lastPick.y)<10&&performance.now()-lastPick.at<3500
+  ?(hits.findIndex(h=>h.id===lastPick.id)+1)%hits.length:0;
+ const {id,box}=hits[index];lastPick={id,x,y,at:performance.now()};stop();dismiss();
+ if(id){
+  const dx=hero.pos[0]-box.body.pos[0],dy=(box.body.pos[1]-hero.pos[1])/S;
+  if(Math.hypot(dx,dy)>.01)hero.direction=(Math.round(Math.atan2(dx,dy)*4/Math.PI)+8)%8;
+ }
+ hub.menu(id,box);return true;
+}
 function cancelTrip(){
  pending?.cancel();pending=null;
 }
@@ -441,7 +484,7 @@ cv.onpointerup=e=>{
  pointers.delete(e.pointerId);
  if(drag&&!drag.pan){
   const p=inverse(point(e));
-  if(fx.place(p)){drag=null;return}
+  if(fx.place(p)||pickPlayer(point(e))){drag=null;return}
   const exit=!modes.locked&&area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21})
    ||!modes.locked&&area.links.find(l=>{
     if(!l.labelWidth||dist(l.place,hero.pos)<=1)return false;
@@ -458,6 +501,8 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
+ if(e.target.closest?.('input,textarea,select,#mobile18,#residentMenu,#conversation,#talk'))return;
+ if(e.key==='Escape')hub.hideMenu();
  if(crossing||characters.visible||modes.busy||!modes.running||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='KeyP'){characters.open();return}
  if(e.code==='KeyG'){modes.open();return}
@@ -597,7 +642,7 @@ function draw(t){
  const [ox,oy]=view([0,0]);
  const transform='translate3d('+ox+'px,'+oy+'px,0) scale('+z+')';
  if(transform!==mapTransform){map.style.transform=transform;mapTransform=transform}
- groundLight(ctx,light,area,surfaces);
+ groundLight(ctx,light,area,surfaces,map,posts);
  civilians.water(ctx,light);
  fx.under(ctx,map,camera);
  if(debug){
@@ -642,6 +687,7 @@ function draw(t){
   ctx.restore();
  });
  ctx.restore();
+ chat.anchor(locate);hub.draw(ctx,t);
 }
 let last=0,paint=-Infinity;
 function updateMotion(now){

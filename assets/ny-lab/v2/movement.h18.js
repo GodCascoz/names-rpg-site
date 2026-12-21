@@ -1,4 +1,4 @@
-import {clear,dist,path,spawn,screen,S,ppm} from './district.h18.js';
+import {clear,dist,path,spawn,screen,S,ppm} from './district.h18.js?rev=84d0e7d';
 export class Walker {
  constructor(){this.pos=spawn.slice();this.route=[];this.direction=0;this.speed=3.15;this.travel=0}
  go(p){

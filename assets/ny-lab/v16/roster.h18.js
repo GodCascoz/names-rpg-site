@@ -51,7 +51,7 @@ export function roster(client,uid,notify){
    persona('check',{sheet}),
    call('catalogo_fichas',{ficha_id:sheet}),
    call('nivel_jogador',{p_ficha:sheet}).catch(()=>null),
-   import('./profile.h18.js')
+   import('./profile.h18.js?rev=84d0e7d')
   ]);
   const f=rows?.find(row=>row.ficha?.id===sheet&&row.ficha.owner_id===uid)?.ficha;
   if(!f||guard.error||!guard.revision)throw Error('stale');
@@ -94,7 +94,7 @@ export function roster(client,uid,notify){
   checking=true;const who=selection;
   try{await confirm(who)}catch{revoke(who)}finally{checking=false}
  }
- return {request,message,recheck,get equipped(){return !!selection},
+ return {request,message,recheck,get equipped(){return !!selection},get identity(){return selection?.sheet||null},
   invalidate(){if(selection)revoke(selection)},
   close(){closed=true;keys.clear();listing=inspected=selection=null}};
 }

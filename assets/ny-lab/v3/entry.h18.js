@@ -1,5 +1,6 @@
-import {movable} from '../v6/drag.js';
-import {connect} from '../v5/link.h18.js';
+import {movable} from '../v6/drag.h18.js?rev=84d0e7d';
+import {memories} from '../v18/memories.h18.js?rev=84d0e7d';
+import {connect} from '../v5/link.h18.js?rev=84d0e7d';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
 let current;
@@ -31,7 +32,7 @@ export async function attach(nav, client, uid) {
   icon.setAttribute('aria-hidden','true');
   icon.textContent = '◎';
   trigger.append(icon, 'Jogar');
-  nav.append(trigger);
+  nav.append(trigger);memories(nav,client);
   trigger.onclick = () => open(trigger, client, uid);
   if(initial.access!=='admin')return;
   for(const [mode,title] of [['world','World Editor'],['avatar','Fábrica de Avatares']]){
@@ -110,7 +111,7 @@ function open(trigger, client, uid, mode) {
     if (ticket !== sequence) return;
     if (!data || (mode && data.access!=='admin')) return denied();
     try {
-      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.h18.js');
+      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.h18.js?rev=84d0e7d');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();

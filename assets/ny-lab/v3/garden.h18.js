@@ -1,4 +1,4 @@
-import {pavement} from '../v2/district.h18.js';
+import {pavement} from '../v2/district.h18.js?rev=84d0e7d';
 
 // The lab's Garden route grazes a concave corner between collision samples.
 // Trim only the final 0.18 pixel of the notch before building the grid.

@@ -1,6 +1,6 @@
 // Loaded by the authenticated parent only, on the first sheet inspection.
 import {impactosAvatar, pontuarEscala, d as originPowers, baseDaEscala,
- gridEfeitos, calcularEscala, formaPrincipalGrid} from '../../cartas-ias-134a.h18.js';
+ gridEfeitos, calcularEscala, formaPrincipalGrid} from '../../cartas-ias-134a.h18.js?rev=84d0e7d';
 
 const clean=(s,n=100)=>String(s??'').trim().slice(0,n);
 const norm=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');

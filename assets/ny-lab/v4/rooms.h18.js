@@ -3,7 +3,7 @@ import {neighborhoods,avenues} from '../v8/manhattan.js';
 import {uptown,routes} from '../v9/uptown.js';
 import {greenpoint,ferries} from '../v10/brooklyn.js';
 const extensions=[...lower,...neighborhoods,...uptown,greenpoint],crossings=[...lowerRoutes,...avenues,...routes,...ferries];
-import {onSteps,path} from "../v2/district.h18.js";
+import {onSteps,path} from "../v2/district.h18.js?rev=84d0e7d";
 // Each area uses the same 1536 x 1024 atlas coordinates as Greenwich.
 // Walkable polygons are inset from the art edge. A doorway is a return pair.
 export const names=['Greenwich Village','SoHo','Tribeca','Financial District'];

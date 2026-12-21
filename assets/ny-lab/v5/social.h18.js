@@ -1,5 +1,5 @@
-import {Crowd,transmitter} from './peers.h18.js';
-import {unpack} from '../v17/stream.h18.js';
+import {Crowd,transmitter} from './peers.h18.js?rev=84d0e7d';
+import {unpack} from '../v17/stream.h18.js?rev=84d0e7d';
 import {models} from '../v3/avatar.js?v=3.6';
 const modes={fala:'Fala',pensamento:'Pensamento',acao:'Ação',off:'Off'};
 const portraits=new Map();
@@ -48,7 +48,9 @@ function line(m,moderate){
 export function social($,getActor,stopKeys,deferEntry=false){
  const form=$('#talk'),input=$('#words'),drawer=$('#conversation'),log=$('#lines'),status=$('#connection');
  const stage=$('#balloons'),crowd=new Crowd(),history=new Map(),tombstones=new Set();
- let scope='free',moderate=false;
+ let scope='free',moderate=false,onScene,onHub;
+ const freeLog=new Map();
+ let hub;
  let port,area=deferEntry?null:0,peers=[],online=false,style=0,more=false,force=false;
  const queue=[],visible=[],pool=[];
  let page=null,earlier=false,latency=0;
@@ -58,6 +60,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  function state(text){
   status.textContent=text;online=text.startsWith('Online');$('#submitChat').disabled=!online;
   if(!online){
+   onScene?.(null);hub=null;onHub?.(null);
    // Do not keep a prior room's messages on screen after a lost grant.
    peers=[];crowd.retain([]);clearBalloons();pool.length=0;
    recent();history.clear();tombstones.clear();more=false;
@@ -99,6 +102,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  function record(m,bubble){
   if(Number.isSafeInteger(m?.removed)){
    tombstones.add(m.removed);history.delete(m.removed);
+   if(scope==='free')freeLog.delete(m.removed);
    if(tombstones.size>240)tombstones.delete(tombstones.values().next().value);
    if(page)page=page.filter(row=>row.id!==m.removed);
    const i=visible.findIndex(e=>Number(e.dataset.id)===m.removed);
@@ -108,13 +112,14 @@ export function social($,getActor,stopKeys,deferEntry=false){
   if(!Number.isSafeInteger(m?.id)||tombstones.has(m.id)||history.has(m.id)||
     !Object.hasOwn(models,m.avatar)||!Object.hasOwn(modes,m.mode)||typeof m.body!=='string'||[...m.body].length>200)return;
   history.set(m.id,m);
+  if(scope==='free')freeLog.set(m.id,m);
   if(bubble&&!document.hidden){
    queue.push([m.id,performance.now()]);
    if(queue.length>12)queue.shift();
   }
  }
  function flush(){
-  if(history.size>120){
+  if(scope!=='free'&&history.size>120){
    const ids=[...history.keys()].sort((a,b)=>a-b);
    for(const id of ids.slice(0,-120))history.delete(id);
    more=true;
@@ -124,9 +129,12 @@ export function social($,getActor,stopKeys,deferEntry=false){
  }
  function batch(d){
   latency=d.rtt;
+  if(d.hub){hub=d.hub;onHub?.(hub,scope)}
+  if(d.scene||d.sceneAck)onScene?.(d.scene,d.sceneAck,d.rtt);
   if(d.first){
    recent();history.clear();clearBalloons();tombstones.clear();
-   more=d.events.length===60;force=true;
+   if(scope==='free')for(const [id,row] of freeLog)history.set(id,row);
+   more=scope!=='free'&&d.events.length===60;force=true;
   }
   if(d.first||peers.length!==d.peers.length||peers.some((id,i)=>id!==d.peers[i])){
    const existing=new Set(peers);
@@ -147,6 +155,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
   const d=m.data;
   switch(m.type){
    case 'status':state(d);return;
+   case 'sceneBusy':onScene?.(undefined,'busy');return;
    case 'batch':batch(d);return;
    case 'older':
     if(!d.length){
@@ -172,16 +181,18 @@ export function social($,getActor,stopKeys,deferEntry=false){
  addEventListener('message',attach);
  function toggle(){
   drawer.hidden=!drawer.hidden;
-  if(!drawer.hidden){stopKeys();render();input.focus({preventScroll:true})}
+  if(!drawer.hidden){stopKeys();log.hidden=false;render();log.scrollTop=log.scrollHeight}
   else{input.blur();recent();log.replaceChildren()}
  }
  $('#chatButton').onclick=toggle;$('#hideChat').onclick=toggle;
- $('#history').onclick=()=>{log.hidden=!log.hidden;render()};
+ $('#history').onclick=()=>{recent();render();log.scrollTop=log.scrollHeight};
+ form.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')input.blur()};
+ input.onfocus=stopKeys;
  drawer.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')toggle()};
  for(const b of form.querySelectorAll('[data-bit]'))b.onclick=()=>{
   style^=Number(b.dataset.bit);b.setAttribute('aria-pressed',String(!!(style&Number(b.dataset.bit))));input.focus();
  };
- input.oninput=()=>{$('#length').textContent=[...input.value].length+' / 200'};
+ input.oninput=()=>{$('#feedback').textContent='';$('#length').textContent=[...input.value].length+' / 200'};
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#submitChat').click()}};
  $('#submitChat').onclick=e=>{
   e.preventDefault();
@@ -205,10 +216,31 @@ export function social($,getActor,stopKeys,deferEntry=false){
   }
   if(!m)return;
   const el=pool.pop()||document.createElement('div');
-  el.className='ny-slot';el.dataset.id=m.id;el.replaceChildren(line(m));
+  el.className='ny-slot';el.dataset.id=m.id;el.dataset.peer=m.peer;el.style.visibility='hidden';el.replaceChildren(line(m));
   stage.append(el);visible.push(el);last=now;el.until=now+Math.min(8400,3800+m.body.length*24);
  },160);
  return {room,crowd,active:()=>crowd.active,
+  listenHub(fn){onHub=fn},
+  anchor(locate){
+   const boxes=[];
+   for(let i=visible.length-1;i>=0;i--){
+    const el=visible[i],seat=hub?.roster.find(p=>p.peer===el.dataset.peer)?.seat;
+    const a=seat&&locate(seat===hub.self?0:seat);
+    if(!a||a.x<0||a.x>innerWidth||a.y<0||a.y>innerHeight){el.style.visibility='hidden';continue}
+    const w=el.offsetWidth,h=el.offsetHeight,x=Math.max(6,Math.min(innerWidth-w-6,a.x-w/2));
+    let y=a.y-h-13;
+    for(const b of boxes)if(x<b.x+b.w+6&&x+w+6>b.x&&y+h>b.y-8&&y<b.y+b.h+8)y=b.y-h-9;
+    el.style.visibility=y<3?'hidden':'visible';
+    el.style.left=Math.round(x)+'px';el.style.top=Math.round(y)+'px';
+    el.style.setProperty('--tip',Math.max(19,Math.min(w-22,a.x-x))+'px');
+    boxes.push({x,y,w,h});
+   }
+  },
+  listenScene(fn){onScene=fn},
+  publish(kind,value){
+   if(!online||!moderate||scope.startsWith('team:'))return false;
+   send('publish',{kind,value});return true;
+  },
   metrics:()=>online?(peers.length+1)+' online · '+latency+' ms de rede':'Sem sincronização',
   step(hero,actor,now,dt){
    slow=Math.max(0,Math.min(9,slow+(dt>.047?1:-.24)));
