@@ -7,3 +7,15 @@
 - VFX em dupla por 15 segundos após aceite. Amizade, mensagem direta e figurinhas usam as funções do site. Trocas atômicas de itens usam bens transferíveis atribuídos separadamente, sem alterar a ficha.
 - Testes locais com banco descartável e funções do site simuladas. Executados social_test.mjs, transport.mjs, scene_test.mjs e stage_test.mjs com --social e --scenes, além de verificação de sintaxe. Dois clientes simulados em tela de computador e celular.
 - Sem publicação ou mudança no Supabase real. Antes de instalar, preparar uma migração incremental para a base já existente. O conjunto de stage.mjs cria a estrutura completa de ensaio. Nunca instalar fixture.sql na produção. Pendentes a validação com contas reais de diferentes níveis de acesso, a troca completa de figurinhas, a concessão de itens e a conferência no site integrado.
+
+## 21/12/2026 · Fase 18 · Carga social local
+Executar node _ops/ny-lab/v18/load.mjs --social com PostgreSQL descartável. Sem a opção, permanece a medição v17. Contas sintéticas Ômega, movimento contínuo, três falas em Modo Livre e oito segundos medidos por grupo. Sem acesso ao banco real.
+
+| Clientes | Movimento p95 ms | Chat p95 ms | Saída JSON KiB/s | SQL médio ms |
+|---|---:|---:|---:|---:|
+| 1 | — | — | 0,18 | 7,66 |
+| 10 | 439,2 | 235,8 | 22,34 | 2,44 |
+| 25 | 597,6 | 421,2 | 106,26 | 4,47 |
+| 50 | 1041,1 | 791,6 | 266,84 | 13,03 |
+
+Todos os 2450 pares convergiram com 50 clientes. Entregas sem duplicação e nenhuma pose residual. Saída 73,7% acima da medição histórica v17 de 153,59 KiB/s. A lista de presença completa é reenviada periodicamente. Medir o custo isolado e testar envio apenas quando mudar antes de ampliar o acesso. Restam duas contas reais, aparelho físico e validação de itens. Fases 19 e 20 não iniciadas.

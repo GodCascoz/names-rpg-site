@@ -1,4 +1,5 @@
 // One DB connection, ticket, identity and actual v17 client scheduler per participant.
+import {preview} from './stage.mjs';
 import {lab} from './lab.mjs';
 import {stream} from '../../../assets/ny-lab/v17/stream.js';
 import {setMaxListeners} from 'node:events';
@@ -11,14 +12,17 @@ const size=value=>Buffer.byteLength(JSON.stringify(value));
 const p95=xs=>xs.length?Math.round(xs.sort((a,b)=>a-b)[Math.ceil(xs.length*.95)-1]*10)/10:null;
 const round=n=>Math.round(n*100)/100;
 const elapsed=8000;
+const hub=process.argv.includes('--social');
 await lab(async({db,client})=>{
+ // Synthetic accounts in the disposable cluster only.
+ if(hub)await db.query("update public.profiles set rank='admin'");
  for(const count of [1,10,25,50]){
   const users=await Promise.all(Array.from({length:count},(_,i)=>client(i+1)));
   const streams=[],seen=users.map(()=>new Map()),speeches=new Set(),totals=[],rtt=[],errors=[];
   const stamps=new Map(),online=new Set(),updates=[],chats=new Map();
   assert.equal(new Set(users.map(u=>u.c.processID)).size,count);
   let seq=0,bytes=0,down=0,timer,begin=Infinity,end=Infinity,completed=0;
-  const stats=async()=>(await db.query("select coalesce(sum(total_time),0) as ms,coalesce(sum(calls),0)::int as n from pg_stat_user_functions where funcname='ny_lab_sync_v17'")).rows[0];
+  const stats=async()=>(await db.query("select coalesce(sum(total_time),0) as ms,coalesce(sum(calls),0)::int as n from pg_stat_user_functions where funcname=$1",[hub?'ny_lab_sync_hub18':'ny_lab_sync_v17'])).rows[0];
   const initial=await stats();
   const sample=()=>{
    ++seq;stamps.set(seq,now());
@@ -28,7 +32,7 @@ await lab(async({db,client})=>{
   try{
    users.forEach((user,i)=>streams.push(stream({
     async rpc(item){
-     const t=now(),result=await user.sync(item);
+     const t=now(),result=hub?await user.call('ny_lab_sync_hub18',{ticket:user.ticket,place:'free:0',item}):await user.sync(item);
      completed++;
      if(t>=begin&&t<end){
       down+=size(result);
@@ -61,7 +65,8 @@ await lab(async({db,client})=>{
     if(k)await wait(2300);
     const body='Teste '+count+' / '+k;
     chats.set(body,now());
-    const chat=await users[0].social('say',{body,mode:'fala',style:0,avatar:'axio'});
+    const item={body,mode:'fala',style:0,avatar:'axio'};
+    const chat=hub?await users[0].call('ny_lab_hub18',{ticket:users[0].ticket,place:'free:0',op:'say',item}):await users[0].social('say',item);
     assert.ok(chat.id);
    }
    await wait(Math.max(0,end-now()));
@@ -87,4 +92,4 @@ await lab(async({db,client})=>{
    chatP95:p95(updates),totalKiBps:round(bytes*1000/1024/elapsed),outKiBps:round(down*1000/1024/elapsed),
    sqlAvgMs:round((final.ms-initial.ms)/completed),deliveries:totals.length,finalPeers:seen.reduce((n,map)=>n+map.size,0)});
  }
-});
+},hub?preview('omega').migration:undefined);
