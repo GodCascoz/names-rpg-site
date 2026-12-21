@@ -32,7 +32,7 @@ const binary=resolve(process.env.PG_BIN||'node_modules/@embedded-postgres/linux-
 const rpc={
  ny_lab_access_v15:[],ny_lab_direct_v15:['op','item'],
  ny_lab_social_v15:['op','ticket','place','item'],ny_lab_persona_v16:['op','ticket','place','item'],
- ny_lab_sync_v17:['ticket','place','item']
+ ny_lab_sync_v17:['ticket','place','item'],ny_lab_sync_scene_v18:['ticket','place','item']
 };
 export async function lab(run,previewSQL){
  const sock=mkdtempSync(tmpdir()+'/ny18-'),dir=sock+'/data',pool=new Set();

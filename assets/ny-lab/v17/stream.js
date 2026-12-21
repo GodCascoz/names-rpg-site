@@ -13,6 +13,7 @@ export function unpack([seq,avatar,x,y,tx,ty,d,z,pose,speed,aura]){
 // changes polling cadence, not the local physics clock or the drawing scale.
 export function stream({rpc,deliver,fail}){
  let pending,after=0,known={},started=false,closed=false,inflight=false;
+ let sceneRev=0,sceneCmd=null;
  let urgent=false,previousPose='';
  let count=1,timer,last=0,due=0,failures=0,activeUntil=0,hiddenAt=0;
  const controller=new AbortController();
@@ -30,7 +31,9 @@ export function stream({rpc,deliver,fail}){
   const sample=pending,first=!started;urgent=false;
   let wait=0;
   try{
-   const item={join:first,after,known};
+   const item={join:first,after,known,sceneRev};
+   const command=sceneCmd;
+   if(command)item.sceneCmd=command;
    if(sample)item.pose=sample;
    const result=await rpc(item,AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]));
    if(closed)return;
@@ -43,7 +46,10 @@ export function stream({rpc,deliver,fail}){
    if(pending?.[0]===ack)pending=null;
    known=next;after=result.after;started=true;failures=0;count=peers.length+1;
    if(updates.length||events.length||sample?.[9])activeUntil=now+4200;
-   deliver({peers,updates,events,first,rtt:Math.round(now-last)});
+   const {scene,sceneAck}=result;
+   if(scene)sceneRev=scene.rev;
+   if(command)sceneCmd=null;
+   deliver({peers,updates,events,first,rtt:Math.round(now-last),scene,sceneAck});
    const interval=full?175:count===1?2800:now<activeUntil?cadence():Math.max(800,cadence()*1.65);
    wait=Math.max(100,interval*(.96+.08*Math.random())-(now-last));
    if(pending&&count>1)wait=Math.min(wait,Math.max(100,(urgent?250:cadence())-(now-last)));
@@ -51,7 +57,7 @@ export function stream({rpc,deliver,fail}){
    if(closed)return;
    if(e.message==='42501'||++failures>=3){fail(e);return}
    wait=900*failures;
-  }finally{inflight=false;schedule(wait)}
+  }finally{inflight=false;schedule(sceneCmd&&!failures?0:wait)}
  }
  function visibility(){
   if(document.hidden){hiddenAt=performance.now();clearTimeout(timer);timer=null;return}
@@ -61,6 +67,11 @@ export function stream({rpc,deliver,fail}){
  document.addEventListener('visibilitychange',visibility);
  schedule(0);
  return {
+  publish({kind,value}){
+   if(closed||!started||sceneCmd)return false;
+   sceneCmd={kind,value,base:sceneRev,id:crypto.randomUUID()};
+   schedule(0);return true;
+  },
   retrySeat(id,seq){
    if(known[id]===seq)delete known[id];
   },

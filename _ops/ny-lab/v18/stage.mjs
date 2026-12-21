@@ -17,7 +17,7 @@ export function preview(audience='omega'){
  const sql=n=>read(path+'v'+n+'/install.sql').split('\nbegin;')[1].split('\ncommit;')[0];
  const persona=change(sql(16),'if ny_lab.role15() is null or who is null','if not '+gate+' or who is null');
  const sync=change(sql(17),'if who is null or ticket is null','if not '+gate+' or who is null or ticket is null');
- const migration="set local lock_timeout='2s';\n"+persona+'\n'+sync;
+ const migration="set local lock_timeout='2s';\n"+persona+'\n'+sync+'\n'+read(path+'v18/urban/scene.sql');
  for(const name of ['ny_lab_persona_v16','ny_lab_sync_v17','chat_delta17'])assert.ok(migration.includes(name));
  const modules=['v2/district','v2/movement','v3/verify','v3/entry','v3/surface','v3/game',
   'v3/garden','v3/heading','v4/rooms','v5/social','v5/link','v5/peers','v12/residents',

@@ -69,7 +69,7 @@ export function connect(frame,client,role,uid){
   emit('status','Conectando…');
   s.stream=stream({
    async rpc(item,signal){
-    const {data,error}=await client.rpc('ny_lab_sync_v17',{ticket,place:scope+':'+area,item}).abortSignal(signal);
+    const {data,error}=await client.rpc('ny_lab_sync_scene_v18',{ticket,place:scope+':'+area,item}).abortSignal(signal);
     if(error||!data)throw Error(error?.code||'network');
     return data;
    },
@@ -92,6 +92,10 @@ export function connect(frame,client,role,uid){
   if(!s||!valid(s)||!s.ready||s.area!==m.area||s.scope!==m.scope)return;
   if(m.type==='retrySeat'){
    if(Number.isSafeInteger(m.data?.id))s.stream.retrySeat(m.data.id,m.data.seq);
+   return;
+  }
+  if(m.type==='publish'){
+   if(!s.stream.publish(m.data))emit('sceneBusy');
    return;
   }
   if(m.type==='motion'){s.stream.sample(m.data);return}

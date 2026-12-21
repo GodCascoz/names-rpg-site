@@ -48,7 +48,7 @@ function line(m,moderate){
 export function social($,getActor,stopKeys,deferEntry=false){
  const form=$('#talk'),input=$('#words'),drawer=$('#conversation'),log=$('#lines'),status=$('#connection');
  const stage=$('#balloons'),crowd=new Crowd(),history=new Map(),tombstones=new Set();
- let scope='free',moderate=false;
+ let scope='free',moderate=false,onScene;
  let port,area=deferEntry?null:0,peers=[],online=false,style=0,more=false,force=false;
  const queue=[],visible=[],pool=[];
  let page=null,earlier=false,latency=0;
@@ -58,6 +58,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  function state(text){
   status.textContent=text;online=text.startsWith('Online');$('#submitChat').disabled=!online;
   if(!online){
+   onScene?.(null);
    // Do not keep a prior room's messages on screen after a lost grant.
    peers=[];crowd.retain([]);clearBalloons();pool.length=0;
    recent();history.clear();tombstones.clear();more=false;
@@ -124,6 +125,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  }
  function batch(d){
   latency=d.rtt;
+  if(d.scene||d.sceneAck)onScene?.(d.scene,d.sceneAck,d.rtt);
   if(d.first){
    recent();history.clear();clearBalloons();tombstones.clear();
    more=d.events.length===60;force=true;
@@ -147,6 +149,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
   const d=m.data;
   switch(m.type){
    case 'status':state(d);return;
+   case 'sceneBusy':onScene?.(undefined,'busy');return;
    case 'batch':batch(d);return;
    case 'older':
     if(!d.length){
@@ -209,6 +212,11 @@ export function social($,getActor,stopKeys,deferEntry=false){
   stage.append(el);visible.push(el);last=now;el.until=now+Math.min(8400,3800+m.body.length*24);
  },160);
  return {room,crowd,active:()=>crowd.active,
+  listenScene(fn){onScene=fn},
+  publish(kind,value){
+   if(!online||!moderate||scope.startsWith('team:'))return false;
+   send('publish',{kind,value});return true;
+  },
   metrics:()=>online?(peers.length+1)+' online · '+latency+' ms de rede':'Sem sincronização',
   step(hero,actor,now,dt){
    slow=Math.max(0,Math.min(9,slow+(dt>.047?1:-.24)));

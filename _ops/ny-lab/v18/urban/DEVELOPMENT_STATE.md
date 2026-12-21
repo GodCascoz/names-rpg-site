@@ -32,3 +32,20 @@ Medição local com Chromium, tela de 1152 × 768, 20 civis animados, qualidade 
 Reprodução com CHROMIUM configurado e `node _ops/ny-lab/v18/urban_render.mjs` na raiz. Saída por cena em [mediana, percentil 95]. Não mede FPS de partida, rede ou uso real de memória. Uma tentativa de otimizar o gradiente do céu foi descartada por falta de ganho.
 
 Passaram o teste local --urban e a conferência das silhuetas em 1.800 comparações entre versões. Nenhuma pose ausente. No máximo 0,12% de divergência por silhueta para diferenças de alfa acima de 12 em 255. Pendente conferir memória e fluidez em aparelho físico na homologação. Sem alteração de produção ou migração.
+
+## Sincronização de sala · 21/12/2026
+
+Base abbf66b. Somente branch experimental. A prévia continua local. Em Ambiente, Aplicar à sala compartilha período, clima e intensidade. Em VFX, Direção da sala compartilha destruição e seis catástrofes com intensidade, duração e epicentro. A remoção do clima é independente da remoção do efeito. Som, qualidade e redução de movimento permanecem individuais. Não sincroniza trajetórias dos civis.
+
+A atualização acompanha o fluxo de presença e movimento. O estado é separado por sala e mapa. O relógio do servidor orienta a entrada tardia. O efeito temporizado expira pelo tempo transcorrido. Clima e efeitos sem duração persistem até remoção ou substituição na sala. A revisão evita sobrescrita concorrente e o identificador de comando evita reaplicação por perda de resposta.
+
+O controle em Livre é de Ômega. Em sessões vale a direção existente, incluindo Alfa designado quando o piloto permitir seu acesso. Equipe não aceita direção compartilhada. A montagem padrão segue restrita a Ômega. A extensão aditiva em urban/scene.sql requer v17 e está incluída no gerador local. Não reaplicar a instalação completa sobre uma base já instalada.
+
+Testes locais aprovados com dados sintéticos e PostgreSQL descartável. Dois clientes Chromium verificaram entrada tardia, relógio, ponto marcado, duração, remoção e troca de bairro. Cobertura de permissões, revogação, conflitos, repetição e recuperação de rede. Comandos em _ops/ny-lab/v18 a partir da raiz do projeto, com CHROMIUM configurado.
+
+- node _ops/ny-lab/v18/scene_test.mjs
+- node _ops/ny-lab/v18/transport.mjs
+- node _ops/ny-lab/v18/stage_test.mjs --scenes
+- node _ops/ny-lab/v18/stage_test.mjs --urban
+
+Sem implantação externa. Pendentes autorização específica para a extensão e página isolada e, na rodada de homologação, medição de latência e validação com contas independentes.

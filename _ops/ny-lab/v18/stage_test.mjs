@@ -3,9 +3,10 @@ import {lab,sheet,id,mock} from './lab.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const origin='https://lab.invalid/';
+const scenes=process.argv.includes('--scenes')?await import('./scene_pair.mjs'):null;
 const urban=process.argv.includes('--urban')?await import('./urban.mjs'):null;
 const motion=process.argv.includes('--motion')?await import('./motion.mjs'):null;
-for(const group of motion||urban?['omega']:['omega','pilot']){
+for(const group of motion||urban||scenes?['omega']:['omega','pilot']){
  const {pages,migration}=preview(group);
  await lab(async({client,db})=>{
   const admin=await client(1),sigma=await client(3),player=await client(51);
@@ -22,6 +23,7 @@ for(const group of motion||urban?['omega']:['omega','pilot']){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
   try{
    const p=await browser.newPage(),errors=[];
+   if(scenes)scenes.instrument(pages);
    if(urban)await urban.instrument(p,pages);
    if(motion)await motion.instrument(p,pages);
    let u=sigma;
@@ -57,6 +59,12 @@ for(const group of motion||urban?['omega']:['omega','pilot']){
    await game.getByText('Em uso',{exact:true}).first().waitFor();
    await game.locator('#closeSheet').click();
    if(urban)await urban.check(p,game);
+   if(scenes){
+    await db.query("update public.profiles set rank='admin' where id=$1",[id(4)]);
+    const guest=await client(4),second=await browser.newPage();
+    await bind(second,()=>({user:guest,uid:id(4)}));
+    await scenes.check(p,game,second,origin);
+   }
    await game.locator('#districts').click();
    await game.locator('#stops [data-area="1"]').click();
    await game.locator('canvas[aria-label*="SoHo"]').waitFor({timeout:14000});

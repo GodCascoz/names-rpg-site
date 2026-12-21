@@ -135,10 +135,13 @@ export function surface(){
  <nav aria-label="Câmera e controles"><button id="modeButton" title="Modo de jogo (G)" aria-label="Modo de jogo" aria-haspopup="dialog" disabled>Modo</button><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="skyButton" aria-label="Ambiente" aria-haspopup="dialog" title="Ambiente">☀︎</button><button id="fxButton" title="Efeitos de cena (F)" aria-label="Efeitos de cena" aria-haspopup="dialog" aria-pressed="false">VFX</button><button id="help" title="Como jogar">?</button></nav>
  <dialog id="sky" aria-labelledby="skyTitle">
  <small id="skyStatus"></small><h2 id="skyTitle">Ambiente</h2>
- <p>Ajustes locais para os espaços ao ar livre. O ciclo automático dura 3 min e 30 s.</p>
+ <p>Prévia ao ar livre. Compartilhe apenas o período, clima e intensidade. Som e movimento são individuais.</p>
  <label>Período<select id="period"></select></label>
  <label>Clima<select id="climate"></select></label>
  <label><output id="powerLabel" for="power"></output>Intensidade<input type="range" min="0" max="100" step="5" id="power"></label>
+ <p id="roomWeather" role="status">Clima local</p>
+ <button type="button" id="publishSky">Aplicar à sala</button>
+ <button type="button" id="releaseSky" disabled>Retirar da sala</button>
  <label><input type="checkbox" id="life"> Aves, vaga-lumes e estrelas</label>
  <label><input type="checkbox" id="still"> Reduzir movimento</label>
  <label><input type="checkbox" id="thunder"> Som de trovão</label>

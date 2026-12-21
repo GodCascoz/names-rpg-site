@@ -152,17 +152,33 @@ function examine(i){
 }
 let area=room(0),streetZoom,pending=null,crossing=false;
 const atlas=$('#atlas'),veil=$('#veil');
+function publishScene(kind,value){
+ if(!modes.directing||!chat.publish(kind,value)){
+  say('Sem acesso à direção da sala ou sem conexão.',3500);return false;
+ }
+ say('Enviando para a sala…',2000);return true;
+}
 const sky=controlSky($,()=>{
  if(crossing||!actor||menu.disabled||!modes.directing)return false;
  fx.cancelMark();
  stop();dismiss();showPanel(false);return true;
-});
+},publishScene);
 let light,posts=[],surfaces=[];
 const civilians=streetLife($,say);
-const fx=director($,{hero,civilians,prepare(){
+const fx=director($,{hero,civilians,publishScene,prepare(){
  if(crossing||!actor||menu.disabled||!modes.directing)return false;
  stop();dismiss();showPanel(false);drag=null;pointers.clear();return true;
 }});
+chat.listenScene((scene,ack,rtt)=>{
+ if(scene!==undefined){
+  // Translate server timestamps into this tab's monotonic clock.
+  const now=performance.now()-Math.min(1000,(rtt||0)/2);
+  const local=value=>value&&{...value,origin:now-(scene.now-value.start)};
+  sky.receive(local(scene?.sky));fx.receive(local(scene?.fx));
+ }
+ if(ack)say(({ok:'Sala atualizada.',stale:'A cena mudou. Confira e tente novamente.',
+  busy:'Aguarde a atualização em andamento.',denied:'Direção não autorizada.'})[ack]||'Ajuste de cena inválido.',3500);
+});
 const modes=gameModes($,{
  fx,location:()=>area,relocate,characters:()=>characters,
  halt(){

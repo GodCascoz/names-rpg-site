@@ -51,3 +51,20 @@ visibility(true);clock+=36000;visibility(false);old.close();
 assert.deepEqual(failures,['42501','expired']);
 assert.equal(timers.size,0);assert.equal(delivered.length,4);
 console.log('OK · perda, repetição, lote pendente, suspensão, expiração, revogação e encerramento');
+
+// A publication survives a lost reply but cannot be replaced or replayed
+// against a new version when a different director has edited the room.
+const sent=[];
+const pipe=stream({rpc:async item=>{
+ sent.push(structuredClone(item));
+ if(sent.length===2)throw Error('lost');
+ return {...result,scene:{rev:item.sceneCmd?4:3},sceneAck:item.sceneCmd?'ok':undefined};
+},deliver:()=>{},fail:()=>assert.fail('unexpected disconnect')});
+await tick();
+assert.ok(pipe.publish({kind:'fx',value:null}));
+assert.equal(pipe.publish({kind:'sky',value:null}),false);
+await tick();assert.equal(sent[1].sceneCmd.base,3);
+await tick();assert.deepEqual(sent[2].sceneCmd,sent[1].sceneCmd);
+await tick();assert.equal(sent[3].sceneRev,4);assert.ok(!sent[3].sceneCmd);
+pipe.close();assert.equal(timers.size,0);
+console.log('OK · reconexão de cena, comando único e revisão confirmada');

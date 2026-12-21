@@ -15,7 +15,7 @@ function palette(area){
 }
 const accents={space:['#84cbff','#e5adff'],hex:['#ff5287','#ffcade'],damage:['#ff772c','#ffdc78']};
 
-export function director($,{prepare,hero,civilians}){
+export function director($,{prepare,hero,civilians,publishScene}){
  const ui=$('#fx'),film=$('#cinema'),mark=$('#markFx'),sky=starfield($('#universe'));
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),still=$('#still');
  const mode=$('#look'),mix=$('#mix'),quality=$('#detail'),duration=$('#spanFX');
@@ -23,16 +23,23 @@ export function director($,{prepare,hero,civilians}){
  const magic=$('#magicFX'),travel=$('#travelFX'),cameo=$('#cameoFX');
  const sound=$('#soundFX'),audio=effectsAudio(sound,$('#soundStatus'));
  const disaster=name=>name==='damage'||Object.hasOwn(disasters,name);
- mode.onchange=()=>{$('#applyFX').textContent=disaster(mode.value)?'No cenário':'No avatar'};
+ const publish=$('#publishFX'),pin=$('#markRoomFX'),release=$('#releaseFX');
+ mode.onchange=()=>{
+  const allowed=disaster(mode.value);
+  $('#applyFX').textContent=allowed?'Prévia no cenário':'No avatar';
+  publish.disabled=pin.disabled=!allowed;
+ };
+ mode.onchange();
  const quiet=()=>reduced.matches||still.checked;
  const seen=new Set();
  let room,floors,state=null,shot=0,marking=false,seconds=0,slow=0,cooldown=0,scenario=null;
+ let shared=null;
  const cancelMark=()=>{mark.hidden=true;marking=false};
  function clear(){
   audio.stop();state=null;cancelMark();sky(false);
   button.setAttribute('aria-pressed','false');
  }
- function begin(point,spell=false,theme=null){
+ function begin(point,spell=false,theme=null,remote=null){
   clear();
   const name=theme||mode.value;
   const fixed=!!point||disaster(name);
@@ -41,15 +48,36 @@ export function director($,{prepare,hero,civilians}){
   state={mode:name,ground,fixed,x,y,power:0,mix:Number(mix.value)/100,
    age:0,span:theme?12:spell?3:Number(duration.value),colors:accents[name]||palette(room),
    paths:disaster(name)?damagePath(floors,x,y):null};
+  if(remote)Object.assign(state,{origin:remote.origin,mix:remote.mix/100,span:remote.span});
   if(state.paths)state.sites=sites(state);
   button.setAttribute('aria-pressed','true');
+ }
+ function send(point){
+  if(!disaster(mode.value))return;
+  const [x,y]=point||screen(hero.pos);
+  return publishScene('fx',{mode:mode.value,x,y,mix:+mix.value,span:+duration.value});
+ }
+ publish.onclick=()=>{if(send())ui.close()};
+ pin.onclick=()=>{ui.close();mark.hidden=false;marking='room'};
+ release.onclick=()=>{if(publishScene('fx',null))ui.close()};
+ function receive(value){
+  if(shared?.rev===value?.rev)return;
+  shared=value;release.disabled=!value;
+  $('#roomEffect').textContent=value?'Sala · '+(disasters[value.mode]||'Destruição')+' · '+value.mix+'%':'Nenhum efeito compartilhado';
+  if(!value){if(state?.origin!=null)clear();return}
+  begin([value.x,value.y],false,value.mode,value);
+ }
+ function restore(){
+  clear();
+  if(shared)begin([shared.x,shared.y],false,shared.mode,shared);
  }
  function setup(area,surfaces){
   clear();room=area;floors=surfaces;
   $('#fxPlace').textContent=area.name+' · '+(area.borough||'Manhattan');
  }
  function eventPulse(){
-  if(scenario?.theme&&room.parent==null)begin(null,false,scenario.theme);
+  if(shared)restore();
+  else if(scenario?.theme&&room.parent==null)begin(null,false,scenario.theme);
  }
  function configure(config){
   clear();scenario=config;eventPulse();
@@ -67,7 +95,7 @@ export function director($,{prepare,hero,civilians}){
  $('#applyFX').onclick=()=>{begin();ui.close()};
  $('#pointFX').onclick=()=>{ui.close();mark.hidden=false;marking=true};
  $('#markFx button').onclick=cancelMark;
- $('#clearFX').onclick=()=>{clear();ui.close()};
+ $('#clearFX').onclick=()=>{restore();ui.close()};
  mix.oninput=()=>{$('#powerFX').textContent=mix.value+'%'};
  mix.oninput();
  for(const p of people)person.add(new Option(p.name+' · '+p.age+' anos',p.id));
@@ -77,7 +105,7 @@ export function director($,{prepare,hero,civilians}){
   $('#countFX').textContent=copy.value.length+' / 200';
  };
  $('#resetFX').onclick=()=>{
-  clear();mode.value='cosmic';mode.onchange();sound.checked=false;$('#soundStatus').textContent='';mix.value=80;mix.oninput();quality.value='auto';duration.value=0;
+  restore();mode.value='cosmic';mode.onchange();sound.checked=false;$('#soundStatus').textContent='';mix.value=80;mix.oninput();quality.value='auto';duration.value=0;
   magic.checked=travel.checked=cameo.checked=false;story.value='intro';story.onchange();
   copy.value='';copy.oninput();person.value='0';seen.clear();
  };
@@ -161,10 +189,11 @@ export function director($,{prepare,hero,civilians}){
    shot-=delta;
    if(shot<=0)finish();
   }
+  if(shared?.span&&performance.now()-shared.origin>=shared.span*1000)receive(null);
   if(!state)return;
   const s=state;
-  s.age+=delta;
-  if(s.span&&s.age>=s.span){clear();return}
+  s.age=s.origin==null?s.age+delta:Math.max(0,(performance.now()-s.origin)/1000);
+  if(s.span&&s.age>=s.span){restore();return}
   if(!s.fixed){
    [s.x,s.y]=screen(hero.pos);
   }
@@ -178,7 +207,7 @@ export function director($,{prepare,hero,civilians}){
   s.eco=quality.value==='eco'||(quality.value==='auto'&&(innerWidth<690||seconds<cooldown));
  }
  return {
-  setup,arrival,passage,advance,open,cancelMark,configure,introduce,
+  setup,arrival,passage,advance,open,cancelMark,configure,introduce,receive,
   narrate(text){play('story',text)},
   dismiss(){cancelMark();if(ui.open)ui.close();if(film.open)finish()},
   get busy(){return ui.open||film.open},
@@ -189,7 +218,8 @@ export function director($,{prepare,hero,civilians}){
   place(p){
    if(!marking)return false;
    if(p[0]<0||p[0]>1536||p[1]<0||p[1]>1024)return true;
-   begin(p);return true;
+   if(marking==='room'){cancelMark();send(p)}else begin(p);
+   return true;
   },
   tremor(){
    if(!state?.sites||quiet())return [0,0];

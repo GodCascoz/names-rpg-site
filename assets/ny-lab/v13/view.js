@@ -73,7 +73,11 @@ export const markup=`
  <div class="line"><button id="applyFX" class="gold">No avatar</button><button id="pointFX">Marcar no mapa</button><button id="clearFX">Remover</button></div>
  <label><input id="soundFX" type="checkbox"> Sons de destruição e catástrofes</label>
  <p id="soundStatus" role="status"></p>
- <p>Um efeito local por vez. Destruição e catástrofes atingem o cenário inteiro e fazem os civis fugir. Marque o epicentro ou use sua posição. A cena volta ao normal ao remover o efeito ou trocar de sala.</p>
+ <fieldset><legend>Direção da sala</legend>
+ <p id="roomEffect" role="status">Nenhum efeito compartilhado</p>
+ <div class="line"><button id="publishFX">Aplicar à sala</button><button id="markRoomFX">Marcar para a sala</button><button id="releaseFX" disabled>Remover da sala</button></div>
+ <p>Compartilhe destruição ou uma catástrofe com quem está nesta sala. Os controles acima desta seção são locais. O som e a qualidade são individuais.</p>
+ </fieldset>
  <label><input id="magicFX" type="checkbox"> Usar o efeito ao conjurar</label>
  <label><input id="travelFX" type="checkbox"> Transições cinematográficas nas viagens</label>
  <label><input id="cameoFX" type="checkbox"> Apresentar um morador ao chegar ao bairro</label>
