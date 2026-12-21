@@ -2,9 +2,9 @@ export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
- frame.title='Nova York · Fase 11';
+ frame.title='Nova York · Fase 12';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=11.0',import.meta.url);
+ const src=new URL('./game.js?v=12.0',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -107,6 +107,10 @@ export function surface(){
  @media(max-height:460px){#balloons{top:59px;max-height:41dvh}#chatButton{bottom:63px}#conversation{bottom:8px}}
  @media(prefers-reduced-motion:reduce){.ny-slot{animation:none}}
  #sky{position:fixed;inset:0 12px 0 auto;margin:auto 0;width:min(302px,94vw);max-height:94dvh;overflow:auto;padding:18px;border-radius:16px;color:#ffefce;border:1px solid #aa8755;background:#131320f7;box-shadow:0 14px 50px #0007}
+ #sky fieldset{margin:14px 0 0;border:1px solid #705c48;border-radius:10px;padding:0 10px 10px;min-width:0}
+ #sky legend{color:#ffc986;padding:0 6px;font:18px Georgia}
+ #sky #rotateCast{width:100%;height:34px}
+ #sky #portraits{width:100%;height:auto;background:linear-gradient(110deg,#333044,#231e2f);border-radius:8px;cursor:default;touch-action:pan-y}
  #sky::backdrop{background:transparent}
  #sky label{display:block;margin:10px 0;font-size:13px}
  #sky select,#sky input[type=range]{display:block;width:100%;margin:5px 0 0}
@@ -121,7 +125,7 @@ export function surface(){
  @media(max-height:580px){nav{grid-template-columns:repeat(3,1fr)}}
  </style></head><body>
  <canvas tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
- <header><small>Manhattan &nbsp; / &nbsp; 11</small><h1>Greenwich Village</h1></header>
+ <header><small>Manhattan &nbsp; / &nbsp; 12</small><h1>Greenwich Village</h1></header>
  <nav aria-label="Câmera e controles"><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="skyButton" aria-label="Ambiente" aria-haspopup="dialog" title="Ambiente">☀︎</button><button id="help" title="Como jogar">?</button></nav>
  <dialog id="sky" aria-labelledby="skyTitle">
  <small id="skyStatus"></small><h2 id="skyTitle">Ambiente</h2>
@@ -133,6 +137,15 @@ export function surface(){
  <label><input type="checkbox" id="still"> Reduzir movimento</label>
  <label><input type="checkbox" id="thunder"> Som de trovão</label>
  <p id="audioNote" role="status"></p>
+ <fieldset><legend>Civis</legend>
+ <label>Pedestres por bairro<select id="residents"><option value="0">Desativados</option><option value="3">3 · Poucos</option><option value="5" selected>5 · Normal</option><option value="8">8 · Todos</option></select></label>
+ <button id="rotateCast" type="button">Alternar moradores</button>
+ <label>Ameaça simulada<select id="risk"><option value="0">Apenas ações visíveis</option><option value="1">Urbana</option><option value="2">Continental</option><option value="3">Planetária</option><option value="4">Cósmica</option><option value="5">Multiversal</option></select></label>
+ <label><input type="checkbox" id="evacuate"> Simular perigo por destruição</label>
+ <p>Simulação local em áreas externas. Não altera fichas nem danifica o mapa.</p>
+ <label>Galeria de moradores<select id="portrait"></select></label>
+ <canvas id="portraits" width="600" height="300" aria-label="Vistas de frente, costas e perfil"></canvas>
+ </fieldset>
  <form method="dialog"><button type="button" id="resetSky">Restaurar</button><button>Fechar</button></form>
  </dialog>
  <section id="avatars" aria-label="Avatar Engine">
@@ -151,12 +164,12 @@ export function surface(){
  </div></div></section>
  <div id="msg" role="status">Carregando Greenwich Village…</div>
  <aside hidden><small>Arquivo de Bleecker Street</small><h2></h2><p></p><button aria-label="Fechar relato">×</button></aside>
- <div id="helpbox" hidden><h2>Explorar Nova York</h2><p>Em Bairros (M), escolha uma conexão ou um interior. Para ir a Greenpoint, pegue a balsa no Financial District ou em Midtown. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha. Use ☀︎ para controlar o clima e a luz.</p><button aria-label="Fechar ajuda">×</button></div>
+ <div id="helpbox" hidden><h2>Explorar Nova York</h2><p>Em Bairros (M), escolha uma conexão ou um interior. Para ir a Greenpoint, pegue a balsa no Financial District ou em Midtown. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha. Use ☀︎ para mudar o ambiente e ver os civis, a galeria e as reações a ameaças.</p><button aria-label="Fechar ajuda">×</button></div>
  <div id="info" hidden></div><footer><span id="score">0 / 3</span></footer>
  <button id="districts" aria-haspopup="dialog">Bairros</button>
  <dialog id="atlas" aria-label="Mapa de Nova York">
  <button class="close" aria-label="Fechar mapa">×</button>
- <small>Nova York &nbsp; / &nbsp; 11</small><h2>Manhattan</h2>
+ <small>Nova York &nbsp; / &nbsp; 12</small><h2>Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
  <div id="balloons" aria-live="polite"></div>

@@ -1,5 +1,7 @@
 import {movable} from '../v6/drag.js';
 import {controlSky} from '../v11/controls.js';
+import {streetLife} from '../v12/residents.js';
+import {paintPerson} from '../v12/portraits.js';
 import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
 import {street,lane,pavement} from '../v2/district.js';
 import {social} from '../v5/social.js';
@@ -8,7 +10,7 @@ import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=11.0';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=12.0';
 import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
@@ -147,6 +149,7 @@ const sky=controlSky($,()=>{
  stop();dismiss();showPanel(false);return true;
 });
 let light,posts=[],surfaces=[];
+const civilians=streetLife($,say);
 function cancelTrip(){
  pending?.cancel();pending=null;
 }
@@ -206,12 +209,13 @@ function travel(link){
  say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
 }
 function describe(){
+ civilians.enter(area,interior(area.id),hero,points());
  const g=area.geometry;
  surfaces=g?[...g.floors,...(g.walks||[])]:[street,lane,...pavement];
  // Existing masks use narrow, tall silhouettes for street lights.
  posts=g?g.masks.filter(([x,y,w,h])=>w<=26&&h>=190).map(([x,y,w,h])=>[x,y-h+34,(h-34)/169])
   :lamps.map(([x,y,k])=>[x,y-169*k,k]);
- $('header small').textContent=(area.borough||'Manhattan')+'  /  11';
+ $('header small').textContent=(area.borough||'Manhattan')+'  /  12';
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
  const footer=$('footer'),list=points();
@@ -425,6 +429,19 @@ function drawHero(t,person=actor,body=hero,local=true){
   const label=person.pose==='hover'||person.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
  }
+ occlude(body,x,y,size);
+}
+function drawCivilian(t,n){
+ const [x,y]=screen(n.pos),size=n.profile.meters*ppm*C;
+ const [u,v]=view([x,y]),margin=size*camera.z;
+ if(u < -margin||v < -margin||u>innerWidth+margin||v>innerHeight+margin*1.7)return;
+ castShadow(ctx,light,x,y,size);
+ ctx.fillStyle='#1d0c1b75';ctx.beginPath();
+ ctx.ellipse(x,y,size*.26,size*.078,0,0,Math.PI*2);ctx.fill();
+ paintPerson(ctx,n,x,y,size,t,light.reduced);
+ occlude(n,x,y,size);
+}
+function occlude(body,x,y,size){
  for(const m of roomMasks??masks){
   if(body.pos[1]>=m.y||Math.abs(x-m.x)>m.w+size||y<m.y-(m.h??230))continue;
   ctx.save();polygon(m.points);ctx.clip();
@@ -442,6 +459,7 @@ function draw(t){
  const transform='translate3d('+ox+'px,'+oy+'px,0) scale('+z+')';
  if(transform!==mapTransform){map.style.transform=transform;mapTransform=transform}
  groundLight(ctx,light,area,surfaces);
+ civilians.water(ctx,light);
  if(debug){
   if(!mesh){
    mesh=document.createElement('canvas');mesh.width=1536;mesh.height=1024;
@@ -462,9 +480,11 @@ function draw(t){
  }
  drawLinks(z);
  let here=false;
- for(const peer of others){
+ const crowd=civilians.list.length?[...others,...civilians.list].sort((a,b)=>a.pos[1]-b.pos[1]):others;
+ for(const peer of crowd){
   if(!here&&peer.pos[1]>hero.pos[1]){drawHero(t);here=true}
-  drawHero(t,peer.actor,peer,false);
+  if(peer.profile)drawCivilian(t,peer);
+  else drawHero(t,peer.actor,peer,false);
  }
  if(!here)drawHero(t);
  lighting(ctx,light,1536,1024,posts);
@@ -510,6 +530,7 @@ function frame(t){
  const active=chat.active()||actor.busy||hero.moving||hero.route.length||keys.size||pointers.size;
  updateMotion(now);
  others=chat.step(hero,actor,now,dt);
+ if(!crossing)civilians.advance(dt,hero,actor,others,light);
  const oldX=camera.x,oldY=camera.y;
  if(camera.follow){
   const [u,v]=screen(hero.pos),alpha=1-Math.exp(-dt*8);
@@ -518,7 +539,7 @@ function frame(t){
  }
  // Keep the camera responsive while limiting stationary map repaints.
  const settling=Math.abs(camera.x-oldX)+Math.abs(camera.y-oldY)>.05;
- if(active||settling||now-paint>=80){draw(t);paint=now}
+ if(active||settling||now-paint>=(civilians.list.some(n=>n.moving)?40:80)){draw(t);paint=now}
 }
 alignGardenPavement();
 resize();center();
