@@ -1,5 +1,5 @@
 import {createRecordsClient,isDiscord} from '../../supabase-client-CC04ShdM.js';
-import {attach} from './entry.js?v=9.0';
+import {attach} from './entry.js?v=10.0';
 
 const login = document.querySelector('#login');
 const status = document.querySelector('#status');
@@ -29,7 +29,7 @@ async function verify() {
     await attach(nav,client,user.id);
     if (id !== serial) {nav.replaceChildren(login);return;}
     status.textContent = nav.querySelector('[data-ny-lab]')
-      ? 'Rank Ômega confirmado. Explore Manhattan ou crie e teste um projeto local.'
+      ? 'Rank Ômega confirmado. Explore Manhattan e Brooklyn ou crie e teste um projeto local.'
       : 'O servidor não liberou a entrada. Confira o Rank Ômega e tente novamente.';
   } catch {
     login.hidden = false;

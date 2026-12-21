@@ -1,4 +1,4 @@
-import {bounds,shapes} from './world.js?v=9.0';
+import {bounds,shapes} from './world.js?v=10.0';
 import {models} from './figure.js';
 const colors={wall:'#ff847c',mask:'#c7a3ff',deck:'#9cdcff',stair:'#ffc57a',slope:'#ffd870',layer:'#faa9dd',start:'#fff4c5'};
 function line(c,p,close=true){

@@ -2,9 +2,9 @@ export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
- frame.title='Manhattan · Fase 9';
+ frame.title='Nova York · Fase 10';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=9.0',import.meta.url);
+ const src=new URL('./game.js?v=10.0',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -68,9 +68,18 @@ export function surface(){
  #stops button{position:relative}
  #stops button::before{content:"";border:2px solid #edcc87;border-radius:50%;width:10px;height:10px;background:#151321;position:absolute;left:-27px;top:calc(50% - 7px)}
  #stops [aria-current]::before{background:#96f1dc}
+ #stops button.ferry{background:#102d43;color:#def6ff;border-color:#609ebc;align-items:center}
+ #stops button.ferry::before{background:#9cdeff;border-color:#102d43;box-shadow:0 0 0 1px #9cdeff}
+ #stops button.ferry span{color:#b3e6ff}
+ #stops button.ferry:is(:hover,:focus-visible){background:#194868}
  #door{width:100%}
  #veil{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#100f1b;color:#ffe6b6;pointer-events:none;opacity:0;transition:opacity .19s;font:26px Georgia}
  body.travel #veil{opacity:1;pointer-events:auto}
+ #veil.ferry{background:radial-gradient(ellipse at bottom,#164059,#091320 76%);padding:20px;color:#edfbff}
+ #veil.ferry::before{content:"Balsa · East River";color:#9cdeff;font:600 12px system-ui;text-transform:uppercase;letter-spacing:.2em;margin-bottom:12px}
+ #veil.ferry::after{content:"";background:#9cdeff;height:2px;margin:20px auto 0;width:min(235px,65vw);transform-origin:left}
+ @media(prefers-reduced-motion:no-preference){body.travel #veil.ferry::after{animation:sailing .85s ease-out both}}
+ @keyframes sailing{from{transform:scaleX(0)}to{transform:scaleX(1)}}
  @media(max-height:490px){#districts{bottom:65px;right:8px}#atlas{padding:10px 18px}#stops{margin:7px 0;gap:3px}}
  @media(max-width:370px){footer button{padding:0 4px}#atlas button{font-size:12px;padding:6px}}
  @media(prefers-reduced-motion:reduce){#veil{transition:none}}
@@ -99,7 +108,7 @@ export function surface(){
  @media(prefers-reduced-motion:reduce){.ny-slot{animation:none}}
  </style></head><body>
  <canvas tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
- <header><small>Manhattan &nbsp; / &nbsp; 09</small><h1>Greenwich Village</h1></header>
+ <header><small>Manhattan &nbsp; / &nbsp; 10</small><h1>Greenwich Village</h1></header>
  <nav aria-label="Câmera e controles"><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="help" title="Como jogar">?</button></nav>
  <section id="avatars" aria-label="Avatar Engine">
  <select id="model" aria-label="Personagem" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
@@ -117,12 +126,12 @@ export function surface(){
  </div></div></section>
  <div id="msg" role="status">Carregando Greenwich Village…</div>
  <aside hidden><small>Arquivo de Bleecker Street</small><h2></h2><p></p><button aria-label="Fechar relato">×</button></aside>
- <div id="helpbox" hidden><h2>Explorar Manhattan</h2><p>Em Bairros (M), escolha uma conexão ou um interior. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha.</p><button aria-label="Fechar ajuda">×</button></div>
+ <div id="helpbox" hidden><h2>Explorar Nova York</h2><p>Em Bairros (M), escolha uma conexão ou um interior. Para ir a Greenpoint, pegue a balsa no Financial District ou em Midtown. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha.</p><button aria-label="Fechar ajuda">×</button></div>
  <div id="info" hidden></div><footer><span id="score">0 / 3</span></footer>
  <button id="districts" aria-haspopup="dialog">Bairros</button>
  <dialog id="atlas" aria-label="Mapa de Nova York">
  <button class="close" aria-label="Fechar mapa">×</button>
- <small>Nova York &nbsp; / &nbsp; 09</small><h2>Manhattan</h2>
+ <small>Nova York &nbsp; / &nbsp; 10</small><h2>Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
  <div id="balloons" aria-live="polite"></div>

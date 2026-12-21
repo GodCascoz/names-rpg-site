@@ -1,9 +1,9 @@
-import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js?v=9.0';
+import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js?v=10.0';
 import {figures,models,directions,motions} from './figure.js';
-import {render,advance} from './canvas.js?v=9.0';
-import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js?v=9.0';
+import {render,advance} from './canvas.js?v=10.0';
+import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js?v=10.0';
 import {layout} from './layout.js';
-import {names} from '../v4/rooms.js?v=9.0';
+import {names} from '../v4/rooms.js?v=10.0';
 
 const options=list=>Object.fromEntries(list.map((v,i)=>[i,v]));
 const strings=list=>Object.fromEntries(list.map(v=>[v,v]));

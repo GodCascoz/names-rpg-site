@@ -5,7 +5,7 @@ import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=9.0';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=10.0';
 import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
@@ -147,22 +147,31 @@ function openAtlas(){
  stop();dismiss();showPanel(false);say('');
  const stops=$('#stops');
  stops.replaceChildren();
- $('#guide').textContent=interior(area.id)?'Volte à rua para seguir a outro bairro.':'Escolha uma rua para ir ao bairro vizinho ou entre no local abaixo.';
+ $('#atlas h2').textContent=area.borough||'Manhattan';
+ const ferry=area.links.some(l=>l.transport==='ferry');
+ $('#guide').textContent=interior(area.id)?'Volte à rua para seguir a outro bairro.':
+  ferry?'Escolha a balsa para cruzar o East River ou siga por terra.':'Escolha uma conexão ou entre no local abaixo.';
  // List direct passages first, followed by the first hop to each remote district.
  const origin=area.parent??area.id;
  const paths=new Map([[origin,null]]);
  for(const [current,first] of paths){
-  for(const link of room(current).links){
+  const links=room(current).links;
+  if(current===origin&&ferry)links.sort((a,b)=>Number(b.transport==='ferry')-Number(a.transport==='ferry'));
+  for(const link of links){
    if(!interior(link.id)&&!paths.has(link.id))paths.set(link.id,first||link);
   }
  }
  for(const [id,first] of paths){
-  const name=names[areas.findIndex(x=>x.id===id)];
+  const index=areas.findIndex(x=>x.id===id);
+  const name=names[index],borough=areas[index].borough||'Manhattan';
   const b=document.createElement('button'),sub=document.createElement('span');
   const here=(area.parent??area.id)===id,link=area.links.find(l=>l.id===id);
   b.disabled=here||!link;
   if(here)b.setAttribute('aria-current','location');
-  sub.textContent=here?'Você está aqui':link?.street||('Via '+first.name);
+  const boat=link?.transport==='ferry';
+  if(boat)b.classList.add('ferry');
+  sub.textContent=here?'Você está aqui':boat?'Balsa · '+link.street:link?.street||('Via '+first.name);
+  if(borough!==(area.borough||'Manhattan'))sub.textContent=borough+' · '+sub.textContent;
   b.append(name,sub);b.onclick=()=>travel(link);stops.append(b);
  }
  const door=area.links.find(l=>l.icon==='⌂'||l.icon==='↩');
@@ -172,7 +181,9 @@ function openAtlas(){
  $('#door').onclick=()=>travel(door);
  }else{
   $('#door').onclick=null;
-  $('#guide').textContent=area.landmark+' · Escolha uma passagem para o bairro vizinho.';
+  $('#guide').textContent=area.landmark+' · '+(ferry
+   ? (area.borough?'Escolha o desembarque em Manhattan.':'Pegue a balsa para Brooklyn ou siga por terra.')
+   :'Escolha uma passagem para o bairro vizinho.');
  }
  atlas.showModal();stops.scrollTop=0;atlas.scrollTop=0;
 }
@@ -184,9 +195,10 @@ function travel(link){
  if(!actor.ready||actor.pose!=='idle')return say('Levante ou pouse antes de atravessar.');
  if(!go(link.place,null,true))return;
  pending=prepare(link.id);
- say('A caminho de '+link.name+'…',0);
+ say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
 }
 function describe(){
+ $('header small').textContent=(area.borough||'Manhattan')+'  /  10';
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
  const footer=$('footer'),list=points();
@@ -207,11 +219,15 @@ async function arrive(){
   trip.cancel();say('Aproxime-se da passagem.');return;
  }
  stop();drag=null;pointers.clear();
- crossing=true;veil.textContent=next.landmark?next.name+' · '+next.landmark:next.name;document.body.classList.add('travel');
+ const ferry=link.transport==='ferry';
+ crossing=true;
+ veil.classList.toggle('ferry',ferry);
+ veil.textContent=ferry?area.name+' → '+next.name:next.landmark?next.name+' · '+next.landmark:next.name;
+ document.body.classList.add('travel');
  document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=true);
  let ok=false;
  try{
-  const [texture]=await Promise.all([trip.ready,pause(210)]);
+  const [texture]=await Promise.all([trip.ready,pause(ferry&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1050:210)]);
   if(!texture)throw Error('map');
   const target=next.links.find(l=>l.id===area.id).place;
   useRoom(next.geometry);
@@ -238,12 +254,19 @@ function drawLinks(z){
  for(const link of area.links){
   const [x,y]=screen(link.place);
   ctx.save();ctx.translate(x,y);ctx.scale(1/z,1/z);
-  ctx.strokeStyle='#94eed9';ctx.lineWidth=1.8;
+  const ferry=link.transport==='ferry';
+  ctx.strokeStyle=ferry?'#9cdeff':'#94eed9';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.ellipse(0,0,17,8,0,0,Math.PI*2);ctx.stroke();
   if(dist(link.place,hero.pos)>1){
-   circle(0,-24,15,'#0a2227ee');ctx.stroke();
-   ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#b4ffea';
+   circle(0,-24,15,ferry?'#082d4a':'#0a2227ee');ctx.stroke();
+   ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle=ferry?'#d3f3ff':'#b4ffea';
    ctx.fillText(link.icon,0,-18);
+   if(ferry){
+    ctx.font='600 12px system-ui';
+    const width=link.labelWidth??=Math.ceil(ctx.measureText(link.name).width)+16;
+    ctx.fillStyle='#082d4a';ctx.fillRect(-width/2,-60,width,20);
+    ctx.fillStyle='#e6f8ff';ctx.fillText(link.name,0,-46);
+   }
   }
   ctx.restore();
  }
@@ -301,7 +324,12 @@ cv.onpointerup=e=>{
  pointers.delete(e.pointerId);
  if(drag&&!drag.pan){
   const p=inverse(point(e));
-  const exit=area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21});
+  const exit=area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21})
+   ||area.links.find(l=>{
+    if(!l.labelWidth||dist(l.place,hero.pos)<=1)return false;
+    const [x,y]=screen(l.place);
+    return Math.abs((x-p[0])*camera.z)<=l.labelWidth/2&&Math.abs((y-p[1])*camera.z-50)<=10;
+   });
   if(exit){travel(exit);drag=null;return}
   const idx=points().findIndex(({pin})=>Math.hypot(pin[0]-p[0],pin[1]-p[1])*camera.z<25);
   if(idx>=0)go(points()[idx].place,idx);

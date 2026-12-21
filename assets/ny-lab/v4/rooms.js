@@ -1,7 +1,8 @@
 import {extensions as lower,crossings as lowerRoutes} from '../v7/lower.js';
 import {neighborhoods,avenues} from '../v8/manhattan.js';
 import {uptown,routes} from '../v9/uptown.js';
-const extensions=[...lower,...neighborhoods,...uptown],crossings=[...lowerRoutes,...avenues,...routes];
+import {greenpoint,ferries} from '../v10/brooklyn.js';
+const extensions=[...lower,...neighborhoods,...uptown,greenpoint],crossings=[...lowerRoutes,...avenues,...routes,...ferries];
 import {onSteps,path} from "../v2/district.js";
 // Each area uses the same 1536 x 1024 atlas coordinates as Greenwich.
 // Walkable polygons are inset from the art edge. A doorway is a return pair.
@@ -41,10 +42,10 @@ export function room(id){
  const links=[];
  if(a.north)links.push({id:id-1,place:a.north,name:names[id-1],icon:'↑',street:streets[id-1]});
  if(a.south)links.push({id:id+1,place:a.south,name:names[id+1],icon:'↓',street:streets[id]});
- for(const [from,to,street,start,end,forward,back] of crossings){
+ for(const [from,to,street,start,end,forward,back,transport] of crossings){
   if(id!==from&&id!==to)continue;
   const dest=id===from?to:from;
-  links.push({id:dest,street,place:id===from?start:end,icon:id===from?forward:back,name:names[areas.findIndex(x=>x.id===dest)]});
+  links.push({id:dest,street,transport,place:id===from?start:end,icon:id===from?forward:back,name:names[areas.findIndex(x=>x.id===dest)]});
  }
  if(a.door)links.push({id:id+4,place:a.door,name:doors[id],icon:'⌂'});
  return {...a,name:a.name||names[id],links};

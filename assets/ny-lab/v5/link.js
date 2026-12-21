@@ -98,7 +98,7 @@ export function connect(frame,client){
  }
  port.onmessage=async({data:m})=>{
   if(closed||!m)return;
-  if(m.type==='room'&&Number.isInteger(m.area)&&m.area>=0&&m.area<24){
+  if(m.type==='room'&&Number.isInteger(m.area)&&m.area>=0&&m.area<25){
    if(m.area!==current?.area)start(m.area);
    return;
   }
