@@ -37,10 +37,10 @@ function line(m,moderate){
  el.dataset.id=m.id;
  return el;
 }
-export function social($,getActor,stopKeys){
+export function social($,getActor,stopKeys,deferEntry=false){
  const form=$('#talk'),input=$('#words'),drawer=$('#conversation'),log=$('#lines'),status=$('#connection');
  const stage=$('#balloons'),crowd=new Crowd(),history=new Map(),tombstones=new Set();
- let port,area=0,peers=[],online=false,style=0,more=false,force=false;
+ let port,area=deferEntry?null:0,peers=[],online=false,style=0,more=false,force=false;
  const queue=[],visible=[],pool=[];
  const send=(type,data)=>port?.postMessage({area,type,data});
  const transmit=transmitter(p=>send('motion',p));
@@ -116,7 +116,9 @@ export function social($,getActor,stopKeys){
  }
  const attach=e=>{
   if(e.source!==parent||e.data!=='ny5:port'||!e.ports[0]||port)return;
-  port=e.ports[0];port.onmessage=receive;send('room');removeEventListener('message',attach);
+  port=e.ports[0];port.onmessage=receive;
+  if(area!==null)send('room');
+  removeEventListener('message',attach);
  };
  addEventListener('message',attach);
  function toggle(){

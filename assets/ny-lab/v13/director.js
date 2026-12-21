@@ -21,26 +21,35 @@ export function director($,{prepare,hero,civilians}){
  const magic=$('#magicFX'),travel=$('#travelFX'),cameo=$('#cameoFX');
  const quiet=()=>reduced.matches||still.checked;
  const seen=new Set();
- let room,floors,state=null,shot=0,marking=false,seconds=0,slow=0,cooldown=0;
+ let room,floors,state=null,shot=0,marking=false,seconds=0,slow=0,cooldown=0,scenario=null;
  const cancelMark=()=>{mark.hidden=true;marking=false};
  function clear(){
   state=null;cancelMark();sky(false);
   button.setAttribute('aria-pressed','false');
  }
- function begin(point,spell=false){
+ function begin(point,spell=false,theme=null){
   clear();
-  const name=mode.value;
+  const name=theme||mode.value;
   const fixed=!!point||name==='damage';
   const ground=point?pick(point):hero.pos.slice();
   const [x,y]=point||screen(ground);
   state={mode:name,ground,fixed,x,y,power:0,mix:Number(mix.value)/100,
-   age:0,span:spell?3:Number(duration.value),colors:accents[name]||palette(room),
+   age:0,span:theme?12:spell?3:Number(duration.value),colors:accents[name]||palette(room),
    paths:name==='damage'?damagePath(floors,x,y):null};
   button.setAttribute('aria-pressed','true');
  }
  function setup(area,surfaces){
   clear();room=area;floors=surfaces;
   $('#fxPlace').textContent=area.name+' · '+(area.borough||'Manhattan');
+ }
+ function eventPulse(){
+  if(scenario?.theme&&room.parent==null)begin(null,false,scenario.theme);
+ }
+ function configure(config){
+  clear();scenario=config;eventPulse();
+ }
+ function introduce(text,title,place){
+  play('mode',text,null,{title,place});
  }
  function open(){
   if(!room||!prepare())return;
@@ -66,7 +75,7 @@ export function director($,{prepare,hero,civilians}){
   magic.checked=travel.checked=cameo.checked=false;story.value='intro';story.onchange();
   copy.value='';copy.oninput();person.value='0';seen.clear();
  };
- function play(type,text,p){
+ function play(type,text,p,caption=null){
   if(film.open)return;
   const picture=$('#cameo'),art=picture.getContext('2d');
   picture.hidden=!p;
@@ -74,10 +83,12 @@ export function director($,{prepare,hero,civilians}){
    art.clearRect(0,0,260,460);
    paintPerson(art,{profile:p,direction:0},130,448,430,0,true);
   }
-  $('#cinema small').textContent=p?room.name+' · '+p.age+' anos':type==='intro'?'Nova York · '+(room.borough||'Manhattan'):room.name;
+  film.dataset.kind=caption?scenario.kind:'';
+  if(caption)film.style.setProperty('--mode-color',scenario.accent);
+  $('#cinema small').textContent=caption?scenario.label+' · '+caption.place:p?room.name+' · '+p.age+' anos':type==='intro'?'Nova York · '+(room.borough||'Manhattan'):room.name;
   const title=$('#cinema h2');
   title.hidden=!p&&type==='story';
-  title.textContent=p?p.name:room.name;
+  title.textContent=caption?caption.title:p?p.name:room.name;
   $('#cinema p').textContent=text||(!p?room.landmark||'':'');
   shot=Math.max(p?4.5:4,1.8+text.length/14);
   film.style.setProperty('--length',shot+'s');
@@ -108,12 +119,14 @@ export function director($,{prepare,hero,civilians}){
   ui.close();play(story.value,text,p);
  };
  function arrival(){
+  eventPulse();
   if(!cameo.checked||!civilians.list.length||seen.has(room.id))return;
   seen.add(room.id);play('card','',civilians.list[0].profile);
  }
  // Skipping the title never skips texture decoding or the destination checks.
  function passage(veil,next,ferry,normal){
-  const cinematic=travel.checked;
+  const cinematic=travel.checked||!!scenario;
+  veil.dataset.kind=scenario?.kind||'';
   veil.classList.toggle('ferry',ferry&&!cinematic);
   veil.classList.toggle('cue',cinematic);veil.classList.toggle('quiet',quiet());
   if(!cinematic){
@@ -122,9 +135,10 @@ export function director($,{prepare,hero,civilians}){
   }
   const card=document.createElement('div'),from=document.createElement('small'),to=document.createElement('b');
   const skip=document.createElement('button');
-  from.textContent=ferry?'East River · '+room.name:room.name+'   /   Nova York';
+  from.textContent=scenario?(scenario.theme?scenario.label:scenario.title)+'   /   '+(ferry?'East River':room.name):
+   ferry?'East River · '+room.name:room.name+'   /   Nova York';
   to.textContent=next.name;skip.textContent='Pular';
-  veil.style.setProperty('--accent',palette(next)[0]);
+  veil.style.setProperty('--accent',scenario?.accent||palette(next)[0]);
   veil.dataset.way=ferry?'river':room.parent!=null||next.parent!=null?'door':'street';
   card.append(from,to,document.createElement('span'));veil.replaceChildren(card,skip);
   return new Promise(resolve=>{
@@ -157,7 +171,7 @@ export function director($,{prepare,hero,civilians}){
   s.eco=quality.value==='eco'||(quality.value==='auto'&&(innerWidth<690||seconds<cooldown));
  }
  return {
-  setup,arrival,passage,advance,open,cancelMark,
+  setup,arrival,passage,advance,open,cancelMark,configure,introduce,
   get busy(){return ui.open||film.open},
   get presenting(){return film.open},
   get active(){return !!state},

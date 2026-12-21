@@ -1,18 +1,19 @@
 import {movable} from '../v6/drag.js';
 import {controlSky} from '../v11/controls.js';
 import {streetLife} from '../v12/residents.js?v=13.0';
-import {director} from '../v13/director.js';
+import {director} from '../v13/director.js?v=14.0';
+import {gameModes} from '../v14/modes.js';
 import {paintPerson} from '../v12/portraits.js';
 import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
 import {street,lane,pavement} from '../v2/district.js';
-import {social} from '../v5/social.js';
+import {social} from '../v5/social.js?v=14.0';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
 import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=12.0';
-import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
+import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project,spawn} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
 const clock=new MotionClock(hero);
@@ -29,7 +30,7 @@ function say(s,ms=2300){
 const menu=$('#model'),studio=$('#studio'),toggle=$('#toggle'),preview=$('#preview').getContext('2d');
 const flight=$('[data-act="flight"]'),state=$('#state');
 let actor,selected,previous;
-const chat=social($,()=>actor,()=>keys.clear());
+const chat=social($,()=>actor,()=>keys.clear(),true);
 let others=[];
 for(const [panel,grip] of [['aside','h2'],['#helpbox','h2'],['#conversation','.top'],['#atlas','h2'],['#avatars','#studio']]){
  const box=$(panel);
@@ -158,6 +159,19 @@ const fx=director($,{hero,civilians,prepare(){
  if(crossing||!actor||menu.disabled)return false;
  stop();dismiss();showPanel(false);drag=null;pointers.clear();return true;
 }});
+const modes=gameModes($,{
+ fx,location:()=>area,relocate,
+ beforeOpen(){
+  if(crossing||!actor||menu.disabled||fx.busy||atlas.open||$('#sky').open)return false;
+  fx.cancelMark();stop();dismiss();showPanel(false);drag=null;pointers.clear();
+  return true;
+ },
+ resume(){
+  describeMode();last=0;previous=performance.now();clock.reset(previous);
+  say(modes.label==='Livre'?'Abra Bairros para viajar ou Modo para preparar uma cena.':'',3200);
+  cv.focus({preventScroll:true});
+ }
+});
 function cancelTrip(){
  pending?.cancel();pending=null;
 }
@@ -186,7 +200,7 @@ function openAtlas(){
   const name=names[index],borough=areas[index].borough||'Manhattan';
   const b=document.createElement('button'),sub=document.createElement('span');
   const here=(area.parent??area.id)===id,link=area.links.find(l=>l.id===id);
-  b.disabled=here||!link;
+  b.disabled=here||!link;b.dataset.area=id;
   if(here)b.setAttribute('aria-current','location');
   const boat=link?.transport==='ferry';
   if(boat)b.classList.add('ferry');
@@ -205,6 +219,7 @@ function openAtlas(){
    ? (area.borough?'Escolha o desembarque em Manhattan.':'Pegue a balsa para Brooklyn ou siga por terra.')
    :'Escolha uma passagem para o bairro vizinho.');
  }
+ modes.guide(stops,paths);
  atlas.showModal();stops.scrollTop=0;atlas.scrollTop=0;
 }
 $('#districts').onclick=openAtlas;
@@ -217,6 +232,9 @@ function travel(link){
  pending=prepare(link.id);
  say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
 }
+function describeMode(){
+ $('header small').textContent=(area.borough||'Manhattan')+'  /  14 · '+modes.label;
+}
 function describe(){
  civilians.enter(area,interior(area.id),hero,points());
  const g=area.geometry;
@@ -225,7 +243,7 @@ function describe(){
  // Existing masks use narrow, tall silhouettes for street lights.
  posts=g?g.masks.filter(([x,y,w,h])=>w<=26&&h>=190).map(([x,y,w,h])=>[x,y-h+34,(h-34)/169])
   :lamps.map(([x,y,k])=>[x,y-169*k,k]);
- $('header small').textContent=(area.borough||'Manhattan')+'  /  13';
+ describeMode();
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
  const footer=$('footer'),list=points();
@@ -238,6 +256,37 @@ function describe(){
  });
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Only preparation can select a starting district directly. During play a
+// crossing still requires walking to the outgoing link and its return point.
+async function relocate(id,first){
+ if(id===area.id){
+  if(first)chat.room(id);
+  return;
+ }
+ if(actor.pose!=='idle')throw Error('pose');
+ const trip=prepare(id),next=trip.next;
+ try{
+  const texture=await trip.ready;
+  if(!texture)throw Error('map');
+  installRoom(next,texture,next.entry??next.north??spawn);
+ }catch(error){
+  if(area!==next){useRoom(area.geometry);trip.cancel()}
+  throw error;
+ }
+}
+function installRoom(next,texture,target){
+ useRoom(next.geometry);
+ if(!target||!allowed(target))throw Error('portal');
+ texture.style.cssText='position:fixed;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform;width:1536px;height:1024px';
+ texture.setAttribute('aria-hidden','true');
+ cv.before(texture);
+ const old=map;map=texture;mapTransform='';release(old);
+ if(interior(next.id)){streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
+ else if(interior(area.id))camera.z=clamp(streetZoom,min,max);
+ area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
+ actor.animate(false,0);mesh=null;info.hidden=!debug;
+ chat.room(area.id);others=[];describe();center();draw(performance.now());
+}
 async function arrive(){
  const trip=pending;pending=null;
  const {next}=trip;
@@ -255,17 +304,7 @@ async function arrive(){
   const [texture]=await Promise.all([trip.ready,fx.passage(veil,next,ferry,pause)]);
   if(!texture)throw Error('map');
   const target=next.links.find(l=>l.id===area.id).place;
-  useRoom(next.geometry);
-  if(!allowed(target))throw Error('portal');
-  texture.style.cssText='position:fixed;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform;width:1536px;height:1024px';
-  texture.setAttribute('aria-hidden','true');
-  cv.before(texture);
-  const old=map;map=texture;mapTransform='';release(old);
-  if(interior(next.id)){streetZoom=camera.z;camera.z=clamp(innerHeight/1040,min,max)}
-  else if(interior(area.id))camera.z=clamp(streetZoom,min,max);
-  area=next;roomMasks=area.geometry?maskRoom():null;hero.pos=target.slice();hero.moving=false;
-  actor.animate(false,0);mesh=null;info.hidden=!debug;
-  chat.room(area.id);others=[];describe();center();draw(performance.now());ok=true;
+  installRoom(next,texture,target);ok=true;
  }catch{
   if(area!==next){useRoom(area.geometry);trip.cancel()}
  }finally{
@@ -273,7 +312,7 @@ async function arrive(){
   document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=false);
   crossing=false;last=0;previous=performance.now();clock.reset(previous);cv.focus({preventScroll:true});
   say(ok?'':'Falha na travessia. Abra Bairros para tentar de novo.',4500);
-  if(ok)fx.arrival();
+  if(ok&&!modes.arrival())fx.arrival();
  }
 }
 function drawLinks(z){
@@ -367,7 +406,8 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(crossing||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(crossing||modes.busy||!modes.running||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='KeyG'){modes.open();return}
  if(e.code==='KeyF'){fx.open();return}
  if(e.code==='KeyM'){openAtlas();return}
  if(controls.includes(e.code)){
@@ -537,7 +577,7 @@ function updateMotion(now){
 }
 function frame(t){
  requestAnimationFrame(frame);
- if(document.hidden||crossing)return;
+ if(document.hidden||crossing||!modes.running)return;
  const now=performance.now();
  const dt=last?(now-last)/1000:0;
  last=now;
@@ -560,6 +600,7 @@ function frame(t){
 alignGardenPavement();
 resize();center();
 Promise.all([map.decode(),switchModel()]).then(()=>{
- build();describe();say('Escolha uma pista ou abra Bairros para viajar.',3600);
- cv.focus();requestAnimationFrame(frame);
+ build();describe();draw(performance.now());say('');
+ $('#modeButton').disabled=false;
+ modes.open();requestAnimationFrame(frame);
 }).catch(()=>say('Não foi possível carregar o mapa. Reabra o laboratório.',0));
