@@ -68,3 +68,22 @@ await tick();assert.deepEqual(sent[2].sceneCmd,sent[1].sceneCmd);
 await tick();assert.equal(sent[3].sceneRev,4);assert.ok(!sent[3].sceneCmd);
 pipe.close();assert.equal(timers.size,0);
 console.log('OK · reconexão de cena, comando único e revisão confirmada');
+
+// An invalid cache response must never reuse another snapshot or advance chat.
+const sentHub=[],got=[];
+const room=stream({rpc:async item=>{
+ sentHub.push({...item});
+ const n=sentHub.length;
+ if(n===2)throw Error('lost');
+ const hub={rosterTag:n<4?'a':'b',roster:n===1||n===5?[{seat:n}]:null,whispers:[]};
+ if(n>=6){delete hub.rosterTag;hub.roster=[{seat:n}]}
+ return {...result,after:n,hub};
+},deliver:x=>got.push(x.hub.roster[0].seat),fail:e=>failures.push(e.message)});
+await tick();
+for(let i=0;i<6;i++){room.refresh();await tick()}
+assert.deepEqual(got,[1,1,5,6,7]);
+assert.deepEqual(sentHub.map(r=>r.rosterTag),[undefined,'a','a','a',undefined,'b',undefined]);
+assert.equal(sentHub[4].after,3);
+room.close();
+assert.equal(timers.size,0);
+console.log('OK · presença condicional, perda, recuperação e servidor anterior');

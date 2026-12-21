@@ -14,11 +14,14 @@ export function unpack([seq,avatar,x,y,tx,ty,d,z,pose,speed,aura]){
 export function stream({rpc,deliver,fail}){
  let pending,after=0,known={},started=false,closed=false,inflight=false;
  let sceneRev=0,sceneCmd=null,air=0,hubAt=0,refresh=false;
- let whispers=[];
+ let whispers=[],roster,rosterTag;
  let urgent=false,previousPose='';
  let count=1,timer,last=0,due=0,failures=0,activeUntil=0,hiddenAt=0;
  const controller=new AbortController();
- const cadence=()=>Math.min(950,Math.max(330,18*count));
+ // Keep legacy and idle polling budgets. Only speed up active rooms
+ // after the server has negotiated conditional roster delivery.
+ const baseline=()=>Math.min(950,Math.max(330,18*count));
+ const cadence=()=>rosterTag?Math.min(950,Math.max(330,14*count)):baseline();
  function schedule(delay){
   if(closed||document.hidden||inflight)return;
   const next=performance.now()+delay;
@@ -33,6 +36,7 @@ export function stream({rpc,deliver,fail}){
   let wait=0;
   try{
    const item={join:first,after,known,sceneRev,air,hub:first||refresh||last>=hubAt};
+   if(item.hub&&rosterTag)item.rosterTag=rosterTag;
    if(whispers.length)item.whisperAfter=whispers.at(-1).id;
    refresh=false;
    const command=sceneCmd;
@@ -41,6 +45,17 @@ export function stream({rpc,deliver,fail}){
    const result=await rpc(item,AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]));
    if(closed)return;
    if(result.error){fail(Error(result.error));return}
+   const hub=result.hub;
+   if(hub){
+    if(Array.isArray(hub.roster)){
+     roster=hub.roster;rosterTag=hub.rosterTag;
+    }else if(rosterTag&&hub.rosterTag===rosterTag&&item.rosterTag===rosterTag){
+     hub.roster=roster;
+    }else{
+     // Do not advance any cursor with a missing or inconsistent snapshot.
+     roster=rosterTag=undefined;refresh=true;throw Error('roster');
+    }
+   }
    const {peers,updates,events,ack,full}=result;
    const now=performance.now();
    const next={};
@@ -59,7 +74,7 @@ export function stream({rpc,deliver,fail}){
    }
    if(result.air!=null)air=result.air;
    deliver({peers,updates,events,first,rtt:Math.round(now-last),scene,sceneAck,hub:result.hub});
-   const interval=full?175:count===1?2800:now<activeUntil?cadence():Math.max(800,cadence()*1.65);
+   const interval=full?175:count===1?2800:now<activeUntil?cadence():Math.max(800,baseline()*1.65);
    wait=Math.max(100,interval*(.96+.08*Math.random())-(now-last));
    if(pending&&count>1)wait=Math.min(wait,Math.max(100,(urgent?250:cadence())-(now-last)));
   }catch(e){

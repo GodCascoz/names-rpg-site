@@ -52,6 +52,7 @@ create function public.ny_lab_hub18(op text,ticket uuid,place text,item jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  who uuid:=auth.uid(); tier text:=ny_lab.role15(); dest uuid; me bigint; other bigint; person uuid; my_peer uuid;
+ roster_text text; roster_tag text;
  sid uuid; label text; result jsonb; entry jsonb; proposal ny_lab.offers18%rowtype; stamp timestamptz;
  txt text:=btrim(item->>'text'); rid uuid:=case when op<>'remove' then (item->>'id')::uuid end; rec bigint; mode text; skill jsonb;
 begin
@@ -80,13 +81,18 @@ begin
   return jsonb_build_object('saving',coalesce(item->'on'='true'::jsonb,false));
  end if;
  if op='pulse' then
-  return jsonb_build_object('self',me,'saving',(select saving from ny_lab.frame17 where seat=me),
-  'roster',coalesce((select jsonb_agg(jsonb_build_object('seat',f.seat,'peer',p.peer,'name',
-   coalesce(nullif(btrim(h.titulo),''),pr.nome_jogador),'handle',k.handle))
+  -- One authorized snapshot. A stable seat order keeps a movement-only update
+  -- from changing the tag. The tag is a cache hint, never an access credential.
+  select coalesce(json_agg(r order by r.seat)::text,'[]') into roster_text from (
+   select f.seat,p.peer,coalesce(nullif(btrim(h.titulo),''),pr.nome_jogador) as name,k.handle
    from ny_lab.frame17 f join ny_lab.presence15 p using(token) join public.profiles pr on pr.id=p.owner_id
    join ny_lab.contacts18 k on k.uid=p.owner_id
    left join public.fichas h on h.id=f.persona and h.owner_id=p.owner_id and exists(select from public.ficha_triagem t where t.ficha_id=h.id and t.status='aprovada')
-   where f.room=place and p.room=place and p.touched>now()-interval '40 seconds'),'[]'),
+   where f.room=place and p.room=place and p.touched>now()-interval '40 seconds'
+  ) r;
+  roster_tag:=md5(roster_text);
+  return jsonb_build_object('self',me,'saving',(select saving from ny_lab.frame17 where seat=me),
+  'rosterTag',roster_tag,'roster',case when (item->>'rosterTag') is distinct from roster_tag then roster_text::jsonb end,
   'friends',coalesce((select jsonb_agg(jsonb_build_object('handle',k.handle,'name',pr.nome_jogador,
    'accepted',l.aceito,'mine',l.autor=who,'online',exists(select from ny_lab.presence15 p where p.owner_id=k.uid and p.touched>now()-interval '40 seconds')))
    from sessions_private.lacos l join public.profiles pr on pr.id=case when l.autor=who then l.alvo else l.autor end
@@ -261,7 +267,9 @@ begin
   reply:=reply||jsonb_build_object('events',events,'air',greatest(n,coalesce((item->>'air')::bigint,0)));
  end if;
  if item->'hub'='true'::jsonb or item->'join'='true'::jsonb then
-  reply:=reply||jsonb_build_object('hub',public.ny_lab_hub18('pulse',ticket,place,jsonb_build_object('whisperAfter',item->'whisperAfter')));
+  reply:=reply||jsonb_build_object('hub',public.ny_lab_hub18('pulse',ticket,place,jsonb_build_object(
+   'whisperAfter',item->'whisperAfter',
+   'rosterTag',case when item->'join' is distinct from 'true'::jsonb then item->>'rosterTag' end)));
  end if;
  return reply;
 end $$;

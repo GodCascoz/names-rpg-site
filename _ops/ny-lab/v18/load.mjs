@@ -21,6 +21,7 @@ await lab(async({db,client})=>{
   const streams=[],seen=users.map(()=>new Map()),speeches=new Set(),totals=[],rtt=[],errors=[];
   const stamps=new Map(),online=new Set(),updates=[],chats=new Map();
   assert.equal(new Set(users.map(u=>u.c.processID)).size,count);
+  let rosterBytes=0,poseBytes=0,rosters=0,pulses=0;
   let seq=0,bytes=0,down=0,timer,begin=Infinity,end=Infinity,completed=0;
   const stats=async()=>(await db.query("select coalesce(sum(total_time),0) as ms,coalesce(sum(calls),0)::int as n from pg_stat_user_functions where funcname=$1",[hub?'ny_lab_sync_hub18':'ny_lab_sync_v17'])).rows[0];
   const initial=await stats();
@@ -36,6 +37,9 @@ await lab(async({db,client})=>{
      completed++;
      if(t>=begin&&t<end){
       down+=size(result);
+      poseBytes+=size(result.updates);
+      if(result.hub)pulses++;
+      if(result.hub?.roster){rosters++;rosterBytes+=size(result.hub.roster)}
       rtt.push(now()-t);
       bytes+=size({ticket:user.ticket,place:'free:0',item})+size(result);
      }
@@ -90,6 +94,7 @@ await lab(async({db,client})=>{
   assert.equal(final.n-initial.n,completed);
   console.log({count,rpcPerSec:round(rtt.length*1000/elapsed),rpcP95:p95(rtt),motionP95:p95(totals),
    chatP95:p95(updates),totalKiBps:round(bytes*1000/1024/elapsed),outKiBps:round(down*1000/1024/elapsed),
+   rosterKiBps:round(rosterBytes*1000/1024/elapsed),poseKiBps:round(poseBytes*1000/1024/elapsed),rosters,pulses,
    sqlAvgMs:round((final.ms-initial.ms)/completed),deliveries:totals.length,finalPeers:seen.reduce((n,map)=>n+map.size,0)});
  }
 },hub?preview('omega').migration:undefined);

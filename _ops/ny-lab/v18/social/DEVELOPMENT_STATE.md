@@ -19,3 +19,19 @@ Executar node _ops/ny-lab/v18/load.mjs --social com PostgreSQL descartável. Sem
 | 50 | 1041,1 | 791,6 | 266,84 | 13,03 |
 
 Todos os 2450 pares convergiram com 50 clientes. Entregas sem duplicação e nenhuma pose residual. Saída 73,7% acima da medição histórica v17 de 153,59 KiB/s. A lista de presença completa é reenviada periodicamente. Medir o custo isolado e testar envio apenas quando mudar antes de ampliar o acesso. Restam duas contas reais, aparelho físico e validação de itens. Fases 19 e 20 não iniciadas.
+
+## 21/12/2026 · Fase 18 · Presença condicional e movimento
+Base experimental 5907559. A primeira resposta entrega a lista completa. Cada fluxo mantém somente sua lista em memória. O servidor verifica ingresso e autorização antes de comparar a versão da lista ordenada. Se ela não mudar, envia apenas a referência junto dos demais dados sociais. Trocas de personagem, mudanças de nome, entradas e saídas atualizam a lista. Erro de referência pede nova cópia sem avançar cursores. Servidores antigos mantêm a cadência original. Salas ativas com 50 pessoas passam de 900 para 700 ms nominais. Sem mudanças em colisões, coordenadas, velocidade local ou permissões.
+
+Comparação local de load.mjs --social com PostgreSQL descartável, movimento contínuo, oito segundos medidos por grupo e três falas. Valores antes → depois.
+
+| Pessoas | Movimento p95 ms | Chat p95 ms | Saída JSON KiB/s | Consultas/s |
+|---|---|---|---|---|
+| 1 | — | — | 0,18 → 0,16 | 0,38 → 0,38 |
+| 10 | 447,5 → 437,2 | 251 → 280,7 | 22,35 → 18,02 | 30,63 → 30,63 |
+| 25 | 580,3 → 488,3 | 434,3 → 342 | 107,37 → 99,72 | 56 → 71,88 |
+| 50 | 1062,5 → 851,6 | 747,4 → 680,1 | 271,71 → 192,06 | 56,25 → 69,38 |
+
+Com 50, a lista consumia 113,38 KiB/s. Nenhum reenvio integral na janela estável, após aquecimento. Posições passaram de 140,57 para 170,9 KiB/s. SQL médio por chamada de 10,52 para 6,81 ms. Os 2450 pares convergiram. Nenhuma fala duplicada ou pose residual. Amostra curta sem latência de internet, renderização ou custo HTTP. Chat com 10 precisa de amostra maior.
+
+Passaram transport.mjs, social_test.mjs e stage_test.mjs --social em Chromium. Nada publicado na main ou instalado no Supabase nesta rodada. Para homologação futura, atualizar incrementalmente apenas ny_lab_hub18 e ny_lab_sync_hub18 e o cliente versionado. Não reaplicar o instalador completo. Pendentes rede real, duas contas independentes e aparelho físico. Recomenda-se nível alto para otimizar os pacotes de movimento. Fase 19 não iniciada.
