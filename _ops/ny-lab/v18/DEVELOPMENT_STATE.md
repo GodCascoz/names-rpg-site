@@ -34,3 +34,11 @@ done
 ```
 
 Auth, Discord, catálogo, nível e Realtime foram simulados. Próximo passo da Fase 18 em ambiente de homologação autorizado com as migrações v16 e v17, contas reais, dispositivos físicos, rede variável e acompanhamento da cota. Confirmar a latência aceitável e o custo antes de ampliar o acesso. Nível recomendado alto.
+
+## Preparação da homologação externa · 21/12/2026
+
+- A página em produção abriu o menu com uma sessão Discord existente com acesso aos editores e ao Painel do Mestre. Sem iniciar partida, enviar mensagens ou refazer o login. A main estava em 23014dd, na Fase 15.
+- Conferência somente de leitura no Supabase N.A.M.E.S. PostgreSQL 17.12, piloto ativo e colunas necessárias compatíveis. Não havia branch separada nem funções v16/v17 instaladas. O plano Free tem franquia de 5 GB de saída sem cache conforme https://supabase.com/docs/guides/platform/manage-your-usage/egress. A projeção de 540 MiB/h corresponderia a cerca de 9 h de sala cheia se toda a franquia estivesse livre e o tráfego fosse constante. O consumo real e o saldo não foram medidos.
+- `stage.mjs` prepara uma migração única com limite de espera de 2 s para bloqueios e a página `homologacao-18.html` com módulos separados. A função `preview` aceita `omega` ou `pilot` e restringe as duas novas funções SQL. Somente o mapa `pages` de 22 arquivos se destina à publicação. Arte, entrada da Fase 15 e Modo Jogador originais preservados. A página usa as salas existentes, portanto convites, mensagens e comandos do mestre teriam efeito real.
+- `node _ops/ny-lab/v18/stage_test.mjs` passou no PostgreSQL descartável para os dois públicos. O Chromium com identidade fictícia confirmou o bloqueio de Sigma na opção Ômega, a ficha de Dr. Axio, o estado online e a passagem até SoHo.
+- Aguardando definição do público e autorização para instalar a migração e publicar a página. Nenhuma alteração externa no banco ou no Pages. Validar acesso, ficha, mapa e saída sem carga ou envio de mensagens. Permanecem pendentes a medição em aparelho físico e a verificação da cota disponível. Fase 19 não iniciada.

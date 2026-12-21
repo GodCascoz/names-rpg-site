@@ -1,19 +1,10 @@
 // Intercept every browser request. Auth, catalog and level are local fixtures.
 // Mode, sheet, history and motion calls use the real SQL in the disposable cluster.
-import {lab,id,sheet} from './lab.mjs';
+import {lab,id,sheet,mock} from './lab.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {allowed,clear} from '../../../assets/ny-lab/v2/district.js';
-const mock=`
-export const isDiscord=()=>true;
-export function createRecordsClient(){
- const callbacks=new Set(),user={id:'${sheet.owner_id}'};
- window.logoutTest=()=>callbacks.forEach(f=>f('SIGNED_OUT',null));
- return {auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),
-  onAuthStateChange(f){callbacks.add(f);return {data:{subscription:{unsubscribe:()=>callbacks.delete(f)}}}}},
-  rpc(name,args){return {abortSignal:()=>window.localRPC(name,args)}}};
-}`;
 const root='https://lab.invalid/';
 await lab(async({db,client})=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--disable-dev-shm-usage']});

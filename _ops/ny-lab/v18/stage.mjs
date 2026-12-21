@@ -1,0 +1,50 @@
+// Build an additive Pages preview and one atomic SQL migration. No remote calls.
+// Run from the phase 18 checkout. Publish only the returned pages map after approval.
+import {readFileSync} from 'node:fs';
+import {posix} from 'node:path';
+import assert from 'node:assert/strict';
+const read=p=>readFileSync(p,'utf8');
+function change(text,a,b){
+ assert.equal(text.split(a).length,2,'Source changed: '+a);
+ return text.replace(a,()=>b);
+}
+export function preview(audience='omega'){
+ assert.ok(['omega','pilot'].includes(audience));
+ const ranks=audience==='omega'?['admin']:['admin','alpha','sigma'];
+ const title=audience==='omega'?'Ômega':'Ômega, Alfa e Sigma';
+ const gate="coalesce(ny_lab.role15() in ('"+ranks.join("','")+"'),false)";
+ const path='_ops/ny-lab/';
+ const sql=n=>read(path+'v'+n+'/install.sql').split('\nbegin;')[1].split('\ncommit;')[0];
+ const persona=change(sql(16),'if ny_lab.role15() is null or who is null','if not '+gate+' or who is null');
+ const sync=change(sql(17),'if who is null or ticket is null','if not '+gate+' or who is null or ticket is null');
+ const migration="set local lock_timeout='2s';\n"+persona+'\n'+sync;
+ for(const name of ['ny_lab_persona_v16','ny_lab_sync_v17','chat_delta17'])assert.ok(migration.includes(name));
+ const modules=['v2/district','v2/movement','v3/verify','v3/entry','v3/surface','v3/game',
+  'v3/garden','v3/heading','v4/rooms','v5/social','v5/link','v5/peers','v12/residents',
+  'v13/director','v15/modes','v16/panel','v16/profile','v16/roster','v16/view','v17/stream'];
+ const files=new Set(['assets/cartas-ias-134a.js',...modules.map(m=>'assets/ny-lab/'+m+'.js')]);
+ const pages=new Map();
+ const rename=p=>p.replace(/\.js$/,'.h18.js');
+ for(const f of files){
+  let src=read(f);
+  if(f.endsWith('/entry.js')){
+   src=change(src,"['admin','alpha','sigma','player']",JSON.stringify(ranks));
+   src=change(src,'N.A.M.E.S.  ·  MUNDO DE BATALHA','HOMOLOGAÇÃO 18  ·  MUNDO DE BATALHA');
+  }
+  if(f.endsWith('/verify.js'))src=change(src,'Acesso antecipado exclusivo para Ômega, Alfa e Sigma','Homologação restrita a '+title);
+  if(f.endsWith('/surface.js'))src=change(src,'Nova York · Fase 17','Nova York · Homologação 18');
+  // Keep all artwork and existing relative URLs in place. Every import of
+  // mutable district state must use the same module instance within the game.
+  if(f.startsWith('assets/ny-lab/'))src=src.replace(/(['"])(\.\.?\/[^'"\n ]+?\.js)(\?[^'"\n ]*)?\1/g,(match,q,p)=>{
+   const target=posix.join(posix.dirname(f),p);
+   return files.has(target)?q+rename(p)+q:match;
+  });
+  pages.set(rename(f),src);
+ }
+ let html=change(read('mundo-de-batalha.html'),'verify.js?v=17.0','verify.h18.js');
+ html=change(html,'ACESSO ANTECIPADO','HOMOLOGAÇÃO 18');
+ html=change(html,'<title>Mundo de Batalha','<title>Homologação 18');
+ html=change(html,'<noscript>', '<p>Teste restrito a '+title+'. Esta versão usa as salas do piloto. Mensagens e convites são reais.</p><noscript>');
+ pages.set('homologacao-18.html',html);
+ return {pages,migration};
+}

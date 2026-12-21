@@ -19,13 +19,22 @@ function sql(file){
 }
 export const skill={titulo:'Luz de ensaio',categoria:'poder',descricao:'Luz azul'};
 export const sheet={id:id(101),owner_id:id(1),nome:'Axoloteu',titulo:'Doutor Axio',especie:'Atlante',expositor:[skill],habilidades_especie:[]};
+export const mock=`
+export const isDiscord=()=>true;
+export function createRecordsClient(){
+ const callbacks=new Set(),user={id:'${sheet.owner_id}'};
+ window.logoutTest=()=>callbacks.forEach(f=>f('SIGNED_OUT',null));
+ return {auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),
+  onAuthStateChange(f){callbacks.add(f);return {data:{subscription:{unsubscribe:()=>callbacks.delete(f)}}}}},
+  rpc(name,args){return {abortSignal:()=>window.localRPC(name,args)}}};
+}`;
 const binary=resolve(process.env.PG_BIN||'node_modules/@embedded-postgres/linux-x64/native/bin');
 const rpc={
  ny_lab_access_v15:[],ny_lab_direct_v15:['op','item'],
  ny_lab_social_v15:['op','ticket','place','item'],ny_lab_persona_v16:['op','ticket','place','item'],
  ny_lab_sync_v17:['ticket','place','item']
 };
-export async function lab(run){
+export async function lab(run,previewSQL){
  const sock=mkdtempSync(tmpdir()+'/ny18-'),dir=sock+'/data',pool=new Set();
  const exec=(bin,...args)=>execFileSync(binary+'/'+bin,args,{encoding:'utf8',timeout:30000});
  const host='127.0.0.1',password=crypto.randomUUID();
@@ -85,7 +94,9 @@ export async function lab(run){
    insert into sessions_private.sessoes values('${id(201)}','Hoje',now()-interval '5 minutes',null),('${id(202)}','Amanhã',now()+interval '1 day',null);
    insert into sessions_private.inscricoes select id,'${id(3)}' from sessions_private.sessoes;
   `);
-  for(const file of ['install','social','v15/install','v16/install','v17/install'])await db.query(sql(file));
+  for(const file of ['install','social','v15/install'])await db.query(sql(file));
+  if(previewSQL)await db.query('begin;\n'+previewSQL+'\ncommit;');
+  else for(const file of ['v16/install','v17/install'])await db.query(sql(file));
   await db.query("update ny_lab.release set enabled=true;update ny_lab.gate15 set audience='pilot'");
   await run({db,client});
  }finally{
