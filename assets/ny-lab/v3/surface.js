@@ -1,12 +1,12 @@
-import {modeStyles,modeMarkup} from '../v14/view.js';
+import {modeStyles,modeMarkup} from '../v15/view.js';
 import {styles,markup} from '../v13/view.js';
 export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
  frame.referrerPolicy='no-referrer';
- frame.title='Nova York · Fase 14';
+ frame.title='Nova York · Fase 15';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.js?v=14.0',import.meta.url);
+ const src=new URL('./game.js?v=15.0',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -129,7 +129,7 @@ export function surface(){
  ${modeStyles}
  </style></head><body>
  <canvas id="gameView" tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
- <header><small>Manhattan &nbsp; / &nbsp; 14</small><h1>Greenwich Village</h1></header>
+ <header><small>Manhattan &nbsp; / &nbsp; 15</small><h1>Greenwich Village</h1></header>
  <nav aria-label="Câmera e controles"><button id="modeButton" title="Modo de jogo (G)" aria-label="Modo de jogo" aria-haspopup="dialog" disabled>Modo</button><button id="plus" title="Aproximar">+</button><button id="minus" title="Afastar">−</button><button id="follow" title="Seguir o avatar">◎</button><button id="fit" title="Enquadrar mapa">⛶</button><button id="mesh" title="Ver colisões e escala">◇</button><button id="skyButton" aria-label="Ambiente" aria-haspopup="dialog" title="Ambiente">☀︎</button><button id="fxButton" title="Efeitos de cena (F)" aria-label="Efeitos de cena" aria-haspopup="dialog" aria-pressed="false">VFX</button><button id="help" title="Como jogar">?</button></nav>
  <dialog id="sky" aria-labelledby="skyTitle">
  <small id="skyStatus"></small><h2 id="skyTitle">Ambiente</h2>
@@ -168,12 +168,12 @@ export function surface(){
  </div></div></section>
  <div id="msg" role="status">Carregando Greenwich Village…</div>
  <aside hidden><small>Arquivo de Bleecker Street</small><h2></h2><p></p><button aria-label="Fechar relato">×</button></aside>
- <div id="helpbox" hidden><h2>Explorar Nova York</h2><p>Em Modo (G), escolha Livre, Capítulo ou Evento. Em Bairros (M), escolha uma conexão ou um interior. Para ir a Greenpoint, pegue a balsa no Financial District ou em Midtown. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha. Use ☀︎ para mudar o ambiente e ver os civis, a galeria e as reações a ameaças. Em VFX (F), configure efeitos e narre uma cena. Esc cancela a marcação ou encerra a cinemática.</p><button aria-label="Fechar ajuda">×</button></div>
+ <div id="helpbox" hidden><h2>Explorar Nova York</h2><p>Em Modo (G), entre no Modo Livre ou abra Convites. Sessão aparece para inscritos no início. Equipe abre a base da afiliação após nove convites ou ao aceitar um convite. Em Bairros (M), escolha uma conexão ou um interior. Para ir a Greenpoint, pegue a balsa no Financial District ou em Midtown. Caminhe até o marcador ou use E junto à saída. Para atravessar, pouse antes.</p><p>Troque o personagem no seletor. Em Ações, use ‹ e › para girar. Ative Passo de ensaio para conferir os pés em baixa velocidade. Toque novamente para voltar ao ritmo normal. Sentar exibe um banco de teste até você levantar. Decole e toque no mapa para voar. Pouse em um trecho plano antes de examinar pistas.</p><p>Toque no chão ou use WASD e as setas. Escolha um local na barra para caminhar até ele. Use E perto de uma pista para examiná-la.</p><p>Arraste o mapa. Use a roda, dois dedos ou + e − para ampliar. ◎ segue o avatar, ⛶ mostra o mapa e ◇ revela a malha. Mestres autorizados podem usar Ambiente e VFX (F) para prévias locais. O Painel do Mestre controla a cena compartilhada. Esc cancela a marcação ou encerra a cinemática.</p><button aria-label="Fechar ajuda">×</button></div>
  <div id="info" hidden></div><footer><span id="score">0 / 3</span></footer>
  <button id="districts" aria-haspopup="dialog">Bairros</button>
  <dialog id="atlas" aria-label="Mapa de Nova York">
  <button class="close" aria-label="Fechar mapa">×</button>
- <small>Nova York &nbsp; / &nbsp; 14</small><h2>Manhattan</h2>
+ <small>Nova York &nbsp; / &nbsp; 15</small><h2>Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
  <div id="balloons" aria-live="polite"></div>

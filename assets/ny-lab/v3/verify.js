@@ -1,5 +1,5 @@
 import {createRecordsClient,isDiscord} from '../../supabase-client-CC04ShdM.js';
-import {attach} from './entry.js?v=14.0';
+import {attach} from './entry.js?v=15.0';
 
 const login = document.querySelector('#login');
 const status = document.querySelector('#status');
@@ -20,7 +20,7 @@ async function verify() {
     if (error) throw error;
     if (!session || !isDiscord(session)) {
       login.hidden = false;
-      status.textContent = 'Acesso exclusivo ao Rank Ômega. Entre pelo site oficial na nova aba e volte aqui para abrir o laboratório.';
+      status.textContent = 'Entre pelo site oficial na nova aba e volte aqui para abrir o laboratório.';
       return;
     }
     const {data:{user},error:invalid} = await client.auth.getUser();
@@ -29,8 +29,8 @@ async function verify() {
     await attach(nav,client,user.id);
     if (id !== serial) {nav.replaceChildren(login);return;}
     status.textContent = nav.querySelector('[data-ny-lab]')
-      ? 'Rank Ômega confirmado. Abra o Engine Lab para escolher Livre, Capítulo ou Evento.'
-      : 'O servidor não liberou a entrada. Confira o Rank Ômega e tente novamente.';
+      ? 'Acesso confirmado. Abra o Engine Lab e consulte o menu Modo.'
+      : 'O servidor não liberou a entrada para este perfil. Confira o acesso ao laboratório.';
   } catch {
     login.hidden = false;
     status.textContent = 'Não foi possível confirmar a sessão. Entre novamente pelo site ou verifique sua conexão.';

@@ -40,9 +40,10 @@ function line(m,moderate){
 export function social($,getActor,stopKeys,deferEntry=false){
  const form=$('#talk'),input=$('#words'),drawer=$('#conversation'),log=$('#lines'),status=$('#connection');
  const stage=$('#balloons'),crowd=new Crowd(),history=new Map(),tombstones=new Set();
+ let scope='free',moderate=false;
  let port,area=deferEntry?null:0,peers=[],online=false,style=0,more=false,force=false;
  const queue=[],visible=[],pool=[];
- const send=(type,data)=>port?.postMessage({area,type,data});
+ const send=(type,data)=>port?.postMessage({area,scope,type,data});
  const transmit=transmitter(p=>send('motion',p));
  function state(text){
   status.textContent=text;online=text.startsWith('Online');$('#submitChat').disabled=!online;
@@ -53,7 +54,11 @@ export function social($,getActor,stopKeys,deferEntry=false){
   for(const el of visible){el.remove();pool.push(el)}
   visible.length=0;
  }
- function room(id){
+ function room(id,key='free',canModerate=false){
+  if(id===area&&key===scope&&online){
+   moderate=canModerate;log.replaceChildren();render();return;
+  }
+  scope=key;moderate=canModerate;
   area=id;peers=[];crowd.retain([]);clearBalloons();history.clear();tombstones.clear();
   more=false;input.value='';$('#length').textContent='0 / 200';log.replaceChildren();drawer.hidden=true;
   $('#feedback').textContent='';state('Conectando…');send('room');
@@ -69,7 +74,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
    const b=document.createElement('button');b.textContent='Ver anteriores';
    b.onclick=()=>send('history',{before:rows[0].id});out.append(b);
   }
-  for(const m of rows)out.append(nodes.get(m.id)||line(m,id=>send('remove',{id})));
+  for(const m of rows)out.append(nodes.get(m.id)||line(m,moderate?id=>send('remove',{id}):null));
   log.replaceChildren(out);
   log.scrollTop=older?top+log.scrollHeight-prev:pinned?log.scrollHeight:top;
  }
@@ -95,7 +100,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  }
  let renderTimer;
  function receive({data:m}){
-  if(m.area!==area)return;
+  if(m.area!==area||m.scope!==scope)return;
   const d=m.data;
   switch(m.type){
    case 'status':state(d);return;
@@ -108,7 +113,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
     render(m.type==='older');return;
    case 'sent':if(d.body===input.value.trim()){input.value='';input.oninput()}$('#feedback').textContent='';break;
    case 'event':break;
-   case 'error':$('#feedback').textContent=d.error==='slow'?'Aguarde um instante antes de enviar.':'Não foi possível concluir.';return;
+   case 'error':$('#feedback').textContent=d.error==='paused'?'Aguarde o mestre retomar a sessão.':d.error==='slow'?'Aguarde um instante antes de enviar.':'Não foi possível concluir.';return;
    default:return;
   }
   record(d,true);

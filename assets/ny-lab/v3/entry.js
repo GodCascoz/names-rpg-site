@@ -1,5 +1,5 @@
 import {movable} from '../v6/drag.js';
-import {connect} from '../v5/link.js?v=12.0';
+import {connect} from '../v5/link.js?v=15.0';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
 let current;
@@ -8,9 +8,9 @@ async function grant(client, uid) {
   if (!uid || client.previewBeta) return null;
   const timer = AbortSignal.timeout(8000);
   try {
-    const {data, error} = await client.rpc('ny_lab_v1').abortSignal(timer);
-    if (error || client.previewBeta || data?.version !== 1 || data.uid !== uid ||
-        data.access !== 'omega' || !Number.isInteger(data.ttl) ||
+    const {data, error} = await client.rpc('ny_lab_access_v15').abortSignal(timer);
+    if (error || client.previewBeta || data?.version !== 15 || data.uid !== uid ||
+        !['admin','alpha','sigma','player'].includes(data.access) || !Number.isInteger(data.ttl) ||
         data.ttl < 1 || data.ttl > 60 || typeof data.briefing !== 'string' ||
         !data.briefing.trim() || data.briefing.length > 720) return null;
     return data;
@@ -18,7 +18,8 @@ async function grant(client, uid) {
 }
 
 export async function attach(nav, client, uid) {
-  if (!nav?.isConnected || !await grant(client, uid) || !nav.isConnected ||
+  const initial=await grant(client,uid);
+  if (!initial || !nav?.isConnected ||
       nav.querySelector('[data-ny-lab]')) return;
   const trigger = document.createElement('button');
   trigger.type = 'button';
@@ -32,6 +33,7 @@ export async function attach(nav, client, uid) {
   trigger.append(icon, 'Engine Lab');
   nav.append(trigger);
   trigger.onclick = () => open(trigger, client, uid);
+  if(initial.access!=='admin')return;
   for(const [mode,title] of [['world','World Editor'],['avatar','Fábrica de Avatares']]){
     const edit=document.createElement('button');
     edit.textContent=title;edit.type='button';edit.setAttribute('aria-haspopup','dialog');
@@ -106,9 +108,9 @@ function open(trigger, client, uid, mode) {
     const start = performance.now();
     const data = await grant(client,uid);
     if (ticket !== sequence) return;
-    if (!data) return denied();
+    if (!data || (mode && data.access!=='admin')) return denied();
     try {
-      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=14.0');
+      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=15.0');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
@@ -124,7 +126,7 @@ function open(trigger, client, uid, mode) {
           disconnect=ui.mount(host,mode,uid);
         }else{
           const frame=ui.surface();
-          disconnect=connect(frame,client);
+          disconnect=connect(frame,client,data.access);
           content.replaceChildren(frame);
         }
         rendered = key;

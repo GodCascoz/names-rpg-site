@@ -172,6 +172,8 @@ export function director($,{prepare,hero,civilians}){
  }
  return {
   setup,arrival,passage,advance,open,cancelMark,configure,introduce,
+  narrate(text){play('story',text)},
+  dismiss(){cancelMark();if(ui.open)ui.close();if(film.open)finish()},
   get busy(){return ui.open||film.open},
   get presenting(){return film.open},
   get active(){return !!state},
