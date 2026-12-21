@@ -1,5 +1,5 @@
 import {models} from '../v3/avatar.js?v=3.6';
-import {portrait} from '../v5/social.js?v=16.0';
+import {portrait} from '../v5/social.js?v=17.0';
 import {button,el} from '../v15/board.js';
 
 const stats={forca:'Força',velocidade:'Corrida',voo:'Voo',nado:'Nado',maestria:'Maestria corpórea',

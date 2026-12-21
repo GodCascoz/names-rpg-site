@@ -3,12 +3,12 @@ import {controlSky} from '../v11/controls.js';
 import {streetLife} from '../v12/residents.js?v=16.0';
 import {director} from '../v13/director.js?v=15.0';
 import {gameModes} from '../v15/modes.js?v=16.0';
-import {characterPanel} from '../v16/panel.js';
+import {characterPanel} from '../v16/panel.js?v=17.0';
 import {activity} from '../v15/activities.js';
 import {paintPerson} from '../v12/portraits.js';
 import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
 import {street,lane,pavement} from '../v2/district.js';
-import {social} from '../v5/social.js?v=16.0';
+import {social} from '../v5/social.js?v=17.0';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
@@ -274,7 +274,7 @@ function travel(link){
  say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
 }
 function describeMode(){
- $('header small').textContent=(area.base?'Afiliação':area.borough||'Manhattan')+'  /  16 · '+modes.label;
+ $('header small').textContent=(area.base?'Afiliação':area.borough||'Manhattan')+'  /  17 · '+modes.label;
 }
 function describe(){
  civilians.enter(area,interior(area.id),hero,points());
@@ -555,6 +555,23 @@ function occlude(body,x,y,size){
   ctx.restore();
  }
 }
+// Keep simulation and collisions independent of visibility. Only skip painting.
+const visibleActors=[];
+let frames=0,windowStart=0,rate=0,paintCost=0;
+function sortVisible(){
+ const z=camera.z,x=innerWidth/(2*z)+Math.abs(shakeX)/z,y=innerHeight/(2*z)+Math.abs(shakeY)/z;
+ visibleActors.length=0;
+ for(const body of others){
+  const span=body.actor.model.meters*ppm*C*2;
+  if(Math.abs(body.pos[0]-camera.x)>x+span)continue;
+  const dy=body.pos[1]-camera.y;
+  // Conservative allowance for staircase height, flight, effects and shadows.
+  if(dy<-y-span||dy>y+span+(body.actor.z+1.7)*ppm*C+Math.abs(fx.lift()))continue;
+  visibleActors.push(body);
+ }
+ for(const body of civilians.list)visibleActors.push(body);
+ return visibleActors.sort((a,b)=>a.pos[1]-b.pos[1]);
+}
 function draw(t){
  const z=camera.z;
  [shakeX,shakeY]=fx.tremor();
@@ -576,7 +593,8 @@ function draw(t){
   }
   ctx.drawImage(mesh,0,0);
   const xyz=world(hero.pos,height(hero.pos)+actor.z).map(n=>n.toFixed(2));
-  const text=kind(hero.pos)+' · XYZ '+xyz.join(' / ')+' m · 35°'+routeTime;
+  const text=kind(hero.pos)+' · XYZ '+xyz.join(' / ')+' m · 35°'+routeTime+
+   ' · '+rate+' FPS · desenho '+paintCost.toFixed(1)+' ms · '+chat.metrics();
   if(info.textContent!==text)info.textContent=text;
  }
  if(hero.route.length){
@@ -587,7 +605,7 @@ function draw(t){
  }
  if(!fx.presenting&&!modes.locked)drawLinks(z);
  let here=false;
- const crowd=civilians.list.length?[...others,...civilians.list].sort((a,b)=>a.pos[1]-b.pos[1]):others;
+ const crowd=sortVisible();
  for(const peer of crowd){
   if(!here&&peer.pos[1]>hero.pos[1]){drawHero(t);here=true}
   if(peer.profile)drawCivilian(t,peer);
@@ -649,7 +667,15 @@ function frame(t){
  }
  // Keep the camera responsive while limiting stationary map repaints.
  const settling=Math.abs(camera.x-oldX)+Math.abs(camera.y-oldY)>.05;
- if(active||settling||now-paint>=(fx.active?32:civilians.list.some(n=>n.moving)?40:80)){draw(t);paint=now}
+ const interval=active||settling?(others.length>=20?15:0):fx.active?32:civilians.list.some(n=>n.moving)?40:80;
+ if(now-paint>=interval){
+  const before=performance.now();draw(t);paint=now;
+  paintCost+=(performance.now()-before-paintCost)*.1;
+  frames++;
+  if(now-windowStart>=1000){
+   rate=Math.round(1000*frames/(now-windowStart));windowStart=now;frames=0;
+  }
+ }
 }
 alignGardenPavement();
 resize();center();

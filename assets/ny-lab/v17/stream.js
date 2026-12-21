@@ -1,0 +1,79 @@
+// Tuple order is shared with ny_lab.packet17. The server assigns the seat.
+const models=['axoloteu','axio','morrigan'];
+const poses=['idle','wave','cast','hero','surprise','hover','sit','sit_idle','stand_up','lie','lie_idle','get_up','takeoff','land'];
+export function pack(p){
+ return [p.seq,models.indexOf(p.avatar),p.at[0],p.at[1],p.to?.[0]??-1,p.to?.[1]??-1,
+  p.d,p.z,poses.indexOf(p.pose),p.speed,Number(p.aura)];
+}
+export function unpack([seq,avatar,x,y,tx,ty,d,z,pose,speed,aura]){
+ return {seq,avatar:models[avatar],at:[x,y],to:tx<0?null:[tx,ty],d,z,pose:poses[pose],speed,aura:aura===1};
+}
+
+// One in-flight read and a single replaceable outgoing sample. Room size
+// changes polling cadence, not the local physics clock or the drawing scale.
+export function stream({rpc,deliver,fail}){
+ let pending,after=0,known={},started=false,closed=false,inflight=false;
+ let urgent=false,previousPose='';
+ let count=1,timer,last=0,due=0,failures=0,activeUntil=0,hiddenAt=0;
+ const controller=new AbortController();
+ const cadence=()=>Math.min(950,Math.max(330,18*count));
+ function schedule(delay){
+  if(closed||document.hidden||inflight)return;
+  const next=performance.now()+delay;
+  if(timer&&due<=next)return;
+  clearTimeout(timer);due=next;timer=setTimeout(poll,delay);
+ }
+ async function poll(){
+  timer=null;
+  if(closed||inflight||document.hidden)return;
+  inflight=true;last=performance.now();
+  const sample=pending,first=!started;urgent=false;
+  let wait=0;
+  try{
+   const item={join:first,after,known};
+   if(sample)item.pose=sample;
+   const result=await rpc(item,AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]));
+   if(closed)return;
+   if(result.error){fail(Error(result.error));return}
+   const {peers,updates,events,ack,full}=result;
+   const now=performance.now();
+   const next={};
+   for(const id of peers)if(known[id]!=null)next[id]=known[id];
+   for(const [id,pose] of updates)next[id]=pose[0];
+   if(pending?.[0]===ack)pending=null;
+   known=next;after=result.after;started=true;failures=0;count=peers.length+1;
+   if(updates.length||events.length||sample?.[9])activeUntil=now+4200;
+   deliver({peers,updates,events,first,rtt:Math.round(now-last)});
+   const interval=full?175:count===1?2800:now<activeUntil?cadence():Math.max(800,cadence()*1.65);
+   wait=Math.max(100,interval*(.96+.08*Math.random())-(now-last));
+   if(pending&&count>1)wait=Math.min(wait,Math.max(100,(urgent?250:cadence())-(now-last)));
+  }catch(e){
+   if(closed)return;
+   if(e.message==='42501'||++failures>=3){fail(e);return}
+   wait=900*failures;
+  }finally{inflight=false;schedule(wait)}
+ }
+ function visibility(){
+  if(document.hidden){hiddenAt=performance.now();clearTimeout(timer);timer=null;return}
+  if(hiddenAt&&performance.now()-hiddenAt>35000){fail(Error('expired'));return}
+  schedule(0);
+ }
+ document.addEventListener('visibilitychange',visibility);
+ schedule(0);
+ return {
+  retrySeat(id,seq){
+   if(known[id]===seq)delete known[id];
+  },
+  sample(packet){
+   // Do not queue every step. Prioritize a new gesture over routine corrections.
+   urgent||=packet.pose!==previousPose&&['wave','cast','hero','surprise'].includes(packet.pose);
+   previousPose=packet.pose;
+   pending=pack(packet);
+   if(!failures&&count>1)schedule(Math.max(0,(urgent?250:cadence())-(performance.now()-last)));
+  },
+  close(){
+   closed=true;controller.abort();clearTimeout(timer);
+   document.removeEventListener('visibilitychange',visibility);
+  }
+ };
+}
