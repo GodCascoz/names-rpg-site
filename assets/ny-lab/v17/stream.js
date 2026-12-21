@@ -1,12 +1,12 @@
 // Tuple order is shared with ny_lab.packet17. The server assigns the seat.
-const models=['axoloteu','axio','morrigan'];
+import {modelKey,modelId} from '../v3/catalog.js';
 const poses=['idle','wave','cast','hero','surprise','hover','sit','sit_idle','stand_up','lie','lie_idle','get_up','takeoff','land'];
 export function pack(p){
- return [p.seq,models.indexOf(p.avatar),p.at[0],p.at[1],p.to?.[0]??-1,p.to?.[1]??-1,
+ return [p.seq,modelId(p.avatar),p.at[0],p.at[1],p.to?.[0]??-1,p.to?.[1]??-1,
   p.d,p.z,poses.indexOf(p.pose),p.speed,Number(p.aura)];
 }
 export function unpack([seq,avatar,x,y,tx,ty,d,z,pose,speed,aura]){
- return {seq,avatar:models[avatar],at:[x,y],to:tx<0?null:[tx,ty],d,z,pose:poses[pose],speed,aura:aura===1};
+ return {seq,avatar:modelKey(avatar),at:[x,y],to:tx<0?null:[tx,ty],d,z,pose:poses[pose],speed,aura:aura===1};
 }
 
 // One in-flight read and a single replaceable outgoing sample. Room size

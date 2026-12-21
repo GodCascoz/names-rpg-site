@@ -21,6 +21,8 @@ export function preview(audience='omega'){
   change(read(path+'v18/social/install.sql'),"tier in ('admin')","tier in ('"+ranks.join("','")+"')");
  for(const name of ['ny_lab_persona_v16','ny_lab_sync_v17','chat_delta17'])assert.ok(migration.includes(name));
  const modules=['v2/district','v2/movement','v3/verify','v3/entry','v3/surface','v3/game',
+  'v3/catalog','v3/avatar','v3/gait','v3/support','v3/paint','v3/stride-frames',
+  'v6/figure','v6/studio','v6/storage','v6/world','v6/canvas',
   'v3/garden','v3/heading','v4/rooms','v5/social','v5/link','v5/peers','v12/residents',
   'v11/controls','v11/atmosphere','v11/ground','v12/portraits','v13/view',
   'v13/director','v13/optics','v13/calamity','v13/rumble','v15/modes','v16/panel','v16/profile','v16/roster','v16/view','v17/stream','v6/drag','v18/dock','v18/hub','v18/memories'];

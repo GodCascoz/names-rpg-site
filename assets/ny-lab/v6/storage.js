@@ -1,6 +1,17 @@
+import {canonical} from '../v3/catalog.js';
 import {validate} from './world.js?v=11.0';
 import {areas} from '../v4/rooms.js?v=11.0';
 const limit=24*1024*1024;
+// Convert only the deserialized copy. Keep user names and saved originals.
+function upgrade(p){
+ if(p?.hero?.model!==canonical(p?.hero?.model)){
+  p.hero.model=canonical(p.hero.model);
+  if(p.hero.name==='Axoloteu'&&Array.isArray(p.hero.views)&&!p.hero.views.some(Boolean))p.hero.name='Dr. Axio';
+ }
+ if(Array.isArray(p?.maps))for(const m of p.maps)if(Array.isArray(m?.parts))
+  for(const o of m.parts)if(o?.model!==canonical(o?.model))o.model=canonical(o.model);
+ return p;
+}
 export function library(uid){
  const opening=new Promise((resolve,reject)=>{
   const req=indexedDB.open('ny6-'+uid,1);
@@ -16,7 +27,7 @@ export function library(uid){
    tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);
   });
  }
- return {list:()=>run('getAllKeys',false),get:id=>run('get',false,id),
+ return {list:()=>run('getAllKeys',false),get:id=>run('get',false,id).then(upgrade),
   add:p=>run('add',true,p),draft:p=>opening.then(db=>new Promise((resolve,reject)=>{
    const tx=db.transaction('builds','readwrite');tx.objectStore('builds').put(p,0);
    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
@@ -67,7 +78,7 @@ export async function unpack(file){
   if(['__proto__','constructor','prototype'].includes(k))throw Error('Chave inválida no projeto.');
   return v;
  });
- validate(p,false);return p;
+ validate(upgrade(p),false);return p;
 }
 export async function background(m){
  const img=new Image();

@@ -6,8 +6,9 @@ const origin='https://lab.invalid/';
 const scenes=process.argv.includes('--social')?await import('./social_pair.mjs'):
  process.argv.includes('--scenes')?await import('./scene_pair.mjs'):null;
 const urban=process.argv.includes('--urban')?await import('./urban.mjs'):null;
+const avatars=process.argv.includes('--avatars')?await import('./avatars.mjs'):null;
 const motion=process.argv.includes('--motion')?await import('./motion.mjs'):null;
-for(const group of motion||urban||scenes?['omega']:['omega','pilot']){
+for(const group of avatars||motion||urban||scenes?['omega']:['omega','pilot']){
  const {pages,migration}=preview(group);
  await lab(async({client,db})=>{
   const admin=await client(1),sigma=await client(3),player=await client(51);
@@ -51,10 +52,13 @@ for(const group of motion||urban||scenes?['omega']:['omega','pilot']){
    await p.locator('article #status').filter({hasText:'Homologação restrita'}).waitFor();
    assert.equal(await p.locator('iframe').count(),0);
    u=admin;
+   let file;
+   if(avatars){await p.goto(origin+'homologacao-18.html');file=await avatars.prepare(p)}
    await p.goto(origin+'homologacao-18.html?trial=2#jogar');
    const game=p.frameLocator('iframe');
    await game.getByText('Modo Livre',{exact:true}).click();
    await game.locator('#connection').filter({hasText:'Online'}).waitFor();
+   if(avatars)await avatars.check(game,file);
    await game.locator('#persona').click();
    await game.getByText('Usar personagem',{exact:true}).click();
    await game.getByText('Em uso',{exact:true}).first().waitFor();

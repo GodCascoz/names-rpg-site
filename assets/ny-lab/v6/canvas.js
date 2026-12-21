@@ -1,6 +1,6 @@
 import {environment,castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
 import {bounds,shapes} from './world.js?v=11.0';
-import {models} from './figure.js';
+import {models,walkCycle,pace} from './figure.js';
 const colors={wall:'#ff847c',mask:'#c7a3ff',deck:'#9cdcff',stair:'#ffc57a',slope:'#ffd870',layer:'#faa9dd',start:'#fff4c5'};
 function line(c,p,close=true){
  c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(close)c.closePath();
@@ -92,12 +92,12 @@ export function render(c,s,t){
  }
 }
 export function advance(player,geo,dt){
- let budget=dt*3.15;
+ let budget=dt*pace.walk;
  while(player.route.length&&budget>0){
   const q=player.route[0],p=player.at,dist=geo.distance(p,q);
   const dx=q[0]-p[0],dy=q[1]-p[1];
   if(dist>.001)player.dir=(Math.round(Math.atan2(-dx,dy)*4/Math.PI)+8)%8;
-  player.phase=(player.phase+Math.min(dist,budget)/1.4)%1;
+  player.phase=(player.phase+Math.min(dist,budget)/walkCycle(player.profile))%1;
   if(dist<=budget){player.at=player.route.shift();budget-=dist}
   else{player.at=[p[0]+dx*budget/dist,p[1]+dy*budget/dist];break}
  }

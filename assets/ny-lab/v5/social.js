@@ -1,9 +1,12 @@
+import {canonical} from '../v3/catalog.js';
 import {Crowd,transmitter} from './peers.js?v=17.0';
 import {unpack} from '../v17/stream.js';
 import {models} from '../v3/avatar.js?v=3.6';
 const modes={fala:'Fala',pensamento:'Pensamento',acao:'Ação',off:'Off'};
 const portraits=new Map();
 export function portrait(key,cv,full=false){
+ key=canonical(key);
+ if(typeof key!=='string'||!Object.hasOwn(models,key))return;
  if(!portraits.has(key))portraits.set(key,(async()=>{
   const {default:a}=await import('../v3/'+key+'.js');
   const [sheet,x,y,w,h]=a.clips.idle[1][0][0];
@@ -109,6 +112,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
    if(i!==-1){const [el]=visible.splice(i,1);el.remove();pool.push(el)}
    return;
   }
+  if(m&&canonical(m.avatar)!==m.avatar)m={...m,avatar:canonical(m.avatar)};
   if(!Number.isSafeInteger(m?.id)||tombstones.has(m.id)||history.has(m.id)||
     !Object.hasOwn(models,m.avatar)||!Object.hasOwn(modes,m.mode)||typeof m.body!=='string'||[...m.body].length>200)return;
   history.set(m.id,m);

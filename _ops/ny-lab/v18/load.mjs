@@ -27,7 +27,7 @@ await lab(async({db,client})=>{
   const initial=await stats();
   const sample=()=>{
    ++seq;stamps.set(seq,now());
-   for(const [i,s] of streams.entries())s.sample({seq,avatar:['axio','axoloteu','morrigan'][i%3],
+   for(const [i,s] of streams.entries())s.sample({seq,avatar:['axio','morrigan'][i%2],
     at:[660+(i%10)*15+Math.sin(seq/5)*24,790+Math.floor(i/10)*12],to:null,d:6,z:0,pose:'idle',speed:3.15,aura:false});
   };
   try{

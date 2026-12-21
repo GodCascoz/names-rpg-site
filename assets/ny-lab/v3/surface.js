@@ -1,3 +1,4 @@
+import {models} from './catalog.js';
 import {modeStyles,modeMarkup} from '../v15/view.js';
 import {styles,markup} from '../v13/view.js';
 import {characterMarkup,characterStyles} from '../v16/view.js';
@@ -161,12 +162,14 @@ export function surface(){
  </dialog>
  <section id="avatars" aria-label="Avatar Engine">
  <button id="persona" aria-haspopup="dialog" aria-controls="dossier" disabled>Ficha e poderes</button>
- <select id="model" aria-label="Modelo de ensaio" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
+ <select id="model" aria-label="Modelo de ensaio" disabled>${Object.values(models).map(m=>'<option value="'+m.key+'">'+m.name+'</option>').join('')}</select>
  <button id="toggle" aria-expanded="false" aria-controls="studio">Ações ＋</button>
  <div id="studio" hidden>
  <canvas id="preview" width="432" height="328" aria-label="Detalhe da animação"></canvas>
  <div class="turn"><button id="prev" aria-label="Direção anterior">‹</button><output id="state"></output><button id="next" aria-label="Próxima direção">›</button></div>
  <div>
+ <button id="tryOn" style="grid-column:1/-1" title="Só você vê o visual. Os demais veem Dr. Axio.">Testar JSON da Fábrica</button>
+ <input type="file" accept=".json,application/json" hidden id="costumeFile">
  <button data-act="rehearse" aria-pressed="false" style="grid-column:1/-1">Passo de ensaio</button>
  <button data-act="run" aria-pressed="false">Correr</button><button data-act="flight">Decolar</button>
  <button data-act="sit">Sentar</button><button data-act="lie">Deitar</button>

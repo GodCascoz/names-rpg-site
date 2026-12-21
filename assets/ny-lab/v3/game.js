@@ -60,12 +60,12 @@ function stop(){
  keys.clear();hero.route=[];task=null;routeStart=null;routeTime='';
  hero.moving=false;clock.reset(performance.now());
 }
-async function switchModel(){
+async function switchModel(file){
  const key=menu.value;
  if(actor&&actor.pose!=='idle'){menu.value=selected;say('Fique em pé para trocar de avatar.');return}
  const option=menu.selectedOptions[0],name=option.textContent;
  const controls=document.querySelectorAll('#studio button');
- menu.disabled=true;option.textContent='Carregando…';
+ menu.disabled=true;if(!file)option.textContent='Carregando…';
  controls.forEach(b=>b.disabled=true);
  if(actor){
   stop();dismiss();say('Carregando '+name+'…',0);
@@ -73,19 +73,43 @@ async function switchModel(){
   preview.clearRect(0,0,432,328);
  }
  try{
-  const fresh=await loadModel(key);
-  stop();actor=fresh;selected=key;previous=performance.now();
+  const fresh=file?await (await import('../v6/figure.js')).tryOn(file):await loadModel(key);
+  if(file&&(characters.active||crossing||modes.paused||actor.pose!=='idle')){
+   fresh.release();throw Error('Volte ao ensaio e fique em pé.');
+  }
+  actor?.release?.();
+  if(file){
+   let local=menu.querySelector('[value="local"]');
+   if(!local){local=new Option('','local');local.disabled=true;menu.add(local)}
+   local.textContent='Local · '+fresh.model.name;
+  }else menu.querySelector('[value="local"]')?.remove();
+  stop();actor=fresh;selected=file?'local':key;menu.value=selected;previous=performance.now();
   syncPace();
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
   center();dismiss();
+  if(file)say('Ensaio local. Os demais jogadores veem Dr. Axio.');
  }catch(e){
   if(!actor)throw e;
-  menu.value=selected;say('Não foi possível carregar o avatar.');
+  menu.value=selected;say(file?'Confira as oito vistas, as medidas e o JSON da Fábrica.':'Não foi possível carregar o avatar.');
  }finally{
-  option.textContent=name;menu.disabled=!actor;
+  if(!file)option.textContent=name;
+  menu.disabled=!actor;
   controls.forEach(b=>b.disabled=!actor);
  }
 }
+const costumeFile=$('#costumeFile');
+$('#tryOn').onclick=()=>{
+ if(characters.active||crossing||modes.paused||actor?.pose!=='idle'){
+  say('Use o modelo de ensaio em pé e sem ficha ativa.');return;
+ }
+ costumeFile.click();
+};
+costumeFile.onchange=async()=>{
+ const [file]=costumeFile.files;costumeFile.value='';
+ if(!file||menu.disabled||characters.active||crossing||modes.paused)return;
+ await switchModel(file);
+ cv.focus({preventScroll:true});
+};
 menu.onchange=async()=>{if(characters.active){menu.value=selected;return}if(pending)say('');await switchModel();cv.focus({preventScroll:true})};
 for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
  if(!actor||crossing||modes.paused)return;
@@ -210,6 +234,8 @@ const characters=characterPanel($,{
   const fresh=model===selected?actor:await loadModel(model).catch(()=>{throw Error('map')});
   if(crossing||modes.paused||actor.pose!=='idle')throw Error('blocked');
   await authorize();
+  if(actor!==fresh)actor.release?.();
+  menu.querySelector('[value="local"]')?.remove();
   stop();actor=fresh;menu.value=selected=model;
   actor.aura=false;actor.action=null;actor.rehearsal=false;
   $('[data-act="aura"]').setAttribute('aria-pressed','false');

@@ -1,3 +1,4 @@
+import {reference} from './catalog.js';
 import {match,rigSupport} from './gait.js';
 import {C,S} from '../v2/district.js';
 
@@ -5,13 +6,6 @@ import {C,S} from '../v2/district.js';
 // Each contact lasts four frames. For covered boots the anchor is estimated
 // from the opposite leg, never from the bottom of a cape or tail.
 const profiles={
- axoloteu:{step:6.25,seat:.20,back:.128,swap:true,tracks:[
-  [10,11,10,8,10,4,10,1, -10,11,-10,8,-10,4,-10,1],
-  [-6,11,-2,8,3,6,8,3, -18,3,-14,0,-10,-3,-5,-5],
-  [-16,6,-10,6,-4,6,3,6, -16,-5,-10,-5,-4,-5,3,-5],
-  [-16,-3,-12,0,-8,3,-3,6, 0,-8,4,-5,9,-3,13,0],
-  [-10,-9,-10,-6,-10,-3,-10,0, 10,-9,10,-6,10,-3,10,0]
- ]},
  axio:{step:8.25,seat:.18,back:.09,swap:false,tracks:[
   [14,9,14,5,14,1,14,-3, -14,9,-14,5,-14,1,-14,-3],
   [-23,1,-18,-2,-13,-5,-7,-8, 0,11,6,8,12,5,17,2],
@@ -29,9 +23,16 @@ const profiles={
 };
 // Fit one ground point per stance, centred around the original sprite pivot.
 // Only contact coordinates are reflected. The eight directional images stay intact.
+const cache=new Map();
 export function supportFor(key,rigged=false){
+ if(!Object.hasOwn(profiles,key))key=reference;
+ const id=key+':'+rigged;
+ if(!cache.has(id))cache.set(id,calibrate(key,rigged));
+ return cache.get(id);
+}
+function calibrate(key,rigged){
  if(rigged){
-  const {step,contacts}=rigSupport(key);
+  const {step,contacts}=rigSupport();
   const {seat,back}=profiles[key];
   return {seat,back,contacts,step,cycle:8*C*step/150,rigged:true};
  }

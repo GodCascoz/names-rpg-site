@@ -25,8 +25,6 @@ function stool(ctx,seat,size){
 
 // Map and inspector use the same atlas frame, unmodified aspect ratio and foot pivot.
 export function paint(ctx,actor,direction,x,y,size,t){
- const [i,sx,sy,w,h,dx,dy]=actor.frame(direction);
- const k=size/actor.atlas.height;
  ctx.save();ctx.translate(x,y);
  ctx.strokeStyle=actor.model.color;
  ctx.lineWidth=size*.018;
@@ -48,7 +46,11 @@ export function paint(ctx,actor,direction,x,y,size,t){
   ctx.translate(sole.shiftX*size,sole.shiftY*size);
   oval(ctx,sole.x*size,sole.y*size,.073*size,.022*size,'#130e1c99');
  }
- ctx.drawImage(actor.images[i],sx,sy,w,h,dx*k,dy*k,w*k,h*k);
+ if(actor.skin)actor.skin(ctx,actor,direction,size);
+ else{
+  const [i,sx,sy,w,h,dx,dy]=actor.frame(direction),k=size/actor.atlas.height;
+  ctx.drawImage(actor.images[i],sx,sy,w,h,dx*k,dy*k,w*k,h*k);
+ }
  if(actor.action==='cast'){
   const angle=direction*Math.PI/4;
   ctx.translate(-Math.sin(angle)*size*.48,(-.56+Math.cos(angle)*.24)*size);

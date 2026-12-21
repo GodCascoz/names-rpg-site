@@ -38,20 +38,26 @@ export function walkIndex(actor){
   ?((u>=4?4:0)+match[Math.floor(u%4*32)].frame)%8:Math.floor(u);
 }
 
-// Full 3D pilot and illustrated Fusion use their own baked hip / knee solvers.
-// Reproject the very same planted ankles used by bake_stride.py.
-export function rigSupport(key){
- const pilot=key==='axoloteu',scale=150/(pilot?110:256);
- const step=(pilot?12:27)*scale;
+// Match the planted ankles of Dr. Axio's baked gait.
+// Match bake_stride.py at 256 units, including the return of the free foot.
+const travel=[40.5,13.5,-13.5,-40.5,-46,-25,13,43],lift=[0,0,0,0,7,18,16,6];
+export function strideSample(frame,leg,direction){
+ const offset=(direction>0&&direction<4)?1-leg:leg;
+ const i=(frame+4*offset)%8;
+ return {travel:travel[i]/256,lift:lift[i]/256};
+}
+export function rigSupport(){
+ const scale=150/256,step=27*scale;
  const contacts=Array.from({length:8},(_,d)=>{
   const a=d*Math.PI/4,s=Math.sin(a),c=Math.cos(a);
   return Array.from({length:8},(_,i)=>{
-   const side=(i<4?1:-1)*((!pilot&&d>0&&d<4)?-1:1);
-   const lateral=(pilot?7.45:19)*side*scale;
-   const toe=(pilot?2.45:5)*scale;
+   const side=(i<4?1:-1)*((d>0&&d<4)?-1:1);
+   const lateral=19*side*scale;
+   const toe=5*scale;
    const mx=c*lateral-s*toe,my=.5*(s*lateral+c*toe);
    const dx=-s*step,dy=.5*c*step;
-   return {x:mx+(1.5-i%4)*dx,y:my+(1.5-i%4)*dy,mx,my,dx,dy:S*c*step};
+   const offset=travel[i%4]*scale;
+   return {x:mx-s*offset,y:my+.5*c*offset,mx,my,dx,dy:S*c*step};
   });
  });
  return {step,contacts};

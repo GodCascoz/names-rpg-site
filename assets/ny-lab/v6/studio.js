@@ -1,6 +1,7 @@
+import {reference} from '../v3/catalog.js';
 import {periods,climates} from '../v11/atmosphere.js';
 import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js?v=11.0';
-import {figures,models,directions,motions} from './figure.js';
+import {figures,models,directions,motions,duration} from './figure.js';
 import {render,advance} from './canvas.js?v=11.0';
 import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js?v=11.0';
 import {layout} from './layout.js';
@@ -224,13 +225,11 @@ export function mount(host,mode,uid){
   projectControls();
   const dirs=select(el(bar,'select'),options(directions.map((d,i)=>d+(a.views[i]?' ✓':''))),s.dir);
   dirs.setAttribute('aria-label','Direção');dirs.onchange=()=>{s.dir=+dirs.value;refresh()};
-  const clips=custom?{idle:'Parado',walk:'Andar',run:'Correr'}:motions;
-  if(!Object.hasOwn(clips,s.motion))s.motion='walk';
-  const pose=select(el(bar,'select'),clips,s.motion);pose.setAttribute('aria-label','Movimento');
+  const pose=select(el(bar,'select'),motions,s.motion);pose.setAttribute('aria-label','Movimento');
   pose.onchange=()=>{s.motion=pose.value;dirty=true};
   if(custom)button(bar,'Guias',()=>{s.guide=!s.guide;refresh()},s.guide);
   el(right,'h2','Arte da ficha');
-  el(right,'small','Use corpo inteiro sem fundo, pés na base e pernas separadas. Cada vista é independente. As ausentes usam a primeira disponível, sem espelhamento.');
+  el(right,'small','Movimentos automáticos do Dr. Axio. Use corpo inteiro sem fundo, braços junto às laterais, pés na base e pernas separadas. Cada vista é independente. As ausentes usam a primeira disponível, sem espelhamento.');
   upload(right,'Importar vista '+directions[s.dir],src=>change((q,r,h)=>h.views[s.dir]=src));
   if(a.views[s.dir])button(right,'Remover vista',()=>change((q,r,h)=>h.views[s.dir]=''));
   const crop=el(right,'div');crop.id='crop';
@@ -244,6 +243,7 @@ export function mount(host,mode,uid){
    field(right,'À frente',g.front,v=>gear('front',v),null,'checkbox');
    button(right,'Retirar peça',()=>gear('file',''));
   }
+  if(custom)el(right,'small','Para testar no mapa, complete as oito vistas, use Exportar JSON e abra Ações → Testar JSON da Fábrica sem ficha ativa. Só você vê o visual.');
   button(right,'Exportar atlas PNG',bake);
   el(right,'small','8 colunas de quadros e 8 linhas de direção, de S a SE. Células de 256 px.');
   $('read').textContent=a.name+'   /   '+a.height+' m   /   '+(custom?a.views.filter(Boolean).length+'/8 vistas'+(!a.views[s.dir]?' · vista provisória':''):'Atlas original · 8 direções');
@@ -281,8 +281,8 @@ export function mount(host,mode,uid){
   const ctx=canvas.getContext('2d');
   for(let d=0;d<8;d++)for(let i=0;i<8;i++){
    ctx.save();ctx.beginPath();ctx.rect(i*256,d*256,256,256);ctx.clip();
-   const duration={wave:8/9,cast:1.4,surprise:1,hero:2}[s.motion]||1;
-   fig.draw(ctx,a,images,i*256+128,d*256+224,176,d,s.motion,duration*i/8,i/8);ctx.restore();
+   const seconds=duration[s.motion]||1;
+   fig.draw(ctx,a,images,i*256+128,d*256+224,176,d,s.motion,seconds*i/8,i/8);ctx.restore();
   }
   canvas.toBlob(blob=>{if(!closed&&blob)download(blob,'avatar-'+s.motion+'.png')});
  }
@@ -299,7 +299,7 @@ export function mount(host,mode,uid){
   ({world,avatar,play})[s.mode]();left.scrollTop=scroll[0];right.scrollTop=scroll[1];
   attempt(async()=>{
    const keys=new Set(m.parts.filter(o=>o.type==='npc'&&!editing).map(o=>o.model));
-   if(s.mode!=='world')keys.add(doc.hero.model);
+   if(s.mode!=='world')keys.add(doc.hero.views.some(Boolean)?reference:doc.hero.model);
    const jobs=[...keys].map(k=>fig.attach(k));
    if(!editing&&!m.image&&!arts.has(m.base))arts.set(m.base,background(m).catch(e=>{arts.delete(m.base);throw e}));
    await Promise.all([...jobs,prepare(doc,images)]);

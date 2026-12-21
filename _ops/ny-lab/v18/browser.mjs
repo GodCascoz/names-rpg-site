@@ -72,13 +72,13 @@ await lab(async({db,client})=>{
    await page.locator('output#status').filter({hasText:'válidos'}).waitFor();
    await named('Fechar ×').click();
    await named('Fábrica de Avatares').click();
-   for(const label of ['Morrigan','Axoloteu','Dr. Axio']){
+   for(const label of ['Morrigan','Dr. Axio']){
     await page.getByLabel('Modelo de referência',{exact:true}).selectOption({label});
     await page.getByLabel('Movimento',{exact:true}).selectOption({label:'Andar'});
     await page.locator('#board canvas[aria-busy="false"]').waitFor();
    }
    await named('Fechar ×').click();
-   console.log('OK · World Editor e três modelos na Fábrica');
+   console.log('OK · World Editor e dois modelos na Fábrica');
   }
   await menu();
   assert.equal(await page.locator('nav button').count(),3);

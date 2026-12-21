@@ -1,14 +1,15 @@
+import {bases,reference} from '../v3/catalog.js';
 import {periods,climates} from '../v11/atmosphere.js';
 import {inside,street,pavement,lane,spawn,solids,steps} from '../v2/district.js';
 import {areas,names} from '../v4/rooms.js?v=11.0';
 export const shapes={floor:'Área caminhável',wall:'Colisão',stair:'Escada',slope:'Rampa',deck:'Andar',mask:'Oclusão',layer:'Camada'};
 export const pins={start:'Entrada',object:'Objeto',portal:'Portal',npc:'NPC',light:'Luz',sound:'Áudio',fx:'Efeito'};
 export const types={...shapes,...pins};
-export const bases=['axoloteu','axio','morrigan'];
+export {bases};
 export const slots=['Acessório','Capa','Asas','Cauda','Equipamento'];
 export function item(type,pts){
  return {type,pts,name:types[type],z:type==='deck'?1:type==='stair'||type==='slope'?1.2:0,
-  text:'',dest:0,model:'axio',radius:110,color:'#ffc983',file:'',front:true};
+  text:'',dest:0,model:reference,radius:110,color:'#ffc983',file:'',front:true};
 }
 export function scene(id=1){
  const a=areas[id],g=a.geometry||{floors:[street,lane],walks:pavement,solids};
@@ -23,7 +24,7 @@ export function scene(id=1){
   climate:'Limpo',night:0,parts});
 }
 export function project(){
- return {format:'ny6.1',name:'Manhattan',maps:[scene()],hero:{name:'Dr. Axio',model:'axio',anatomy:'Animal',species:'',height:1.2,
+ return {format:'ny6.1',name:'Manhattan',maps:[scene()],hero:{name:'Dr. Axio',model:reference,anatomy:'Animal',species:'',height:1.2,
   width:1,legs:.44,build:1,head:.28,pivot:.5,views:Array(8).fill(''),gear:slots.map((name,i)=>({name,file:'',x:0,y:.66,size:.6,front:i===0||i===4}))}};
 }
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);

@@ -2,18 +2,19 @@ import {ppm} from '../v2/district.js';
 import {supportFor} from './support.js?v=3.3';
 import {walkIndex} from './gait.js';
 import strides from './stride-frames.js';
-export const models={
- axoloteu:{key:'axoloteu',name:'Axoloteu',meters:1.20,color:'#78f5ea'},
- axio:{key:'axio',name:'Dr. Axio',meters:1.20,color:'#8abfff'},
- morrigan:{key:'morrigan',name:'Morrigan',meters:1.65,color:'#ffca69'}
-};
+import {models,canonical} from './catalog.js';
+export {models};
 export const directions=['S','SO','O','NO','N','NE','L','SE'];
 export const labels={idle:'Parado',walk:'Andar',run:'Correr',sit:'Sentar',sit_idle:'Sentado',stand_up:'Levantar',
  lie:'Deitar',lie_idle:'Deitado',get_up:'Levantar',takeoff:'Decolar',hover:'Pairar',fly:'Voar',land:'Pousar',
  wave:'Acenar',cast:'Conjurar',hero:'Pose heroica',surprise:'Surpresa'};
 const next={sit:'sit_idle',lie:'lie_idle',get_up:'idle',stand_up:'idle',takeoff:'hover',land:'idle'};
 const up={sit_idle:'stand_up',lie_idle:'get_up'};
-const duration={wave:8/9,cast:1.4,surprise:1,hero:2};
+export const duration={wave:8/9,cast:1.4,surprise:1,hero:2};
+export const pace=Object.freeze({walk:3.15,run:5.1,fly:4.5});
+export function cycleLength(support,meters,speed,running=false){
+ return Math.max(support.cycle*meters,speed/(running?3:2.5));
+}
 export class Avatar {
  constructor(atlas,model,rigged=true){
   this.atlas=atlas;this.model=model;
@@ -26,9 +27,9 @@ export class Avatar {
  get ready(){return this.pose==='idle'||this.pose==='hover'}
  get speed(){
   if(!this.ready)return 0;
-  if(this.pose==='hover')return 4.5;
-  if(this.rehearsal)return this.support.cycle*this.model.meters*this.atlas.clips.walk[0]/8;
-  return this.running?5.1:3.15;
+  if(this.pose==='hover')return pace.fly;
+  if(this.rehearsal)return this.support.cycle*(models[this.model.key]||this.model).meters*this.atlas.clips.walk[0]/8;
+  return this.running?pace.run:pace.walk;
  }
  get busy(){return !!(next[this.pose]||this.action)}
  transition(pose){this.pose=pose;this.time=0;this.action=null}
@@ -82,10 +83,9 @@ export class Avatar {
   let cycle=2*this.model.meters*this.atlas.stride;
   if(this.state!=='fly'){
    // Rehearsal uses measured sole travel. Transit preserves map speed.
-   cycle=this.support.cycle*this.model.meters;
    // Eight poses at 20 poses/s give 3 display frames per pose at 60 Hz.
    // Limit transit cadence below running without moving the sprite pivot.
-   if(!this.rehearsal)cycle=Math.max(cycle,this.speed/(this.running?3:2.5));
+   cycle=this.rehearsal?this.support.cycle*this.model.meters:cycleLength(this.support,this.model.meters,this.speed,this.running);
   }
   this.phase=(this.phase+distance/cycle)%1;
   if(this.state==='walk'&&!this.rehearsal){
@@ -115,8 +115,18 @@ export class Avatar {
  }
 }
 
-export async function loadModel(key){
- if(!Object.hasOwn(models,key))throw Error('Avatar inválido');
+// Share textures and in-flight decodes, never movement or custom art.
+const sheets=new Map();
+export async function loadModel(input){
+ const key=canonical(input);
+ if(typeof key!=='string'||!Object.hasOwn(models,key))throw Error('Avatar inválido');
+ if(!sheets.has(key))sheets.set(key,decodeModel(key).catch(e=>{sheets.delete(key);throw e}));
+ const {atlas,images}=await sheets.get(key);
+ const avatar=new Avatar(atlas,models[key],images.length>atlas.sheets);
+ avatar.images=images;
+ return avatar;
+}
+async function decodeModel(key){
  const {default:atlas}=await import('./'+key+'.js');
  const decode=async file=>{
   const img=new Image();
@@ -132,7 +142,5 @@ export async function loadModel(key){
   return null;
  }));
  const images=(await Promise.all(tasks)).filter(Boolean);
- const avatar=new Avatar(atlas,models[key],images.length>atlas.sheets);
- avatar.images=images;
- return avatar;
+ return {atlas,images};
 }
