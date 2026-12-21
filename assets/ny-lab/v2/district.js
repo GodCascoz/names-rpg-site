@@ -47,9 +47,17 @@ export function inside([x,y],poly){
  return odd;
 }
 // One grid per sandbox. Null restores the original Greenwich geometry.
-let room=null;
+let room=null,edges=[];
 export function useRoom(next){
  room=next;
+ // Cache edges for path planning only. Leave per-frame movement checks alone.
+ edges=[];
+ if(room)for(const poly of [...room.floors,...(room.walks||[])]){
+  let [x,y]=poly.at(-1);
+  for(const [u,v] of poly){
+   edges.push({x,y,u,v,ex:u-x,ey:v-y});x=u;y=v;
+  }
+ }
  cells.clear();
  build();
 }
@@ -111,20 +119,54 @@ export function clear(a,b){
  }
  return true;
 }
+// Two adjacent samples of clear() can straddle a narrow gap at a junction.
+// Check the intervals between actual polygon crossings before taking a shortcut.
+function traversable(a,b){
+ if(!clear(a,b))return false;
+ if(!edges.length)return true;
+ const dx=b[0]-a[0],dy=b[1]-a[1];
+ const l=Math.min(a[0],b[0]),r=Math.max(a[0],b[0]),t=Math.min(a[1],b[1]),h=Math.max(a[1],b[1]);
+ // A tangent can also clip an ellipse between two samples. Scale it to a circle.
+ for(const [x,y,w,h0] of room.solids||[]){
+  if(x+w<l||x-w>r||y+h0<t||y-h0>h)continue;
+  const vx=dx/w,vy=dy/h0,px=(x-a[0])/w,py=(y-a[1])/h0;
+  const f=(vx*px+vy*py)/(vx*vx+vy*vy);
+  if(f>0&&f<1&&(px-vx*f)**2+(py-vy*f)**2<1)return false;
+ }
+ let cuts;
+ for(const {x,y,u,v,ex,ey} of edges){
+  if(x<l&&u<l||x>r&&u>r||y<t&&v<t||y>h&&v>h)continue;
+  const det=dx*ey-dy*ex;
+  if(!det)continue;
+  const ax=x-a[0],ay=y-a[1],s=(ax*dy-ay*dx)/det;
+  if(s<0||s>1)continue;
+  const f=(ax*ey-ay*ex)/det;
+  if(f>0&&f<1)(cuts??=[]).push(f);
+ }
+ if(!cuts)return true;
+ cuts.sort((x,y)=>x-y);cuts.push(1);
+ let start=0;
+ for(const end of cuts){
+  const f=(start+end)/2;
+  if(end-start>1e-10&&!allowed([a[0]+dx*f,a[1]+dy*f]))return false;
+  start=end;
+ }
+ return true;
+}
 function nearest(p,from){
  let best=Infinity,out;
  for(let d=0;d<=3&&!out;d++)for(let i=-d;i<=d;i++)for(let j=-d;j<=d;j++){
   const a=cells.get(key(p)+i+j*W);
   if(!a)continue;
   const f=dist(p,a);
-  if(f<best&&(!from||clear(p,a))){best=f;out=a}
+  if(f<best&&(!from||traversable(p,a))){best=f;out=a}
  }
  return out;
 }
 export function path(a,b){
  build();
  if(!allowed(b))return null;
- if(clear(a,b))return [b];
+ if(traversable(a,b))return [b];
  const start=nearest(a,true),end=nearest(b,true);
  if(!start||!end)return null;
  const costs=new Map([[start,0]]),prev=new Map(),queue=[];
@@ -159,7 +201,7 @@ export function path(a,b){
    const out=[];
    for(let v=a,i=pts.length-1;i>=0;){
     let j=i;
-    while(j>0&&clear(v,pts[j-1]))j--;
+    while(j>0&&traversable(v,pts[j-1]))j--;
     v=pts[j];out.push(v);i=j-1;
    }
    return out;
@@ -168,7 +210,7 @@ export function path(a,b){
    const q=cells.get(key(p)+off);
    if(!q||seen.has(q))continue;
    const cost=costs.get(p)+dist(p,q);
-   if(cost>=(costs.get(q)??Infinity)||!clear(p,q))continue;
+   if(cost>=(costs.get(q)??Infinity)||!traversable(p,q))continue;
    prev.set(q,p);costs.set(q,cost);push(q,cost+dist(q,end));
   }
  }

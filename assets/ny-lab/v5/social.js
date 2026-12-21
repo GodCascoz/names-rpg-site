@@ -57,7 +57,12 @@ export function social($,getActor,stopKeys,deferEntry=false){
  const transmit=transmitter(p=>send('motion',p));
  function state(text){
   status.textContent=text;online=text.startsWith('Online');$('#submitChat').disabled=!online;
-  if(!online){peers=[];crowd.retain([]);clearBalloons()}
+  if(!online){
+   // Do not keep a prior room's messages on screen after a lost grant.
+   peers=[];crowd.retain([]);clearBalloons();pool.length=0;
+   recent();history.clear();tombstones.clear();more=false;
+   clearTimeout(renderTimer);renderTimer=0;log.replaceChildren();
+  }
  }
  function clearBalloons(){
   queue.length=0;
@@ -69,8 +74,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
    moderate=canModerate;log.replaceChildren();render();return;
   }
   scope=key;moderate=canModerate;
-  area=id;peers=[];crowd.retain([]);clearBalloons();history.clear();tombstones.clear();
-  recent();force=true;more=false;input.value='';$('#length').textContent='0 / 200';log.replaceChildren();drawer.hidden=true;
+  area=id;force=true;input.value='';$('#length').textContent='0 / 200';drawer.hidden=true;
   $('#feedback').textContent='';state('Conectando…');send('room');
  }
  function render(older=false){
