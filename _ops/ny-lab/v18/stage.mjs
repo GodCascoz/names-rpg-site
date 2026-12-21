@@ -21,7 +21,8 @@ export function preview(audience='omega'){
  for(const name of ['ny_lab_persona_v16','ny_lab_sync_v17','chat_delta17'])assert.ok(migration.includes(name));
  const modules=['v2/district','v2/movement','v3/verify','v3/entry','v3/surface','v3/game',
   'v3/garden','v3/heading','v4/rooms','v5/social','v5/link','v5/peers','v12/residents',
-  'v13/director','v15/modes','v16/panel','v16/profile','v16/roster','v16/view','v17/stream'];
+  'v11/controls','v11/atmosphere','v11/ground','v12/portraits','v13/view',
+  'v13/director','v13/optics','v13/calamity','v13/rumble','v15/modes','v16/panel','v16/profile','v16/roster','v16/view','v17/stream'];
  const files=new Set(['assets/cartas-ias-134a.js',...modules.map(m=>'assets/ny-lab/'+m+'.js')]);
  const pages=new Map();
  const rename=p=>p.replace(/\.js$/,'.h18.js');

@@ -3,8 +3,9 @@ import {lab,sheet,id,mock} from './lab.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const origin='https://lab.invalid/';
+const urban=process.argv.includes('--urban')?await import('./urban.mjs'):null;
 const motion=process.argv.includes('--motion')?await import('./motion.mjs'):null;
-for(const group of motion?['omega']:['omega','pilot']){
+for(const group of motion||urban?['omega']:['omega','pilot']){
  const {pages,migration}=preview(group);
  await lab(async({client,db})=>{
   const admin=await client(1),sigma=await client(3),player=await client(51);
@@ -21,6 +22,7 @@ for(const group of motion?['omega']:['omega','pilot']){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
   try{
    const p=await browser.newPage(),errors=[];
+   if(urban)await urban.instrument(p,pages);
    if(motion)await motion.instrument(p,pages);
    let u=sigma;
    async function bind(p,identity){
@@ -54,9 +56,11 @@ for(const group of motion?['omega']:['omega','pilot']){
    await game.getByText('Usar personagem',{exact:true}).click();
    await game.getByText('Em uso',{exact:true}).first().waitFor();
    await game.locator('#closeSheet').click();
+   if(urban)await urban.check(p,game);
    await game.locator('#districts').click();
    await game.locator('#stops [data-area="1"]').click();
    await game.locator('canvas[aria-label*="SoHo"]').waitFor({timeout:14000});
+   if(urban)assert.equal(await game.locator('#fxButton').getAttribute('aria-pressed'),'false');
    if(motion){
     await motion.check(p,game);
     if(process.argv.includes('--pair')){

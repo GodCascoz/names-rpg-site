@@ -1,5 +1,7 @@
 import {people,paintPerson} from '../v12/portraits.js';
 import {screen,pick} from '../v2/district.js';
+import {disasters,sites,calamity} from './calamity.js';
+import {effectsAudio} from './rumble.js';
 import {starfield} from './space.js';
 import {damagePath,under,over} from './optics.js';
 
@@ -19,23 +21,27 @@ export function director($,{prepare,hero,civilians}){
  const mode=$('#look'),mix=$('#mix'),quality=$('#detail'),duration=$('#spanFX');
  const story=$('#storyType'),copy=$('#copyFX'),person=$('#whoFX'),button=$('#fxButton');
  const magic=$('#magicFX'),travel=$('#travelFX'),cameo=$('#cameoFX');
+ const sound=$('#soundFX'),audio=effectsAudio(sound,$('#soundStatus'));
+ const disaster=name=>name==='damage'||Object.hasOwn(disasters,name);
+ mode.onchange=()=>{$('#applyFX').textContent=disaster(mode.value)?'No cenário':'No avatar'};
  const quiet=()=>reduced.matches||still.checked;
  const seen=new Set();
  let room,floors,state=null,shot=0,marking=false,seconds=0,slow=0,cooldown=0,scenario=null;
  const cancelMark=()=>{mark.hidden=true;marking=false};
  function clear(){
-  state=null;cancelMark();sky(false);
+  audio.stop();state=null;cancelMark();sky(false);
   button.setAttribute('aria-pressed','false');
  }
  function begin(point,spell=false,theme=null){
   clear();
   const name=theme||mode.value;
-  const fixed=!!point||name==='damage';
+  const fixed=!!point||disaster(name);
   const ground=point?pick(point):hero.pos.slice();
   const [x,y]=point||screen(ground);
   state={mode:name,ground,fixed,x,y,power:0,mix:Number(mix.value)/100,
    age:0,span:theme?12:spell?3:Number(duration.value),colors:accents[name]||palette(room),
-   paths:name==='damage'?damagePath(floors,x,y):null};
+   paths:disaster(name)?damagePath(floors,x,y):null};
+  if(state.paths)state.sites=sites(state);
   button.setAttribute('aria-pressed','true');
  }
  function setup(area,surfaces){
@@ -71,7 +77,7 @@ export function director($,{prepare,hero,civilians}){
   $('#countFX').textContent=copy.value.length+' / 200';
  };
  $('#resetFX').onclick=()=>{
-  clear();mode.value='cosmic';mix.value=80;mix.oninput();quality.value='auto';duration.value=0;
+  clear();mode.value='cosmic';mode.onchange();sound.checked=false;$('#soundStatus').textContent='';mix.value=80;mix.oninput();quality.value='auto';duration.value=0;
   magic.checked=travel.checked=cameo.checked=false;story.value='intro';story.onchange();
   copy.value='';copy.oninput();person.value='0';seen.clear();
  };
@@ -165,6 +171,7 @@ export function director($,{prepare,hero,civilians}){
   const calm=quiet();
   s.t=calm?2:s.age;
   s.power=s.mix*(calm?1:Math.min(1,s.age*3,s.span?(s.span-s.age)*3:1));
+  if(s.sites)audio.play(s);
   slow=Math.min(9,Math.max(0,slow+(dt>.043?1:-.2)));
   if(slow>=7)cooldown=seconds+6;
   seconds+=delta;
@@ -177,7 +184,7 @@ export function director($,{prepare,hero,civilians}){
   get busy(){return ui.open||film.open},
   get presenting(){return film.open},
   get active(){return !!state},
-  get danger(){return state?.mode==='damage'?state.ground:null},
+  get danger(){return state?.sites?state.ground:null},
   spell(){if(magic.checked)begin(null,true)},
   place(p){
    if(!marking)return false;
@@ -185,16 +192,18 @@ export function director($,{prepare,hero,civilians}){
    begin(p);return true;
   },
   tremor(){
-   if(state?.mode!=='damage'||quiet()||state.age>1.3)return [0,0];
-   const power=state.power*6*(1-state.age/1.3);
+   if(!state?.sites||quiet())return [0,0];
+   const strength={damage:3,quake:6,seaquake:5,tsunami:2,eruption:4,meteors:3,hurricane:1}[state.mode];
+   const power=state.power*strength*(.24+.76*Math.pow(.5+.5*Math.cos(state.t*4),3));
    return [Math.sin(45*state.t)*power,Math.cos(34*state.t)*power*.62];
   },
   lift(){return state?.mode==='space'?state.power*(10+Math.sin(state.t*2)*5):0},
   under(c,map,camera){
    if(!state)return;
    if(state.mode==='space')sky(true,state.t,camera,state.eco,state.power);
+   if(state.sites)calamity(c,state);
    under(c,state,map,camera);
   },
-  over(c){over(c,state)}
+  over(c){if(!state?.sites||state.mode==='damage')over(c,state)}
  };
 }

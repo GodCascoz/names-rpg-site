@@ -6,7 +6,7 @@ export function controlSky($,open){
  const power=$('#power'),life=$('#life'),still=$('#still'),sound=$('#thunder');
  const status=$('#skyStatus'),level=$('#powerLabel');
  for(const p of periods)time.add(new Option(p,p));
- for(const c of climates)mode.add(new Option(c,c));
+ for(const c of [...climates,'Inverno'])mode.add(new Option(c,c));
  const settings={};
  let audio,noise,source,lastStorm=-1;
  function hush(){
@@ -57,7 +57,7 @@ export function controlSky($,open){
   const label=indoor?'Interior · clima suspenso':e.period+' · '+e.climate;
   if(status.textContent!==label){status.textContent=label;button.title='Ambiente · '+label}
   if(indoor)hush();
-  if(sound.checked&&e.climate==='Tempestade'&&e.strength&&seconds%13>=1&&seconds%13<1.5){
+  if(!document.hidden&&sound.checked&&e.climate==='Tempestade'&&e.strength&&seconds%13>=1&&seconds%13<1.5){
    const id=Math.floor(seconds/13);
    if(lastStorm!==id){lastStorm=id;rumble()}
   }

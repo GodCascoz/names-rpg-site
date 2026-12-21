@@ -144,7 +144,7 @@ export function surface(){
  <label><input type="checkbox" id="thunder"> Som de trovão</label>
  <p id="audioNote" role="status"></p>
  <fieldset><legend>Civis</legend>
- <label>Pedestres por bairro<select id="residents"><option value="0">Desativados</option><option value="3">3 · Poucos</option><option value="5" selected>5 · Normal</option><option value="8">8 · Todos</option></select></label>
+ <label>Pedestres por bairro<select id="residents"><option value="0">Desativados</option><option value="3">3 · Poucos</option><option value="5" selected>5 · Normal</option><option value="8">8 · Movimento</option><option value="12">12 · Cheio</option><option value="20">20 · Todos</option></select></label>
  <button id="rotateCast" type="button">Alternar moradores</button>
  <label>Ameaça simulada<select id="risk"><option value="0">Apenas ações visíveis</option><option value="1">Urbana</option><option value="2">Continental</option><option value="3">Planetária</option><option value="4">Cósmica</option><option value="5">Multiversal</option></select></label>
  <label><input type="checkbox" id="evacuate"> Simular perigo por destruição</label>

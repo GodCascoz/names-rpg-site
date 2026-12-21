@@ -56,6 +56,7 @@ export const styles=`
  @media(max-height:640px){nav{grid-template-columns:repeat(3,1fr)}}
 `;
 
+import {disasters} from './calamity.js';
 export const markup=`
  <div id="universe" hidden></div>
  <div id="markFx" hidden role="status">Toque no cenário para marcar o foco. <button>Cancelar</button></div>
@@ -64,13 +65,15 @@ export const markup=`
  <small>Laboratório Ômega · VFX</small><h2 id="fxTitle">Efeitos de cena</h2>
  <p id="fxPlace"></p>
  <div class="grid">
- <label>Efeito<select id="look"><option value="cosmic">Luz cósmica</option><option value="space">Espaço orbital</option><option value="hex">HEX · Distorção</option><option value="damage">Destruição</option></select></label>
+ <label>Efeito<select id="look"><option value="cosmic">Luz cósmica</option><option value="space">Espaço orbital</option><option value="hex">HEX · Distorção</option><option value="damage">Destruição</option><optgroup label="Catástrofes">${Object.entries(disasters).map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')}</optgroup></select></label>
  <label>Qualidade<select id="detail"><option value="auto">Automática</option><option value="eco">Econômica</option><option value="full">Completa</option></select></label>
  <label>Intensidade<output id="powerFX"></output><input type="range" id="mix" min="10" max="100" step="5" value="80"></label>
  <label>Duração<select id="spanFX"><option value="0">Até remover</option><option value="5">5 segundos</option><option value="12">12 segundos</option><option value="30">30 segundos</option></select></label>
  </div>
  <div class="line"><button id="applyFX" class="gold">No avatar</button><button id="pointFX">Marcar no mapa</button><button id="clearFX">Remover</button></div>
- <p>Um efeito por vez. A destruição afeta a reação dos civis e preserva o cenário. Os efeitos terminam ao mudar de sala.</p>
+ <label><input id="soundFX" type="checkbox"> Sons de destruição e catástrofes</label>
+ <p id="soundStatus" role="status"></p>
+ <p>Um efeito local por vez. Destruição e catástrofes atingem o cenário inteiro e fazem os civis fugir. Marque o epicentro ou use sua posição. A cena volta ao normal ao remover o efeito ou trocar de sala.</p>
  <label><input id="magicFX" type="checkbox"> Usar o efeito ao conjurar</label>
  <label><input id="travelFX" type="checkbox"> Transições cinematográficas nas viagens</label>
  <label><input id="cameoFX" type="checkbox"> Apresentar um morador ao chegar ao bairro</label>

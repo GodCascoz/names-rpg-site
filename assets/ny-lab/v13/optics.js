@@ -121,11 +121,11 @@ export function damagePath(surfaces,x,y){
  for(let i=0;i<11;i++){
   const a=i*tau/11;
   let u=x,v=y;faults.moveTo(x,y);
-  for(let j=0;j<8;j++){
-   const [k,l]=motes[i*8+j],dir=a+(k-.5)*1.38;
+  for(let j=0;j<56;j++){
+   const [k,l]=motes[(i*8+j)%motes.length],dir=a+(k-.5)*1.38;
    u+=Math.cos(dir)*(13+24*l);v+=Math.sin(dir)*(8+14*l);
    faults.lineTo(u,v);
-   if(j===3||j===6){
+   if(j%6===3){
     faults.lineTo(u+Math.cos(dir+1.2)*28,v+Math.sin(dir+1.2)*16);faults.moveTo(u,v);
    }
   }
@@ -133,14 +133,11 @@ export function damagePath(surfaces,x,y){
  return {boundary,faults};
 }
 function damage(c,s){
- const {boundary,faults}=s.paths;
+ const {boundary}=s.paths;
  const {x,y,t,eco}=s;
  c.fillStyle='#350d1235';c.fillRect(0,0,1536,1024);
  c.save();c.clip(boundary);
  glow(c,x,y,224,'#190e19ec');
- c.lineJoin='bevel';
- c.strokeStyle='#180e18';c.lineWidth=6;c.stroke(faults);
- c.strokeStyle='#ff7228c9';c.lineWidth=1.55;c.stroke(faults);
  for(let i=0;i<(eco?13:35);i++){
   const [a,b,k]=motes[i];
   const u=x+Math.cos(a*tau)*(32+b*171),v=y+Math.sin(a*tau)*(30+b*81),r=3+k*9;

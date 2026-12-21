@@ -597,7 +597,7 @@ function draw(t){
  const [ox,oy]=view([0,0]);
  const transform='translate3d('+ox+'px,'+oy+'px,0) scale('+z+')';
  if(transform!==mapTransform){map.style.transform=transform;mapTransform=transform}
- groundLight(ctx,light,area,surfaces);
+ groundLight(ctx,light,area,surfaces,map,posts);
  civilians.water(ctx,light);
  fx.under(ctx,map,camera);
  if(debug){

@@ -51,15 +51,9 @@ function ground(key,polys){
  }
  surfaces.set(key,p);return p;
 }
-export function groundLight(c,e,key,polygons){
- const snow=e.climate==='Neve'||e.climate==='Nevasca';
- const wet=e.climate==='Tempestade'||e.climate==='Chuva';
- const sand=e.climate==='Tempestade de areia';
- if(!e.strength||!(snow||wet||sand))return;
- c.save();
- c.globalAlpha=e.strength*(snow? .46:sand? .33:.16);
- c.fillStyle=snow?'#f1faff':sand?'#efb55a':'#395d77';
- c.fill(ground(key,polygons));c.restore();
+import {terrain} from './ground.js';
+export function groundLight(c,e,key,polygons,map,posts){
+ terrain(c,e,map,ground(key,polygons),posts);
 }
 
 export function lighting(c,e,w,h,posts=[]){
@@ -124,7 +118,7 @@ export function weather(c,e,w,h,u=1){
  if(e.life){wildlife(c,e,w,h,u);c.globalAlpha=1}
  const {climate:mode,strength:s,t}=e;
  const sand=mode==='Tempestade de areia',storm=mode==='Tempestade';
- const fog=mode==='Névoa',snow=mode==='Neve'||mode==='Nevasca';
+ const fog=mode==='Névoa',snow=mode==='Inverno'||mode==='Neve'||mode==='Nevasca';
  const gale=mode==='Ventania',drizzle=mode==='Garoa',heavy=storm||sand||mode==='Nevasca';
  if(s){
   c.globalAlpha=s;
@@ -163,9 +157,20 @@ export function weather(c,e,w,h,u=1){
   }
   if(storm&&!e.reduced){
    const age=t%13;
+   if(age>.46&&age<.85){
+    c.save();c.globalAlpha=s*Math.sin((age-.46)*Math.PI/.39);
+    c.strokeStyle='#e4f4ff';c.shadowColor='#91c7ff';c.shadowBlur=10;c.lineWidth=2.4;
+    const x=w*(.25+.5*wrap(Math.floor(t/13)*.73+.9));
+    c.beginPath();c.moveTo(x,0);
+    for(let j=1;j<=14;j++){
+     const a=x-j*6+Math.sin(j*4)*18,b=h*j*.032;
+     c.lineTo(a,b);
+     if(j%5===0){c.lineTo(a+33,b+17);c.lineTo(a+28,b+23);c.lineTo(a+62,b+41);c.moveTo(a,b)}
+    }
+    c.stroke();c.restore();
+   }
    if(age<1.5)glow(c,w*.74,0,h*.85,'rgba(204,222,255,'+(.48*Math.sin(age*Math.PI/1.5))+')');
   }
  }
  c.restore();
 }
-
