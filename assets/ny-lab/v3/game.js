@@ -416,7 +416,7 @@ $('#plus').onclick=()=>zoom(1.22);
 $('#minus').onclick=()=>zoom(1/1.22);
 $('#follow').onclick=center;
 $('#fit').onclick=()=>{follow(false);camera.z=min;limit()};
-$('#mesh').onclick=()=>{debug=!debug;info.hidden=!debug;$('#mesh').setAttribute('aria-pressed',String(debug))};
+$('#mesh').onclick=()=>{debug=!debug;meterStart=null;info.hidden=!debug;$('#mesh').setAttribute('aria-pressed',String(debug))};
 $('#help').onclick=()=>{showPanel(false);panel.hidden=true;msg.textContent='';help.hidden=!help.hidden};
 $('aside button').onclick=$('#helpbox button').onclick=dismiss;
 const point=e=>[e.clientX,e.clientY];
@@ -557,7 +557,23 @@ function occlude(body,x,y,size){
 }
 // Keep simulation and collisions independent of visibility. Only skip painting.
 const visibleActors=[];
-let frames=0,windowStart=0,rate=0,paintCost=0;
+// Measure callbacks separately from intentional paint throttling. The first
+// callback after a pause starts a new window instead of counting the pause.
+let meterStart=null,callbacks=0,paints=0,longest=0,reading='',paintCost=0;
+function measureFrame(now,repaint,gap){
+ if(meterStart===null||gap===null){
+  meterStart=now;callbacks=paints=longest=0;reading='Medindo…';paintCost=0;
+  return;
+ }
+ callbacks++;
+ if(repaint)paints++;
+ longest=Math.max(longest,gap);
+ const elapsed=now-meterStart;
+ if(elapsed<990)return;
+ const fps=Math.round(1000*paints/elapsed),raf=Math.round(1000*callbacks/elapsed);
+ reading=fps+' FPS · rAF '+raf+'/s · intervalo máx. '+Math.round(longest)+' ms';
+ meterStart=now;callbacks=paints=longest=0;
+}
 function sortVisible(){
  const z=camera.z,x=innerWidth/(2*z)+Math.abs(shakeX)/z,y=innerHeight/(2*z)+Math.abs(shakeY)/z;
  visibleActors.length=0;
@@ -594,7 +610,7 @@ function draw(t){
   ctx.drawImage(mesh,0,0);
   const xyz=world(hero.pos,height(hero.pos)+actor.z).map(n=>n.toFixed(2));
   const text=kind(hero.pos)+' · XYZ '+xyz.join(' / ')+' m · 35°'+routeTime+
-   ' · '+rate+' FPS · desenho '+paintCost.toFixed(1)+' ms · '+chat.metrics();
+   ' · '+reading+' · desenho '+paintCost.toFixed(1)+' ms · '+chat.metrics();
   if(info.textContent!==text)info.textContent=text;
  }
  if(hero.route.length){
@@ -651,7 +667,8 @@ function frame(t){
  requestAnimationFrame(frame);
  if(document.hidden||crossing||!modes.running)return;
  const now=performance.now();
- const dt=last?(now-last)/1000:0;
+ const gap=last?now-last:null;
+ const dt=gap===null?0:gap/1000;
  last=now;
  const active=chat.active()||actor.busy||hero.moving||hero.route.length||keys.size||pointers.size;
  if(!modes.paused)updateMotion(now);else{previous=now;clock.reset(now)}
@@ -668,13 +685,12 @@ function frame(t){
  // Keep the camera responsive while limiting stationary map repaints.
  const settling=Math.abs(camera.x-oldX)+Math.abs(camera.y-oldY)>.05;
  const interval=active||settling?(others.length>=20?15:0):fx.active?32:civilians.list.some(n=>n.moving)?40:80;
- if(now-paint>=interval){
-  const before=performance.now();draw(t);paint=now;
-  paintCost+=(performance.now()-before-paintCost)*.1;
-  frames++;
-  if(now-windowStart>=1000){
-   rate=Math.round(1000*frames/(now-windowStart));windowStart=now;frames=0;
-  }
+ const repaint=now-paint>=interval;
+ if(debug)measureFrame(now,repaint,gap);
+ if(repaint){
+  const before=debug?performance.now():0;
+  draw(t);paint=now;
+  if(debug)paintCost+=(performance.now()-before-paintCost)*.1;
  }
 }
 alignGardenPavement();
