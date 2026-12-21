@@ -1,6 +1,7 @@
 import {modeStyles,modeMarkup} from '../v15/view.js';
 import {styles,markup} from '../v13/view.js';
 import {characterMarkup,characterStyles} from '../v16/view.js';
+import {dock,dockStyles} from '../v18/dock.js';
 export function surface(){
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts');
@@ -129,6 +130,7 @@ export function surface(){
  ${styles}
  ${modeStyles}
  ${characterStyles}
+ ${dockStyles}
  </style></head><body>
  <canvas id="gameView" tabindex="0" aria-label="Mapa de Greenwich Village. Clique para andar ou use as setas."></canvas>
  <header><small>Manhattan &nbsp; / &nbsp; 17</small><h1>Greenwich Village</h1></header>
@@ -182,17 +184,19 @@ export function surface(){
  <small>Nova York &nbsp; / &nbsp; 17</small><h2>Manhattan</h2>
  <p id="guide"></p><div id="stops"></div><button id="door"></button>
  </dialog>
+ ${dock}
  <div id="balloons" aria-live="polite"></div>
- <button id="chatButton">Conversa <span id="connection">Conectando…</span></button>
+ <button id="chatButton">Histórico <span id="connection">Conectando…</span></button>
  <section id="conversation" aria-label="Conversa da sala" hidden>
- <div class="top"><button id="history">Histórico</button><span id="feedback" role="status"></span><button id="hideChat" aria-label="Fechar conversa">×</button></div>
- <div id="lines" hidden></div>
+ <div class="top"><button id="history">Histórico</button><button id="hideChat" aria-label="Fechar conversa">×</button></div>
+ <div id="lines"></div></section>
+ <span id="feedback" role="status"></span>
  <div id="talk"><div>
  <select id="speech" aria-label="Modo"><option value="fala">Fala</option><option value="pensamento">Pensamento</option><option value="acao">Ação</option><option value="off">Off</option></select>
  <button type="button" aria-label="Negrito" aria-pressed="false" data-bit="1"><b>N</b></button><button type="button" aria-label="Itálico" aria-pressed="false" data-bit="2"><i>I</i></button>
  <span id="length">0 / 200</span></div>
- <div><input id="words" placeholder="Mensagem para a sala" aria-label="Mensagem" autocomplete="off" maxlength="400"><button id="submitChat" disabled>Enviar</button></div>
- </div></section>
+ <div><input id="words" placeholder="Fale aqui…"  aria-label="Mensagem" autocomplete="off" maxlength="400"><button id="submitChat" aria-label="Enviar" disabled>Enviar</button></div>
+ </div>
  ${markup}
  ${modeMarkup}
  ${characterMarkup}

@@ -30,6 +30,7 @@ export function createRecordsClient(){
 }`;
 const binary=resolve(process.env.PG_BIN||'node_modules/@embedded-postgres/linux-x64/native/bin');
 const rpc={
+ ny_lab_hub18:['op','ticket','place','item'],ny_lab_sync_hub18:['ticket','place','item'],
  ny_lab_access_v15:[],ny_lab_direct_v15:['op','item'],
  ny_lab_social_v15:['op','ticket','place','item'],ny_lab_persona_v16:['op','ticket','place','item'],
  ny_lab_sync_v17:['ticket','place','item'],ny_lab_sync_scene_v18:['ticket','place','item']
@@ -95,6 +96,7 @@ export async function lab(run,previewSQL){
    insert into sessions_private.inscricoes select id,'${id(3)}' from sessions_private.sessoes;
   `);
   for(const file of ['install','social','v15/install'])await db.query(sql(file));
+  if(previewSQL)await db.query(readFileSync('_ops/ny-lab/v18/social/fixture.sql','utf8'));
   if(previewSQL)await db.query('begin;\n'+previewSQL+'\ncommit;');
   else for(const file of ['v16/install','v17/install'])await db.query(sql(file));
   await db.query("update ny_lab.release set enabled=true;update ny_lab.gate15 set audience='pilot'");

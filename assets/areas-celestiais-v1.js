@@ -3,6 +3,14 @@ const body = document.getElementById("records-body");
 function connectMenu() {
   const nav = body.querySelector(".records-workspace-nav");
   if (!nav || nav.querySelector(".area-menu")) return;
+  if(nav.getAttribute("aria-label")==="Seções da Área do Jogador"){
+    Promise.all([import("./ny-lab/v18/memories.js"),import("./supabase-client-CC04ShdM.js")])
+      .then(async ([{memories},{createRecordsClient}])=>{
+        const client=createRecordsClient();
+        const {data}=await client.rpc("ny_lab_hub18",{op:"available",ticket:null,place:null,item:{}}).abortSignal(AbortSignal.timeout(7000));
+        if(nav.isConnected&&data?.available===true)memories(nav,client);
+      }).catch(()=>{});
+  }
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "area-menu";

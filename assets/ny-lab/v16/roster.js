@@ -94,7 +94,7 @@ export function roster(client,uid,notify){
   checking=true;const who=selection;
   try{await confirm(who)}catch{revoke(who)}finally{checking=false}
  }
- return {request,message,recheck,get equipped(){return !!selection},
+ return {request,message,recheck,get equipped(){return !!selection},get identity(){return selection?.sheet||null},
   invalidate(){if(selection)revoke(selection)},
   close(){closed=true;keys.clear();listing=inspected=selection=null}};
 }

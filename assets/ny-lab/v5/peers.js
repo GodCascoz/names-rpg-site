@@ -62,7 +62,7 @@ export class Crowd{
    p.packet=packet;p.atMs=now;return;
   }
   if(!p||p.packet.avatar!==packet.avatar){
-   p={pos:packet.at.slice(),key:packet.avatar,packet,atMs:now};
+   p={seat:id,pos:packet.at.slice(),key:packet.avatar,packet,atMs:now};
    this.people.set(id,p);
    if(local?.model.key===packet.avatar)this.spawn(p,local);
    else{

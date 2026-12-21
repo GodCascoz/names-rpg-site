@@ -26,9 +26,16 @@ export function connect(frame,client,role,uid){
   if(closed||!Number.isSafeInteger(m?.seq))return;
   let result;
   try{
-   if(m.op==='power')result=await power(m.item);
+   if(m.op==='hub'){
+    const s=current,{op,...item}=m.item||{};
+    if(!valid(s)||!s.ready||!['friend','accept','decline','dm','messages','profile','whisper','duet','joinFx','rejectFx','memory','inventory','offer','exchange','cancel','card'].includes(op))throw Error('offline');
+    const {data,error}=await client.rpc('ny_lab_hub18',{op,item,ticket,place:s.scope+':'+s.area}).abortSignal(AbortSignal.timeout(8000));
+    result=valid(s)&&!error?data:{error:'denied'};
+    if(valid(s)&&!['profile','messages','inventory'].includes(op))s.stream.refresh();
+   }else if(m.op==='power')result=await power(m.item);
    else if(['sheets','sheet','equip','demo'].includes(m.op)){
     result=await characters.request(m.op,m.item||{},!!current&&current.scope!=='free');
+    if(['equip','demo'].includes(m.op))current?.stream?.refresh();
    }else{
    const {data,error}=await client.rpc('ny_lab_direct_v15',{op:m.op,item:m.item||{}})
     .abortSignal(AbortSignal.timeout(8500));
@@ -39,10 +46,10 @@ export function connect(frame,client,role,uid){
  };
  let current,closed=false,retry,backoff=900;
  const emit=(type,data)=>{if(!closed)port.postMessage({type,data,area:current?.area,scope:current?.scope})};
- const valid=s=>!closed&&s===current&&s.alive;
+ const valid=s=>!!s&&!closed&&s===current&&s.alive;
  async function call(s,op,item={}){
   const linked=op==='say'&&characters.equipped;
-  const fn=linked||['history','read','remove','power'].includes(op)?'ny_lab_persona_v16':'ny_lab_social_v15';
+  const fn=s.scope==='free'&&['power','say','remove'].includes(op)?'ny_lab_hub18':linked||['history','read','remove','power'].includes(op)?'ny_lab_persona_v16':'ny_lab_social_v15';
   if(linked)item=characters.message(op,item);
   const {data,error}=await client.rpc(fn,{op,ticket,place:s.scope+':'+s.area,item})
     .abortSignal(AbortSignal.timeout(8500));
@@ -69,9 +76,11 @@ export function connect(frame,client,role,uid){
   emit('status','Conectando…');
   s.stream=stream({
    async rpc(item,signal){
-    const {data,error}=await client.rpc('ny_lab_sync_scene_v18',{ticket,place:scope+':'+area,item}).abortSignal(signal);
+    const identity=characters.identity;
+    if(item.join||identity!==s.identity){item.identity=identity;item.hub=true}
+    const {data,error}=await client.rpc('ny_lab_sync_hub18',{ticket,place:scope+':'+area,item}).abortSignal(signal);
     if(error||!data)throw Error(error?.code||'network');
-    return data;
+    s.identity=identity;return data;
    },
    deliver(batch){
     if(!valid(s))return;
@@ -99,7 +108,7 @@ export function connect(frame,client,role,uid){
    return;
   }
   if(m.type==='motion'){s.stream.sample(m.data);return}
-  if(!['say','remove','history'].includes(m.type))return;
+  if(!['say','remove','history'].includes(m.type)||s.scope==='free'&&m.type==='history')return;
   if(s.busy){emit('error',{error:'slow'});return}
   s.busy=true;
   try{

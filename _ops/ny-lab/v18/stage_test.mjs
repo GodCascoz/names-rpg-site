@@ -3,7 +3,8 @@ import {lab,sheet,id,mock} from './lab.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const origin='https://lab.invalid/';
-const scenes=process.argv.includes('--scenes')?await import('./scene_pair.mjs'):null;
+const scenes=process.argv.includes('--social')?await import('./social_pair.mjs'):
+ process.argv.includes('--scenes')?await import('./scene_pair.mjs'):null;
 const urban=process.argv.includes('--urban')?await import('./urban.mjs'):null;
 const motion=process.argv.includes('--motion')?await import('./motion.mjs'):null;
 for(const group of motion||urban||scenes?['omega']:['omega','pilot']){
@@ -23,7 +24,7 @@ for(const group of motion||urban||scenes?['omega']:['omega','pilot']){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
   try{
    const p=await browser.newPage(),errors=[];
-   if(scenes)scenes.instrument(pages);
+   if(scenes?.instrument)scenes.instrument(pages);
    if(urban)await urban.instrument(p,pages);
    if(motion)await motion.instrument(p,pages);
    let u=sigma;
@@ -80,6 +81,7 @@ for(const group of motion||urban||scenes?['omega']:['omega','pilot']){
      await motion.pair(p,game,touch,origin);
     }
    }
+   await scenes?.afterTrip?.(p,game);
    assert.deepEqual(errors,[]);
   }finally{await browser.close()}
  },migration);

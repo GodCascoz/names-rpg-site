@@ -1,4 +1,5 @@
 import {movable} from '../v6/drag.js';
+import {memories} from '../v18/memories.js';
 import {connect} from '../v5/link.js?v=17.0';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
@@ -31,7 +32,7 @@ export async function attach(nav, client, uid) {
   icon.setAttribute('aria-hidden','true');
   icon.textContent = '◎';
   trigger.append(icon, 'Jogar');
-  nav.append(trigger);
+  nav.append(trigger);memories(nav,client);
   trigger.onclick = () => open(trigger, client, uid);
   if(initial.access!=='admin')return;
   for(const [mode,title] of [['world','World Editor'],['avatar','Fábrica de Avatares']]){
