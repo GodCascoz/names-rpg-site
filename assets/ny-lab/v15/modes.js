@@ -6,13 +6,13 @@ const warnings={stale:'A sessão mudou. Atualize antes de salvar.',team:'Selecio
 
 // The authenticated parent owns the Supabase client. The sandbox only gets a
 // narrow RPC port. Each selection is checked again just before joining.
-function channel(onReady){
+function channel(onReady,revoke){
  let port,seq=0;
  const requests=new Map();
  function attach(e){
   if(e.source!==parent||e.data?.type!=='ny15:control'||!e.ports[0]||port)return;
   removeEventListener('message',attach);port=e.ports[0];
-  port.onmessage=({data:m})=>requests.get(m.seq)?.(m.result);
+  port.onmessage=({data:m})=>m.type==='revoked'?revoke():requests.get(m.seq)?.(m.result);
   onReady(e.data.role);
  }
  addEventListener('message',attach);
@@ -27,7 +27,7 @@ function channel(onReady){
  });
 }
 
-export function gameModes($,{fx,beforeOpen,location,relocate,resume,halt}){
+export function gameModes($,{fx,beforeOpen,location,relocate,resume,halt,characters}){
  const dialog=$('#modes'),root=$('#modeContent'),problem=$('#modeProblem'),back=$('#modeBack'),toggle=$('#modeButton');
  const proceed=$('#resumeMode'),heading=$('#modeTitle'),sky=$('#skyButton'),vfx=$('#fxButton');
  let role,active=null,data=null,tab='home',busy=false,timer,started=false,returnArea=0;
@@ -39,7 +39,7 @@ export function gameModes($,{fx,beforeOpen,location,relocate,resume,halt}){
  const isSession=()=>active&&active.kind!=='free'&&active.kind!=='team';
  const ownSessions=()=>data?.sessions.filter(s=>s.enrolled)||[];
  const accepted=()=>data?.teams.filter(t=>t.answer==='accepted')||[];
- const api=channel(access=>{role=access;refresh()});
+ const api=channel(access=>{role=access;refresh()},()=>characters().revoke());
  function updateBar(){
   const canDirect=leader()&&active?.kind!=='team';
   $('#toggle').disabled=active?.status==='paused';
@@ -75,6 +75,7 @@ export function gameModes($,{fx,beforeOpen,location,relocate,resume,halt}){
    ()=>teams.length===1?select(teams[0]):choose('Equipe',teams));
   const tools=el(root,'div',null,'tools');
   if(data){
+   button(tools,'Ficha e poderes',()=>characters().open());
    const pending=data.teams.filter(t=>t.answer==='pending').length;
    button(tools,'Convites'+(pending?' ('+pending+')':''),()=>run(showInvites));
    if(privileged())button(tools,'Painel do Mestre',()=>run(showBoard));
@@ -198,7 +199,7 @@ export function gameModes($,{fx,beforeOpen,location,relocate,resume,halt}){
    active=live;updateBar();
    if(changed){settings(live,false);resume()}
   }
-  if(cue&&live.status!=='paused'&&!dialog.open&&!fx.busy&&!$('#sky').open&&!$('#atlas').open){
+  if(cue&&!characters().visible&&live.status!=='paused'&&!dialog.open&&!fx.busy&&!$('#sky').open&&!$('#atlas').open){
    halt();fx.narrate(cue);lastCue=live.cue_id;
   }
  }
@@ -227,7 +228,7 @@ export function gameModes($,{fx,beforeOpen,location,relocate,resume,halt}){
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else clearTimeout(timer)});
  updateBar();
- return {open,get busy(){return dialog.open},get running(){return started},
+ return {open,request:api,get busy(){return dialog.open},get running(){return started},
   get locked(){return active?.kind!=='free'},get paused(){return active?.status==='paused'},
   get directing(){return leader()&&active?.kind!=='team'},get admin(){return role==='admin'},
   get label(){return labels[active?.kind||'free']},get moderate(){return role==='admin'||!!active?.lead},

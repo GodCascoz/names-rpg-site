@@ -475,3 +475,6 @@ export function pontuarEscala(ficha){
  testar(0,ativos);
  return melhor;
 }
+
+// Fase 16 · compartilhar as mesmas regras do Power Grid com o jogo.
+export {oa as baseDaEscala, gridEfeitos, ia as calcularEscala, formaPrincipalGrid};

@@ -120,7 +120,7 @@ export function streetLife($,say){
     n.think=.34+random()*.12;
     let source=hero.pos;
     const base=radii[Number(rank.value)];
-    let danger=(disaster.checked?36:Math.max(base,actor.action==='cast'?5:actor.aura?2.5:0))*n.profile.vigilance-gap(n.pos,source);
+    let danger=(disaster.checked?36:Math.max(base,actor.action==='cast'?(radii[actor.threat]||5):actor.aura?2.5:0))*n.profile.vigilance-gap(n.pos,source);
     if(incident){
      const impact=8*n.profile.vigilance-gap(n.pos,incident);
      if(impact>danger){danger=impact;source=incident}

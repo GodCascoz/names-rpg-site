@@ -1,5 +1,5 @@
 import {movable} from '../v6/drag.js';
-import {connect} from '../v5/link.js?v=15.0';
+import {connect} from '../v5/link.js?v=16.0';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
 let current;
@@ -110,7 +110,7 @@ function open(trigger, client, uid, mode) {
     if (ticket !== sequence) return;
     if (!data || (mode && data.access!=='admin')) return denied();
     try {
-      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=15.0');
+      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=16.0');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
@@ -126,11 +126,11 @@ function open(trigger, client, uid, mode) {
           disconnect=ui.mount(host,mode,uid);
         }else{
           const frame=ui.surface();
-          disconnect=connect(frame,client,data.access);
+          disconnect=connect(frame,client,data.access,uid);
           content.replaceChildren(frame);
         }
         rendered = key;
-      }
+      } else disconnect?.recheck?.();
       if (remaining > 30000) refresh=setTimeout(check,30000);
     } catch { if (ticket === sequence) denied(); }
   }

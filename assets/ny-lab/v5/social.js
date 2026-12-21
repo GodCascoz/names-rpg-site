@@ -2,7 +2,7 @@ import {Crowd,transmitter} from './peers.js';
 import {models} from '../v3/avatar.js?v=3.6';
 const modes={fala:'Fala',pensamento:'Pensamento',acao:'Ação',off:'Off'};
 const portraits=new Map();
-function portrait(key,cv){
+export function portrait(key,cv,full=false){
  if(!portraits.has(key))portraits.set(key,(async()=>{
   const {default:a}=await import('../v3/'+key+'.js');
   const [sheet,x,y,w,h]=a.clips.idle[1][0][0];
@@ -13,6 +13,12 @@ function portrait(key,cv){
  cv.dataset.key=key;
  portraits.get(key).then(({img,x,y,w,h})=>{
   if(cv.dataset.key!==key)return;
+  if(full){
+   const ctx=cv.getContext('2d'),k=Math.min(cv.width/w,cv.height/h);
+   ctx.clearRect(0,0,cv.width,cv.height);
+   ctx.drawImage(img,x,y,w,h,(cv.width-w*k)/2,(cv.height-h*k)/2,w*k,h*k);
+   return;
+  }
   const size=Math.min(w,h*.48);
   cv.getContext('2d').clearRect(0,0,64,64);
   cv.getContext('2d').drawImage(img,x+(w-size)/2,y,size,size,0,0,64,64);
@@ -22,7 +28,8 @@ function line(m,moderate){
  const el=document.createElement('div');el.className='ny-line '+m.mode;
  const cv=document.createElement('canvas');cv.width=cv.height=64;portrait(m.avatar,cv);
  const content=document.createElement('div'),name=document.createElement('b'),body=document.createElement('span');
- name.textContent=models[m.avatar].name+' · '+modes[m.mode];
+ const author=m.codename||'Ensaio · '+models[m.avatar].name;
+ name.textContent=author+' · '+(m.technique?'Técnica':modes[m.mode]);
  body.textContent=m.body;
  if(m.style&1)body.style.fontWeight='bold';
  if(m.style&2)body.style.fontStyle='italic';
@@ -113,7 +120,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
     render(m.type==='older');return;
    case 'sent':if(d.body===input.value.trim()){input.value='';input.oninput()}$('#feedback').textContent='';break;
    case 'event':break;
-   case 'error':$('#feedback').textContent=d.error==='paused'?'Aguarde o mestre retomar a sessão.':d.error==='slow'?'Aguarde um instante antes de enviar.':'Não foi possível concluir.';return;
+   case 'error':$('#feedback').textContent=d.error==='stale'?'Ficha alterada. Reabra Ficha e poderes.':d.error==='paused'?'Aguarde o mestre retomar a sessão.':d.error==='slow'?'Aguarde um instante antes de enviar.':'Não foi possível concluir.';return;
    default:return;
   }
   record(d,true);

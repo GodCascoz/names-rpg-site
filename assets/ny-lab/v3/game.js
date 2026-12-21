@@ -1,13 +1,14 @@
 import {movable} from '../v6/drag.js';
 import {controlSky} from '../v11/controls.js';
-import {streetLife} from '../v12/residents.js?v=13.0';
+import {streetLife} from '../v12/residents.js?v=16.0';
 import {director} from '../v13/director.js?v=15.0';
-import {gameModes} from '../v15/modes.js';
+import {gameModes} from '../v15/modes.js?v=16.0';
+import {characterPanel} from '../v16/panel.js';
 import {activity} from '../v15/activities.js';
 import {paintPerson} from '../v12/portraits.js';
 import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
 import {street,lane,pavement} from '../v2/district.js';
-import {social} from '../v5/social.js?v=15.0';
+import {social} from '../v5/social.js?v=16.0';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
@@ -84,13 +85,14 @@ async function switchModel(){
   controls.forEach(b=>b.disabled=!actor);
  }
 }
-menu.onchange=async()=>{if(pending)say('');await switchModel();cv.focus({preventScroll:true})};
+menu.onchange=async()=>{if(characters.active){menu.value=selected;return}if(pending)say('');await switchModel();cv.focus({preventScroll:true})};
 for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
  if(!actor||crossing||modes.paused)return;
  if(pending){stop();say('')}
  const name=button.dataset.act;
- // The isolated Omega rehearsal only allows low flight above walkable ground.
- if(!actor.command(name,{floor:flat(),flight:true,ceiling:3.6})){
+ if(name==='cast'&&characters.active){characters.open();return}
+ const mayFly=!characters.active||characters.active.flight;
+ if(!actor.command(name,{floor:flat(),flight:mayFly,ceiling:3.6})){
   say(flat()?'Conclua a ação, levante ou pouse primeiro.':'Procure um trecho plano.');return;
  }
  if(name==='run'||name==='rehearse')syncPace();
@@ -162,7 +164,7 @@ const fx=director($,{hero,civilians,prepare(){
  stop();dismiss();showPanel(false);drag=null;pointers.clear();return true;
 }});
 const modes=gameModes($,{
- fx,location:()=>area,relocate,
+ fx,location:()=>area,relocate,characters:()=>characters,
  halt(){
   stop();dismiss();showPanel(false);drag=null;pointers.clear();fx.dismiss();
   for(const dialog of [atlas,$('#sky')])if(dialog.open)dialog.close();
@@ -177,6 +179,40 @@ const modes=gameModes($,{
   say(!modes.locked?'Abra Bairros para viajar ou Modo para ver suas atividades.':'',3200);
   cv.focus({preventScroll:true});
  }
+});
+const characters=characterPanel($,{
+ modes,say,location:()=>area.id,
+ ready:()=>actor?.pose==='idle'&&!crossing&&!menu.disabled,
+ prepare(){
+  if(!actor||crossing||menu.disabled||fx.busy||atlas.open||$('#sky').open)return false;
+  stop();dismiss();fx.cancelMark();showPanel(false);drag=null;pointers.clear();
+  return true;
+ },
+ async change(model,authorize){
+  // Decode before binding. A failed download leaves the current avatar intact.
+  const fresh=model===selected?actor:await loadModel(model).catch(()=>{throw Error('map')});
+  if(crossing||modes.paused||actor.pose!=='idle')throw Error('blocked');
+  await authorize();
+  stop();actor=fresh;menu.value=selected=model;
+  actor.aura=false;actor.action=null;actor.rehearsal=false;
+  $('[data-act="aura"]').setAttribute('aria-pressed','false');
+  syncPace();previous=performance.now();
+ },
+ async perform(send,valid){
+  if(!actor.ready||actor.busy||crossing||modes.paused)throw Error('blocked');
+  const scope=modes.group,room=area;
+  await send();
+  if(!valid()||crossing||room!==area||scope!==modes.group||modes.paused)return;
+  stop();actor.command('cast');fx.spell();
+ },
+ released(){
+  stop();actor.aura=false;actor.action=null;actor.threat=0;
+  $('[data-act="aura"]').setAttribute('aria-pressed','false');
+  if(['hover','takeoff','land'].includes(actor.pose)){
+   actor.z=0;actor.transition('idle');actor.animate(false,0);
+  }
+ },
+ setThreat(value){actor.threat=value}
 });
 function cancelTrip(){
  pending?.cancel();pending=null;
@@ -238,7 +274,7 @@ function travel(link){
  say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
 }
 function describeMode(){
- $('header small').textContent=(area.base?'Afiliação':area.borough||'Manhattan')+'  /  15 · '+modes.label;
+ $('header small').textContent=(area.base?'Afiliação':area.borough||'Manhattan')+'  /  16 · '+modes.label;
 }
 function describe(){
  civilians.enter(area,interior(area.id),hero,points());
@@ -422,7 +458,8 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(crossing||modes.busy||!modes.running||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(crossing||characters.visible||modes.busy||!modes.running||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='KeyP'){characters.open();return}
  if(e.code==='KeyG'){modes.open();return}
  if(e.code==='KeyF'){if(modes.directing)fx.open();return}
  if(modes.paused)return;
@@ -618,6 +655,6 @@ alignGardenPavement();
 resize();center();
 Promise.all([map.decode(),switchModel()]).then(()=>{
  build();describe();draw(performance.now());say('');
- $('#modeButton').disabled=false;
+ $('#modeButton').disabled=$('#persona').disabled=false;
  modes.open();requestAnimationFrame(frame);
 }).catch(()=>say('Não foi possível carregar o mapa. Reabra o Mundo de Batalha.',0));

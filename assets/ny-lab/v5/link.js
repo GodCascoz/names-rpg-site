@@ -1,27 +1,52 @@
 // Lives in the authenticated parent. Only this broker has the Discord session.
 // Private motion topics bind sender identity to RLS, not to packet fields.
-export function connect(frame,client,role){
+import {roster} from '../v16/roster.js';
+export function connect(frame,client,role,uid){
  const {port1:port,port2}=new MessageChannel();
  const ticket=crypto.randomUUID();
  const {port1:control,port2:remote}=new MessageChannel();
- // A distinct port carries only the fixed director RPC, never credentials.
+ const characters=roster(client,uid,()=>control.postMessage({type:'revoked'}));
+ // Only the private parent can supply the ticket, room, approved sheet or ability.
+ async function power(item){
+  const s=current;
+  if(!s||!valid(s)||!s.ready||s.busy||item.area!==s.area||item.scope!==s.scope)throw Error('offline');
+  const payload=characters.message('power',item);
+  if(!payload)throw Error('stale');
+  s.busy=true;
+  try{
+   const event=await call(s,'power',payload);
+   if(!valid(s))return {error:'moved'};
+   if(event.error)return event;
+   emit('event',event);
+   return {ok:true};
+  }finally{s.busy=false}
+ }
  control.onmessage=async({data:m})=>{
   if(closed||!Number.isSafeInteger(m?.seq))return;
   let result;
   try{
+   if(m.op==='power')result=await power(m.item);
+   else if(['sheets','sheet','equip','demo'].includes(m.op)){
+    result=await characters.request(m.op,m.item||{},!!current&&current.scope!=='free');
+   }else{
    const {data,error}=await client.rpc('ny_lab_direct_v15',{op:m.op,item:m.item||{}})
     .abortSignal(AbortSignal.timeout(8500));
    if(!error)result=data;
-  }catch{}
+   }
+  }catch(e){result={error:['locked','offline','stale'].includes(e.message)?e.message:'network'}}
   if(!closed)control.postMessage({seq:m.seq,result:result||{error:'denied'}});
  };
  let current,closed=false,retry,backoff=900;
  const emit=(type,data)=>{if(!closed)port.postMessage({type,data,area:current?.area,scope:current?.scope})};
  const valid=s=>!closed&&s===current&&s.alive;
  async function call(s,op,item={}){
-  const {data,error}=await client.rpc('ny_lab_social_v15',{op,ticket,place:s.scope+':'+s.area,item})
+  const linked=op==='say'&&characters.equipped;
+  const fn=linked||['history','read','remove','power'].includes(op)?'ny_lab_persona_v16':'ny_lab_social_v15';
+  if(linked)item=characters.message(op,item);
+  const {data,error}=await client.rpc(fn,{op,ticket,place:s.scope+':'+s.area,item})
     .abortSignal(AbortSignal.timeout(8500));
   if(error||!data)throw Error(error?.code||'network');
+  if(data.error==='stale')characters.invalidate();
   return data;
  }
  function drop(s){
@@ -141,8 +166,10 @@ export function connect(frame,client,role){
    frame.contentWindow.postMessage({type:'ny15:control',role},'*',[remote]);
   }
  },{once:true});
- return ()=>{
-  closed=true;clearTimeout(retry);port.close();control.close();drop(current);
+ const disconnect=()=>{
+  characters.close();closed=true;clearTimeout(retry);port.close();control.close();drop(current);
   if(current)call(current,'leave').catch(()=>{});
  };
+ disconnect.recheck=characters.recheck;
+ return disconnect;
 }
