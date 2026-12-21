@@ -105,7 +105,7 @@ export function streetLife($,say){
   if(target)n.route=[target];
   else {n.wait=.6+random();n.direction=face(n.pos,source)}
  }
- function advance(dt,hero,actor,peers,e){
+ function advance(dt,hero,actor,peers,e,incident=null){
   if(!list.length||!e)return;
   accumulator+=Math.min(.1,dt);
   if(accumulator<1/30)return;
@@ -121,6 +121,10 @@ export function streetLife($,say){
     let source=hero.pos;
     const base=radii[Number(rank.value)];
     let danger=(disaster.checked?36:Math.max(base,actor.action==='cast'?5:actor.aura?2.5:0))*n.profile.vigilance-gap(n.pos,source);
+    if(incident){
+     const impact=8*n.profile.vigilance-gap(n.pos,incident);
+     if(impact>danger){danger=impact;source=incident}
+    }
     for(const peer of peers){
      const radius=peer.actor.action==='cast'?5:peer.actor.aura?2.5:0;
      if(!radius)continue;

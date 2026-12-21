@@ -1,6 +1,7 @@
 import {movable} from '../v6/drag.js';
 import {controlSky} from '../v11/controls.js';
-import {streetLife} from '../v12/residents.js';
+import {streetLife} from '../v12/residents.js?v=13.0';
+import {director} from '../v13/director.js';
 import {paintPerson} from '../v12/portraits.js';
 import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
 import {street,lane,pavement} from '../v2/district.js';
@@ -16,8 +17,9 @@ const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
 const clock=new MotionClock(hero);
 let routeStart=null,pausedAt=null,routeTime='';
-const camera={x:768,y:650,z:1,follow:true},view=p=>[(p[0]-camera.x)*camera.z+innerWidth/2,(p[1]-camera.y)*camera.z+innerHeight/2];
-const inverse=([x,y])=>[camera.x+(x-innerWidth/2)/camera.z,camera.y+(y-innerHeight/2)/camera.z];
+let shakeX=0,shakeY=0;
+const camera={x:768,y:650,z:1,follow:true},view=p=>[(p[0]-camera.x)*camera.z+innerWidth/2+shakeX,(p[1]-camera.y)*camera.z+innerHeight/2+shakeY];
+const inverse=([x,y])=>[camera.x+(x-innerWidth/2-shakeX)/camera.z,camera.y+(y-innerHeight/2-shakeY)/camera.z];
 let ratio,min,max,drag,task=null,debug=false,toast,touchGap,mesh;
 const msg=$('#msg'),panel=$('aside'),help=$('#helpbox'),info=$('#info');
 function say(s,ms=2300){
@@ -92,6 +94,7 @@ for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
  if(name==='run'||name==='rehearse')syncPace();
  else if(name==='aura')button.setAttribute('aria-pressed',String(actor.aura));
  else if(name!=='cast'||actor.pose!=='hover')stop();
+ if(name==='cast')fx.spell();
  dismiss();
 };
 function follow(b){camera.follow=b;$('#follow').setAttribute('aria-pressed',String(b))}
@@ -146,15 +149,21 @@ let area=room(0),streetZoom,pending=null,crossing=false;
 const atlas=$('#atlas'),veil=$('#veil');
 const sky=controlSky($,()=>{
  if(crossing||!actor||menu.disabled)return false;
+ fx.cancelMark();
  stop();dismiss();showPanel(false);return true;
 });
 let light,posts=[],surfaces=[];
 const civilians=streetLife($,say);
+const fx=director($,{hero,civilians,prepare(){
+ if(crossing||!actor||menu.disabled)return false;
+ stop();dismiss();showPanel(false);drag=null;pointers.clear();return true;
+}});
 function cancelTrip(){
  pending?.cancel();pending=null;
 }
 function openAtlas(){
  if(!actor||menu.disabled||crossing)return;
+ fx.cancelMark();
  stop();dismiss();showPanel(false);say('');
  const stops=$('#stops');
  stops.replaceChildren();
@@ -212,10 +221,11 @@ function describe(){
  civilians.enter(area,interior(area.id),hero,points());
  const g=area.geometry;
  surfaces=g?[...g.floors,...(g.walks||[])]:[street,lane,...pavement];
+ fx.setup(area,surfaces);
  // Existing masks use narrow, tall silhouettes for street lights.
  posts=g?g.masks.filter(([x,y,w,h])=>w<=26&&h>=190).map(([x,y,w,h])=>[x,y-h+34,(h-34)/169])
   :lamps.map(([x,y,k])=>[x,y-169*k,k]);
- $('header small').textContent=(area.borough||'Manhattan')+'  /  12';
+ $('header small').textContent=(area.borough||'Manhattan')+'  /  13';
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
  const footer=$('footer'),list=points();
@@ -238,13 +248,11 @@ async function arrive(){
  stop();drag=null;pointers.clear();
  const ferry=link.transport==='ferry';
  crossing=true;
- veil.classList.toggle('ferry',ferry);
- veil.textContent=ferry?area.name+' → '+next.name:next.landmark?next.name+' · '+next.landmark:next.name;
  document.body.classList.add('travel');
  document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=true);
  let ok=false;
  try{
-  const [texture]=await Promise.all([trip.ready,pause(ferry&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1050:210)]);
+  const [texture]=await Promise.all([trip.ready,fx.passage(veil,next,ferry,pause)]);
   if(!texture)throw Error('map');
   const target=next.links.find(l=>l.id===area.id).place;
   useRoom(next.geometry);
@@ -263,8 +271,9 @@ async function arrive(){
  }finally{
   document.body.classList.remove('travel');
   document.querySelectorAll('body > :not(#veil)').forEach(e=>e.inert=false);
-  crossing=false;previous=performance.now();clock.reset(previous);cv.focus({preventScroll:true});
+  crossing=false;last=0;previous=performance.now();clock.reset(previous);cv.focus({preventScroll:true});
   say(ok?'':'Falha na travessia. Abra Bairros para tentar de novo.',4500);
+  if(ok)fx.arrival();
  }
 }
 function drawLinks(z){
@@ -341,6 +350,7 @@ cv.onpointerup=e=>{
  pointers.delete(e.pointerId);
  if(drag&&!drag.pan){
   const p=inverse(point(e));
+  if(fx.place(p)){drag=null;return}
   const exit=area.links.find(l=>{const [x,y]=screen(l.place);return Math.hypot((x-p[0])*camera.z,Math.max(0,Math.abs((y-p[1])*camera.z-12)-12))<21})
    ||area.links.find(l=>{
     if(!l.labelWidth||dist(l.place,hero.pos)<=1)return false;
@@ -357,7 +367,8 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(crossing||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(crossing||fx.busy||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='KeyF'){fx.open();return}
  if(e.code==='KeyM'){openAtlas();return}
  if(controls.includes(e.code)){
   if(pending){stop();say('')}
@@ -370,7 +381,7 @@ addEventListener('keydown',e=>{
   if(exit){travel(exit);return}
   const i=points().findIndex(c=>dist(hero.pos,c.place)<=1.15);
   if(i>=0)examine(i);else say('Aproxime-se da passagem ou abra Bairros.');
- }else if(e.code==='Escape'){stop();dismiss();showPanel(false);say('')}
+ }else if(e.code==='Escape'){fx.cancelMark();stop();dismiss();showPanel(false);say('')}
 });
 addEventListener('keyup',e=>{
  if(keys.has(e.code)){updateMotion(performance.now());keys.delete(e.code)}
@@ -419,7 +430,7 @@ function drawHero(t,person=actor,body=hero,local=true){
  ctx.fillStyle=person.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
- sprite(ctx,person,body.direction,u,v,size,t);
+ sprite(ctx,person,body.direction,u,v-fx.lift(),size,t);
  if(local&&!studio.hidden&&!menu.disabled){
   preview.clearRect(0,0,432,328);
   const lying=['lie','lie_idle','get_up'].includes(person.pose);
@@ -452,6 +463,7 @@ function occlude(body,x,y,size){
 }
 function draw(t){
  const z=camera.z;
+ [shakeX,shakeY]=fx.tremor();
  light=sky(t/1000,interior(area.id));
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
  ctx.save();ctx.translate(...view([0,0]));ctx.scale(z,z);
@@ -460,6 +472,7 @@ function draw(t){
  if(transform!==mapTransform){map.style.transform=transform;mapTransform=transform}
  groundLight(ctx,light,area,surfaces);
  civilians.water(ctx,light);
+ fx.under(ctx,map,camera);
  if(debug){
   if(!mesh){
    mesh=document.createElement('canvas');mesh.width=1536;mesh.height=1024;
@@ -478,7 +491,7 @@ function draw(t){
   ctx.setLineDash([4/z,6/z]);ctx.lineWidth=2/z;ctx.strokeStyle='#ffe4aabf';ctx.stroke();
   circle(...screen(hero.route.at(-1)),5/z,'#ffdf9d');ctx.restore();
  }
- drawLinks(z);
+ if(!fx.presenting)drawLinks(z);
  let here=false;
  const crowd=civilians.list.length?[...others,...civilians.list].sort((a,b)=>a.pos[1]-b.pos[1]):others;
  for(const peer of crowd){
@@ -488,10 +501,11 @@ function draw(t){
  }
  if(!here)drawHero(t);
  lighting(ctx,light,1536,1024,posts);
+ fx.over(ctx);
  ctx.save();ctx.setTransform(ratio,0,0,ratio,0,0);
  weather(ctx,light,innerWidth,innerHeight);
  ctx.restore();
- points().forEach(({pin},i)=>{
+ if(!fx.presenting)points().forEach(({pin},i)=>{
   ctx.save();ctx.translate(...pin);ctx.scale(1/z,1/z);
   ctx.translate(0,Math.sin(t*.002+i)*2);
   const color=visited(i)?'#92edd2':'#ffda92';
@@ -529,8 +543,10 @@ function frame(t){
  last=now;
  const active=chat.active()||actor.busy||hero.moving||hero.route.length||keys.size||pointers.size;
  updateMotion(now);
+ if(crossing)return;
+ fx.advance(dt);
  others=chat.step(hero,actor,now,dt);
- if(!crossing)civilians.advance(dt,hero,actor,others,light);
+ civilians.advance(dt,hero,actor,others,light,fx.danger);
  const oldX=camera.x,oldY=camera.y;
  if(camera.follow){
   const [u,v]=screen(hero.pos),alpha=1-Math.exp(-dt*8);
@@ -539,7 +555,7 @@ function frame(t){
  }
  // Keep the camera responsive while limiting stationary map repaints.
  const settling=Math.abs(camera.x-oldX)+Math.abs(camera.y-oldY)>.05;
- if(active||settling||now-paint>=(civilians.list.some(n=>n.moving)?40:80)){draw(t);paint=now}
+ if(active||settling||now-paint>=(fx.active?32:civilians.list.some(n=>n.moving)?40:80)){draw(t);paint=now}
 }
 alignGardenPavement();
 resize();center();

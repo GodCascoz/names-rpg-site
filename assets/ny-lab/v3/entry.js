@@ -108,7 +108,7 @@ function open(trigger, client, uid, mode) {
     if (ticket !== sequence) return;
     if (!data) return denied();
     try {
-      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=12.0');
+      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.js?v=13.0');
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
