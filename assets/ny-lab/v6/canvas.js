@@ -1,4 +1,5 @@
-import {bounds,shapes} from './world.js?v=10.0';
+import {environment,castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
+import {bounds,shapes} from './world.js?v=11.0';
 import {models} from './figure.js';
 const colors={wall:'#ff847c',mask:'#c7a3ff',deck:'#9cdcff',stair:'#ffc57a',slope:'#ffd870',layer:'#faa9dd',start:'#fff4c5'};
 function line(c,p,close=true){
@@ -34,11 +35,18 @@ export function render(c,s,t){
  const editing=mode==='world',u=s.unit,cos=Math.cos(m.angle*Math.PI/180);
  const project=p=>[p[0],p[1]-Math.max(0,geo.elevation(p))*m.ppm*cos];
  for(const o of m.parts)if(o.type==='layer'&&!o.front&&images.has(o.file))piece(c,o,images.get(o.file));
+ const sky=environment(m,t);
+ if(s.surfaceMap!==m){
+  s.surfaceMap=m;
+  s.floors=m.parts.filter(o=>o.type==='floor'||o.type==='deck'||o.type==='stair'||o.type==='slope').map(o=>o.pts);
+ }
+ groundLight(c,sky,m,s.floors);
  const chars=m.parts.filter(o=>o.type==='npc').map(o=>({at:o.pts[0],profile:models[o.model],dir:0}));
  if(player)chars.push(player);
  for(const q of chars.sort((v,r)=>v.at[1]-r.at[1])){
   const [x,y]=project(q.at);
   const size=(q.profile.meters||q.profile.height)*m.ppm*cos;
+  castShadow(c,sky,x,y,size);
   c.save();c.fillStyle='#15152180';c.beginPath();c.ellipse(x,y,size*.25,size*.075,0,0,7);c.fill();c.restore();
   fig.draw(c,q.profile,images,x,y,size,q.dir,q.route?.length?'walk':'idle',t,q.phase);
   for(const o of m.parts)if(o.type==='mask'&&q.at[1]<bounds(o.pts)[3]){
@@ -46,6 +54,7 @@ export function render(c,s,t){
   }
  }
  for(const o of m.parts)if(o.type==='layer'&&o.front&&images.has(o.file))piece(c,o,images.get(o.file));
+ lighting(c,sky,w,h);
  c.fillStyle='rgba(6,12,40,'+m.night+')';c.fillRect(0,0,w,h);
  for(const o of m.parts){
   const [x,y]=o.pts[0],r=o.radius;
@@ -56,15 +65,7 @@ export function render(c,s,t){
    if(o.type==='fx')for(let j=0;j<14;j++)dot(c,[x+Math.sin(j*9+t)*r*.5,y-r*((j/14+t*.3)%1)],u*1.5,o.color);
   }
  }
- if(m.climate==='Névoa'){c.fillStyle='#e1f0f745';c.fillRect(0,0,w,h)}
- else if(m.climate!=='Limpo'){
-  const rain=m.climate==='Chuva';c.strokeStyle='#d3edff9b';c.lineWidth=u;c.beginPath();
-  for(let i=0;i<170;i++){
-   const x=(i*853+t*24)%w,y=(i*499+t*(rain?480:70))%h;
-   if(rain){c.moveTo(x,y);c.lineTo(x+2*u,y+8*u)}else c.fillStyle='#ffffffcc',c.fillRect(x,y,2*u,2*u);
-  }
-  c.stroke();
- }
+ weather(c,sky,w,h,u);
  if(editing&&s.mesh){
   c.fillStyle='#b3f9db9e';
   for(const [x,y] of geo.mesh().values())c.fillRect(x,y,2*u,2*u);

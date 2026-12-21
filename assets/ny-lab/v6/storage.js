@@ -1,5 +1,5 @@
-import {validate} from './world.js?v=10.0';
-import {areas} from '../v4/rooms.js?v=10.0';
+import {validate} from './world.js?v=11.0';
+import {areas} from '../v4/rooms.js?v=11.0';
 const limit=24*1024*1024;
 export function library(uid){
  const opening=new Promise((resolve,reject)=>{
@@ -71,6 +71,6 @@ export async function unpack(file){
 }
 export async function background(m){
  const img=new Image();
- img.src=new URL(areas[m.base].file,new URL('../v4/rooms.js?v=10.0',import.meta.url));
+ img.src=new URL(areas[m.base].file,new URL('../v4/rooms.js?v=11.0',import.meta.url));
  await img.decode();return img;
 }

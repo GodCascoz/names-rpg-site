@@ -1,5 +1,6 @@
+import {periods,climates} from '../v11/atmosphere.js';
 import {inside,street,pavement,lane,spawn,solids,steps} from '../v2/district.js';
-import {areas,names} from '../v4/rooms.js?v=10.0';
+import {areas,names} from '../v4/rooms.js?v=11.0';
 export const shapes={floor:'Área caminhável',wall:'Colisão',stair:'Escada',slope:'Rampa',deck:'Andar',mask:'Oclusão',layer:'Camada'};
 export const pins={start:'Entrada',object:'Objeto',portal:'Portal',npc:'NPC',light:'Luz',sound:'Áudio',fx:'Efeito'};
 export const types={...shapes,...pins};
@@ -132,7 +133,9 @@ export function validate(p,strict=true){
  if(strict)ok(a.name.trim()&&a.head+a.legs<.96,'Ajuste o nome, a cabeça e o comprimento das pernas.');
  for(const m of p.maps){
   const point=q=>Array.isArray(q)&&q.length===2&&num(q[0],0,m.w)&&num(q[1],0,m.h);
-  ok(str(m.name)&&Number.isInteger(m.base)&&areas[m.base]&&Number.isInteger(m.w)&&Number.isInteger(m.h)&&num(m.w,128,4096)&&num(m.h,128,4096)&&point(m.origin)&&num(m.ppm,10,250)&&num(m.angle,15,75)&&num(m.night,0,.85)&&['Limpo','Chuva','Neve','Névoa'].includes(m.climate),'Parâmetros do cenário inválidos.');
+  ok(str(m.name)&&Number.isInteger(m.base)&&areas[m.base]&&Number.isInteger(m.w)&&Number.isInteger(m.h)&&num(m.w,128,4096)&&num(m.h,128,4096)&&point(m.origin)&&num(m.ppm,10,250)&&num(m.angle,15,75)&&num(m.night,0,.85)&&climates.includes(m.climate)
+   &&(m.period===undefined||periods.includes(m.period))&&(m.intensity===undefined||num(m.intensity,0,100))
+   &&(m.life===undefined||typeof m.life==='boolean'),'Parâmetros do cenário inválidos.');
   file(m.image);
   ok(Array.isArray(m.parts)&&m.parts.length<=128,'Limite de 128 elementos por cenário.');
   for(const o of m.parts){

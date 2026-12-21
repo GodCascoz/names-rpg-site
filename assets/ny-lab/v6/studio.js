@@ -1,9 +1,10 @@
-import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js?v=10.0';
+import {periods,climates} from '../v11/atmosphere.js';
+import {scene,project,item,types,shapes,bases,slots,history,terrain,validate} from './world.js?v=11.0';
 import {figures,models,directions,motions} from './figure.js';
-import {render,advance} from './canvas.js?v=10.0';
-import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js?v=10.0';
+import {render,advance} from './canvas.js?v=11.0';
+import {library,prepare,download,data,decode,background,unpack,bundle} from './storage.js?v=11.0';
 import {layout} from './layout.js';
-import {names} from '../v4/rooms.js?v=10.0';
+import {names} from '../v4/rooms.js?v=11.0';
 
 const options=list=>Object.fromEntries(list.map((v,i)=>[i,v]));
 const strings=list=>Object.fromEntries(list.map(v=>[v,v]));
@@ -92,8 +93,12 @@ export function mount(host,mode,uid){
   for(const [key,title,range] of [['ppm','Pixels / m',[10,250,1]],['angle','Ângulo (°)',[15,75,1]]])
    field(dims,title,m[key],v=>change((q,r)=>r[key]=v),range);
   const lighting=pair(left);
-  field(lighting,'Entardecer',m.night,v=>change((q,r)=>r.night=v),[0,.85,.05]);
-  field(lighting,'Clima',m.climate,v=>change((q,r)=>r.climate=v),strings(['Limpo','Chuva','Neve','Névoa']));
+  field(lighting,'Período',m.period??'Dia',v=>change((q,r)=>r.period=v),strings(periods));
+  field(lighting,'Clima',m.climate,v=>change((q,r)=>r.climate=v),strings(climates));
+  const levels=pair(left);
+  field(levels,'Sombra extra',m.night,v=>change((q,r)=>r.night=v),[0,.85,.05]);
+  field(levels,'Clima (%)',m.intensity??75,v=>change((q,r)=>r.intensity=v),[0,100,5]);
+  field(left,'Aves, vaga-lumes e estrelas',m.life??false,v=>change((q,r)=>r.life=v),null,'checkbox');
   el(left,'h3','Adicionar cenário');
   field(left,'Modelo',template,v=>template=v,options([...names,'Imagem própria']));
   function add(next){
@@ -313,7 +318,7 @@ export function mount(host,mode,uid){
   frame=requestAnimationFrame(loop);
   if(!loaded||document.hidden)return;
   const dt=Math.min(.1,(ms-last)/1000);
-  if(!dirty&&(ms-last<32||s.mode==='world'&&s.map.climate==='Limpo'&&!s.map.parts.some(x=>x.type==='fx')))return;
+  if(!dirty&&(ms-last<32||s.mode==='world'&&s.map.climate==='Limpo'&&!s.map.life&&s.map.period!=='Ciclo automático'&&!s.map.parts.some(x=>x.type==='fx')))return;
   last=ms;dirty=false;
   s.unit=Math.max(cv.width/Math.max(cv.clientWidth,1),cv.height/Math.max(cv.clientHeight,1));
   if(s.player?.route.length){

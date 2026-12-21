@@ -1,11 +1,14 @@
 import {movable} from '../v6/drag.js';
+import {controlSky} from '../v11/controls.js';
+import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.js';
+import {street,lane,pavement} from '../v2/district.js';
 import {social} from '../v5/social.js';
 import {alignGardenPavement} from './garden.js';
 import {loadModel,labels,directions} from './avatar.js?v=3.6';
 import {paint as sprite} from './paint.js?v=3.3';
 import {AvatarWalker} from './heading.js';
 import {MotionClock} from '../v2/movement.js';
-import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=10.0';
+import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.js?v=11.0';
 import {useRoom,height,world,clamp,screen,dist,pick,kind,build,cells,lamps,solids,clues,C,ppm,allowed,project} from '../v2/district.js';
 const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
 const hero=new AvatarWalker(),seen=new Set(),keys=new Set(),pointers=new Map();
@@ -139,6 +142,11 @@ function examine(i){
 }
 let area=room(0),streetZoom,pending=null,crossing=false;
 const atlas=$('#atlas'),veil=$('#veil');
+const sky=controlSky($,()=>{
+ if(crossing||!actor||menu.disabled)return false;
+ stop();dismiss();showPanel(false);return true;
+});
+let light,posts=[],surfaces=[];
 function cancelTrip(){
  pending?.cancel();pending=null;
 }
@@ -198,7 +206,12 @@ function travel(link){
  say((link.transport==='ferry'?'Embarque para ':'A caminho de ')+link.name+'…',0);
 }
 function describe(){
- $('header small').textContent=(area.borough||'Manhattan')+'  /  10';
+ const g=area.geometry;
+ surfaces=g?[...g.floors,...(g.walks||[])]:[street,lane,...pavement];
+ // Existing masks use narrow, tall silhouettes for street lights.
+ posts=g?g.masks.filter(([x,y,w,h])=>w<=26&&h>=190).map(([x,y,w,h])=>[x,y-h+34,(h-34)/169])
+  :lamps.map(([x,y,k])=>[x,y-169*k,k]);
+ $('header small').textContent=(area.borough||'Manhattan')+'  /  11';
  $('h1').textContent=area.name;
  cv.setAttribute('aria-label','Mapa de '+area.name+'. Toque para andar ou use as setas.');
  const footer=$('footer'),list=points();
@@ -340,7 +353,7 @@ cv.onpointerup=e=>{
 cv.onwheel=e=>{e.preventDefault();follow(false);zoom(Math.exp(-e.deltaY*.001),point(e))};
 const controls=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
- if(crossing||atlas.open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(crossing||atlas.open||$('#sky').open||!actor||menu.disabled||e.target===menu||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='KeyM'){openAtlas();return}
  if(controls.includes(e.code)){
   if(pending){stop();say('')}
@@ -398,6 +411,7 @@ masks.push({x:414,y:494,w:33,points:[[385,493],[401,462],[403,361],[396,317],[43
 function drawHero(t,person=actor,body=hero,local=true){
  const [x,y]=screen(body.pos),xyz=world(body.pos,height(body.pos)+person.z);
  const [u,v]=project(xyz),size=person.model.meters*ppm*C;
+ castShadow(ctx,light,x,y,size,person.z);
  ctx.fillStyle=person.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
@@ -421,11 +435,13 @@ function drawHero(t,person=actor,body=hero,local=true){
 }
 function draw(t){
  const z=camera.z;
+ light=sky(t/1000,interior(area.id));
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
  ctx.save();ctx.translate(...view([0,0]));ctx.scale(z,z);
  const [ox,oy]=view([0,0]);
  const transform='translate3d('+ox+'px,'+oy+'px,0) scale('+z+')';
  if(transform!==mapTransform){map.style.transform=transform;mapTransform=transform}
+ groundLight(ctx,light,area,surfaces);
  if(debug){
   if(!mesh){
    mesh=document.createElement('canvas');mesh.width=1536;mesh.height=1024;
@@ -451,6 +467,10 @@ function draw(t){
   drawHero(t,peer.actor,peer,false);
  }
  if(!here)drawHero(t);
+ lighting(ctx,light,1536,1024,posts);
+ ctx.save();ctx.setTransform(ratio,0,0,ratio,0,0);
+ weather(ctx,light,innerWidth,innerHeight);
+ ctx.restore();
  points().forEach(({pin},i)=>{
   ctx.save();ctx.translate(...pin);ctx.scale(1/z,1/z);
   ctx.translate(0,Math.sin(t*.002+i)*2);
