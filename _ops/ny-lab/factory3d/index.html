@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Fábrica de avatares · N.A.M.E.S.</title><style>/*STYLE*/</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M24 2 43 13v22L24 46 5 35V13Z M12 17 24 10 36 17 36 31 24 38 12 31Z"/><path fill="currentColor" d="m24 6 3 15 13 3-13 3-3 15-3-15-13-3 13-3Z"/></svg><div>N.A.M.E.S.<small>ESTÚDIO 3D</small></div></div>
+<h1>FÁBRICA DE AVATARES</h1><span class="tag">LAB 3D</span><span class="grow"></span>
+<button id="save" title="Guardar o estudo neste navegador">Salvar local</button>
+<button class="gold" id="export">↓ &nbsp; Exportar GLB</button></header>
+<main>
+<aside class="left"><div class="eyebrow"><b>01</b> FONTES</div>
+<h2>Referências</h2>
+<div id="sources"></div>
+<input type="file" multiple hidden id="file" accept="image/jpeg,image/webp,image/png">
+<button id="add" class="wide">＋ &nbsp; Importar imagens</button>
+<p class="note" id="help">PNG, WebP ou JPG de corpo inteiro. Use fundo transparente ou liso.</p>
+<div id="custom" hidden>
+<label for="tol">Tolerância do fundo <output id="tolN">38</output></label><input id="tol" type="range" min="4" max="140" value="38">
+<button id="make" class="gold wide">Reconstruir volume</button>
+</div>
+<div class="rule"></div><div class="eyebrow">BIBLIOTECA LOCAL</div>
+<div class="stack"><button id="pilot">◈ &nbsp; Dr. Axio · original</button><button id="open">Abrir estudo salvo</button></div>
+<p class="note">Salvar substitui o último estudo neste navegador. O GLB contém a textura completa. A ficha e a sala permanecem intactas.</p>
+</aside>
+<section id="stage" aria-label="Estúdio 3D">
+<div class="grid"></div>
+<div class="corner"><div id="mode">PILOTO &nbsp; / &nbsp; 001</div><h2 id="title">Dr. Axio</h2></div>
+<div class="tools"><button id="compare" aria-pressed="false">Comparar</button><button id="wire" aria-pressed="false">Malha</button></div>
+<div id="view"></div><div id="original" hidden><img alt="Referência frontal original"><span>ORIGINAL</span></div>
+<div class="controls"><button id="minus" title="Afastar" aria-label="Afastar">−</button><button id="reset" title="Redefinir câmera" aria-label="Redefinir câmera">◎</button><button id="plus" title="Aproximar" aria-label="Aproximar">＋</button></div>
+<div class="caption" id="caption">Arraste para girar · Role para aproximar</div>
+<div class="transport"><button id="play" aria-pressed="true">Ⅱ &nbsp; Repouso</button><div id="dirs"></div></div>
+<div id="alert" role="status"></div>
+</section>
+<aside class="right"><div class="eyebrow"><b>02</b> INSPEÇÃO</div>
+<h2>Modelo 3D</h2>
+<div class="stats"><div><small>TRIÂNGULOS</small><strong id="tris">—</strong></div><div><small>OSSOS</small><strong id="bones">—</strong></div></div>
+<div class="row"><label for="camera">Câmera</label><select id="camera"><option value="manual" disabled>Manual</option><option value="8">Estúdio</option><option value="35">Isométrica 35°</option><option value="0">Frontal</option></select></div>
+<label for="scale">Altura <output id="scaleN"></output></label><input id="scale" type="range" min="40" max="400" step="1" value="120">
+<label for="depth">Profundidade <output id="depthN"></output></label><input type="range" id="depth" min="65" max="140" value="100">
+<div class="rule"></div>
+<div class="eyebrow">COMPONENTES</div><div id="groups"></div>
+<div class="stack"><button id="undo">↶ &nbsp; Desfazer ajuste</button><button id="restore">Restaurar modelo</button></div>
+<p id="explain" class="note"></p></aside>
+</main>
+<footer><span class="led"></span><span id="state">Preparando o estúdio…</span><span class="grow"></span><span id="az"></span><span id="rev">N.A.M.E.S. &nbsp; / &nbsp; 01.0</span></footer>
+<script>/*JS*/</script></body></html>

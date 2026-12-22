@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.png
+*.webp
+*.jpg
+*.jpeg
+*.glb
+*.zip
+.env*
