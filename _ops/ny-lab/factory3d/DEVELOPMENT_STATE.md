@@ -1,6 +1,18 @@
 # N.A.M.E.S. · Fábrica 3D · 22/12/2026
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
+## Revisão 01.1 · Independência de membros e acessórios
+
+Fase 2 em andamento. A versão 01.0 recebida corresponde ao build do commit aa6856a. A projeção de uma mesma prancha sobre regiões sobrepostas duplicava mãos, calçados e a armação. O piloto mantém a prancha de comparação intacta.
+
+- axio.js e surfaces.js separam a geometria das duas mãos, das duas botas e dos cinco elementos dos óculos. A pele usa amostras limpas com olhos, narinas e boca. Calças e calçados usam materiais e coordenadas próprias. Os dedos acompanham cada pulso em conjunto. As partes ocultas na arte original, especialmente a traseira das calças, são estimadas. O pé descalço não foi modelado.
+- app.js e index.html permitem testar cada lado no controle Teste de articulação. A pose é transitória. Há 22 malhas, 13.276 triângulos, 25 ossos e somente o clipe de repouso no GLB de 2.347.128 bytes. As importações comuns ainda produzem uma superfície estimada sem segmentação anatômica. Não usar como derivado publicado.
+- smoke.cjs verificou ocultação, inspeção lateral, retorno ao repouso, exportação completa e parcial com 13 malhas, parâmetros, persistência e importação. O validador não acusou erros ou avisos. check_blender.py verificou em Blender 4.3.2 os materiais e pesos dos pulsos, joelhos, tornozelos e crânio. Os três testes de contrato passaram. Revisão visual em frente, perfil, costas e a 35 graus.
+- No motor 2,5D foi testada localmente a seleção de frames do Dr. Axio em oito direções para andar, correr, sentar, deitar, voar, acenar, pose heroica, surpresa e conjurar. O jogo reutiliza poses entre ações. Não houve sessão online ou inclusão desses movimentos na malha 3D.
+- Conferir o novo ajuste visual antes da Fase 3. Para reverter, abrir a versão 01.0 ou reverter somente o commit desta revisão para aa6856a. Sem mudança de banco, site, autenticação ou engine.
+
+## Histórico da revisão 01.0
+
 
 ## Reuso confirmado
 

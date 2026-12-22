@@ -1,3 +1,4 @@
+import {bareHead,bootSurface,trousers,handGeometry} from './surfaces.js';
 import * as T from 'three';
 import {axio,projectInfo} from './contract.js';
 
@@ -24,6 +25,8 @@ export function reconstruct(sheet,depth=1,height=axio.height){
  const map=new T.CanvasTexture(baked);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  const ink=new T.MeshStandardMaterial({name:'Tinta_HQ',map,roughness:.77,metalness:.025,side:T.DoubleSide});
  const steel=new T.MeshStandardMaterial({name:'Grafite',color:0x22212a,metalness:.42,roughness:.42});
+ const face=bareHead(rgba),leather=bootSurface(),cloth=trousers(rgba);
+ const hands=new T.MeshStandardMaterial({name:'Pele_maos',vertexColors:true,roughness:.78});
  const bones=[],base=[],groups={};
  function bone(name,parent,x,y,z){
   const b=new T.Bone();b.name=name;
@@ -41,7 +44,7 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   const s=sign<0?'D':'E';
   const shoulder=bone('Braco_'+s,spine,sign*89,414,0);
   const elbow=bone('Cotovelo_'+s,shoulder,sign*107,506,2);
-  const wrist=bone('Mao_'+s,elbow,sign*120,597,6);
+  const wrist=bone('Mao_'+s,elbow,sign*124,597,4);
   const thigh=bone('Coxa_'+s,hip,sign*42,612,0);
   const knee=bone('Joelho_'+s,thigh,sign*50,710,7);
   const ankle=bone('Tornozelo_'+s,knee,sign*54,820,0);
@@ -73,7 +76,7 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   g.setAttribute('skinWeight',new T.Float32BufferAttribute(values,4));
  }
  // Ring normals are averaged before splitting seams for planar UV projections.
- function loft(label,name,rows,n,make,uvw,weight){
+ function loft(label,name,rows,n,make,uvw,weight,material=ink){
   const pts=[],faces=[],uv=[],weights=[];
   for(let i=0;i<rows.length;i++)for(let j=0;j<n;j++){
    const a=2*Math.PI*j/n;
@@ -90,7 +93,7 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   for(const tri of faces){
    const a=tri.reduce((sum,i)=>sum+Math.cos(i%n*2*Math.PI/n),0);
    const front=a>=0;
-   const lateral=/^(Manga|Perna)/.test(name)&&Math.abs(a)<1.55;
+   const lateral=name.startsWith("Manga")&&Math.abs(a)<1.55;
    const sector=lateral?2:Number(front);
    for(const id of tri){
     const key=id*3+sector;
@@ -99,13 +102,10 @@ export function reconstruct(sheet,depth=1,height=axio.height){
      const x=p.x/unit,y=885-p.y/unit,z=p.z/unit;
      let [u,t]=uvw(x,y,z,front,r,id%n);
      if(lateral){
-      const arm=name.startsWith('Manga');
-      const center=arm?(y<456?1319:1328):(y<755?1350:1345);
-      const dx=z/depth*(arm?.61:.77);
-      u=center+dx;
-      t=Math.min(y,arm?663:877);
+      u=(y<456?1319:1328)+z/depth*.61;
+      t=Math.min(y,596);
      }
-     uv.push(u/1536,1-t/1024);
+     uv.push(u/material.map.image.width,1-t/material.map.image.height);
      pos.push(p.x,p.y,p.z);
      const nor=tmp.attributes.normal;normals.push(nor.getX(id),nor.getY(id),nor.getZ(id));
      weights.push(weight(y,r));
@@ -116,19 +116,19 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   tmp.dispose();
   const g=new T.BufferGeometry();g.setIndex(index);
   for(const [k,a,n] of [['position',pos,3],['normal',normals,3],['uv',uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));
-  skin(g,weights);part(label,name,g,ink);
+  skin(g,weights);part(label,name,g,material);
  }
  const mix=(y,b,c,center,span=16)=>[b,c,T.MathUtils.smoothstep(y,center-span,center+span)];
  const fb=(x,y,z,f)=>[f?200+x:590-x,y];
- function rings(label,name,rows,n,binding,project=fb){
-  loft(label,name,rows,n,([y,cx,rx,rz,cz=0],s,c)=>v(cx+rx*s,y,(cz+(name==='Tronco'?radius(y,rz):rz)*c)*depth),project,binding);
+ function rings(label,name,rows,n,binding,project=fb,material=ink){
+  loft(label,name,rows,n,([y,cx,rx,rz,cz=0],s,c)=>v(cx+rx*s,y,(cz+(name==='Tronco'?radius(y,rz):rz)*c)*depth),project,binding,material);
  }
  // Keep UVs inside the illustrated edge even at the grazing angles.
  rings('Cabeça','Cranio',[
   [219,0,5,8],[223,0,28,30],[230,0,46,48],[241,0,63,62],[256,0,75,72],
   [274,0,84,80],[294,0,87,84,1],[311,0,87,88,5],[324,0,82,84,8],
   [338,0,70,73,8],[349,0,57,58,5],[359,0,36,36,1],[364,0,14,18]
- ],64,()=>[skull],(x,y,z,f)=>fb(x*(y<260?.89:.966),Math.max(230,Math.min(357,y+(y<255?(255-y)*.16:0))),z,f));
+ ],64,()=>[skull],(x,y,z,f)=>[(f?128:384)+x,y-164],face);
  // Each branchial fan has an independent anchor, curved axis and tapered volume.
  for(const sign of [-1,1]){
   const paths=[
@@ -152,22 +152,40 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   [351,0,31,30],[361,0,47,47],[378,0,50,49],[391,0,77,56],[408,0,91,64],
   [433,0,78,64],[470,0,63,58],[515,0,55,52],[538,0,60,53],[557,0,68,57],
   [581,0,74,60],[610,0,75,57],[621,0,58,49],[629,0,23,32]
- ],48,y=>mix(y,spine,hip,541,49),(x,y,z,f)=>fb(x*.965,y,z,f));
+ ],48,y=>mix(y,spine,hip,541,49),(x,y,z,f)=>fb(x*.965,!f?Math.min(y,594):Math.min(y,619),z,f));
  for(const sign of [-1,1]){
   const {s,shoulder,elbow,wrist,thigh,knee,ankle}=chains[sign];
   const side=rows=>rows.map(([y,x,...rest])=>[y,x*sign,...rest]);
   rings('Braços','Manga_'+s,side([
    [383,79,9,15],[392,82,22,30],[410,89,30,35],[433,96,23,33],[454,98,18,25],
    [483,104,21,24],[506,108,20,22],[518,110,21,25],[552,116,17,20],[575,119,19,22],
-   [596,120,18,19],[607,121,17,17,4],[628,121,18,18,8],[651,123,14,14,9],[665,122,5,7,10]
-  ]),24,y=>y<556?mix(y,shoulder,elbow,506):mix(y,elbow,wrist,597),
-   (x,y,z,f)=>fb(x*.981,Math.min(y,661),z,f));
-  rings('Pernas','Perna_'+s,side([
+   [595,124,18,19,3],[600,124,16,17,3]
+  ]),24,y=>y<556?mix(y,shoulder,elbow,506):[elbow],
+   (x,y,z,f)=>fb(x*.963,Math.min(y,595),z,f));
+  const hand=handGeometry(sign,v,depth);
+  skin(hand,Array.from({length:hand.attributes.position.count},()=>[wrist]));
+  part('Mãos','Palma_e_dedos_'+s,hand,hands);
+  const thighRows=side([
    [572,44,24,33],[601,43,37,48],[628,44,37,45],[660,46,34,41],[691,50,31,39,6],
-   [710,50,33,43,8],[734,52,32,37,4],[751,53,35,38],[767,54,33,36],[795,54,25,29],
-   [821,54,23,27],[842,58,29,38,11],[853,64,40,56,22],[866,68,44,64,29],[880,69,44,64,30],[885,69,39,57,29]
-  ]),32,y=>y<764?mix(y,thigh,knee,711,21):mix(y,knee,ankle,820),
-   (x,y,z,f)=>{const r=y>827?(y-827)/58:0;return fb(x*(.97-r*.09),Math.min(878,y),z,f)});
+   [710,50,33,43,8],[734,52,32,37,4],[751,53,35,38],[767,54,31,34],[771,54,28,32]
+  ]);
+  // Use a local panel for each leg. In the rear view the tail occludes
+  // the trousers, so continue the clean cloth instead of sampling it.
+  rings('Pernas','Perna_'+s,thighRows,32,y=>mix(y,thigh,knee,711,21),
+   (x,y,z,f,r,j)=>[(f?128:384)+sign*Math.sin(j*Math.PI/16)*112,y-548],cloth);
+  // Horizontal cross sections in foot space. The ankle stays on the leg
+  // axis, the toe extends forward and turns outwards. No frontal shoe UV.
+  const boot=[
+   [757,32,37,0],[762,35,39,0],[768,35,39,0],[773,31,34,0],[798,26,29,0],
+   [817,24,26,1],[822,28,31,1],[832,28,34,4],[840,30,42,11],
+   [846,32,55,22],[853,34,61,27],[862,36,65,29],[870,36,65,29],
+   [874,37,66,29],[882,37,66,29],[885,35,64,29]
+  ];
+  loft('Botas','Bota_'+s,boot,32,([y,w,l,offset],sn,cs)=>{
+   const az=sign*.26,dx=w*sn,forward=(offset+l*cs)*depth;
+   return v(sign*54+dx*Math.cos(az)+forward*Math.sin(az),y,forward*Math.cos(az)-dx*Math.sin(az));
+  },(x,y,z,f,r,j)=>[8+Math.min(j,32-j)*15,(y-757)*4],
+    y=>mix(y,knee,ankle,816,15),leather);
  }
  // Caudal sections follow measured front / profile offsets. The two ends
  // of each transverse axis carry opposite UVs of the same profile.
@@ -197,23 +215,23 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   },(y,i)=>{const t=Math.min(3,i/(2.75*samples)),k=Math.floor(t);return [tail[k],tail[Math.min(3,k+1)],t-k]});
  const attach=(g,name)=>{g.deleteAttribute("uv");skin(g,Array.from({length:g.attributes.position.count},()=>[skull]));part('Óculos',name,g,steel)};
  for(const sign of [-1,1]){
-  const r=new T.TorusGeometry(31.3*unit,2*unit,8,48);
-  // Fit the illustrated lenses to the curved facial surface.
-  const pos=r.attributes.position;
-  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i)/unit+sign*52.6,y=pos.getY(i)/unit;
-   const z=87*Math.sqrt(Math.max(.07,1-(x/88)**2-(y/77)**2));
-   pos.setXYZ(i,x*unit,(885-292+y)*unit,(z*depth+8+pos.getZ(i)/unit)*unit);
-  }
-  r.computeVertexNormals();
-  const arm=new T.TubeGeometry(new T.CatmullRomCurve3([v(sign*83,292,35*depth),v(sign*90,292,15),v(sign*87,290,-15*depth)]),10,1.5*unit,6);
+  const r=new T.TorusGeometry(31.3*unit,2.5*unit,8,48);
+  // The rim is a rigid tilted circle, separated from the face. Preserve
+  // the bridge and both hinges when the cranial depth changes.
+  const tilt=.49,cz=79*depth+5;
+  r.rotateY(sign*tilt);
+  r.translate(sign*51*unit,(885-292)*unit,cz*unit);
+  const arm=new T.TubeGeometry(new T.CatmullRomCurve3([v(sign*78,287,cz-14),
+   v(sign*90,277,54*depth),v(sign*92,281,8*depth),v(sign*87,296,-18*depth)]),12,1.7*unit,7);
   attach(arm,'Haste_'+chains[sign].s);
   attach(r,'Aro_'+chains[sign].s);
  }
- const bridge=new T.TubeGeometry(new T.CatmullRomCurve3([v(-21,292,91*depth),v(0,284,94*depth),v(21,292,91*depth)]),12,2*unit,8);
+ const bridge=new T.TubeGeometry(new T.CatmullRomCurve3([v(-22,292,79*depth+20),v(0,285,87*depth+19),v(22,292,79*depth+20)]),12,2*unit,8);
  attach(bridge,'Ponte');
  root.updateMatrixWorld(true);
- for(const mesh of Object.values(groups).flat())mesh.bind(skeleton);
+ for([group,meshes] of Object.entries(groups))for(const mesh of meshes){
+  mesh.userData.component=group;mesh.bind(skeleton);
+ }
  // Map keyframes by stable node names so Blender and GLB consumers can replay the test.
  const tracks=[];
  const rotate=(id,axis,amplitude,offset=0)=>{

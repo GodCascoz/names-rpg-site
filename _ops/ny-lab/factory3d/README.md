@@ -24,7 +24,7 @@ O HTML resultante contém as dependências, as licenças e a arte quando forneci
 
 1. Escolha uma miniatura. A câmera frontal paralisa o repouso para comparar a vista com a referência. Desative Comparar para voltar à tela inteira.
 2. Arraste, aproxime, alterne a malha e confira as oito direções. A câmera a 35° permite avaliar a silhueta no ângulo de apresentação. Repouso anima cabeça, coluna, braços, brânquias e cauda.
-3. Ajuste a profundidade e a altura. Oculte componentes, desfaça ou restaure. A arte original permanece intacta. A projeção incorpora traços de peças, como os óculos.
+3. Ajuste a profundidade e a altura. Oculte componentes, desfaça ou restaure. A arte original permanece intacta. Desmarque Mãos, Botas e Óculos para verificar o corpo sem essas peças. O Teste de articulação flexiona cada lado com a reprodução pausada. Acione Repouso para sair do teste. A pose temporária não é salva nem exportada.
 4. Para uma nova referência importe uma frente de corpo inteiro em PNG, JPEG ou WebP. Acrescente costas e perfil voltado à direita nos espaços correspondentes. Use transparência ou fundo plano e posturas coincidentes. O limite é de 8 MiB e 16 megapixels por entrada. A reconstrução por silhuetas estima a superfície, repete a frente na ausência de costas e não identifica articulações automaticamente. Ajuste o fundo e use Reconstruir volume.
 5. Reabra o piloto em Dr. Axio · original. Só o piloto conta com rig assistido. Trocar as referências inicia outro estudo e limpa a pilha de desfazer. Nenhuma operação local aprova ou publica um personagem.
 
@@ -41,7 +41,7 @@ Para usar um Chromium instalado, defina a variável CHROME com o caminho do exec
 ## Portabilidade
 
 - `contract.js` mantém escala em metros, eixo Y vertical, frente +Z, ordem da bússola e conversão para o índice legado. O indicador approved é sempre falso no protótipo e não concede permissão.
-- `axio.js` calibra o piloto. `volume.js` importa, recorta e calcula superfícies. Ambos devolvem root, groups, clip e bones. Nenhum importa código do site.
+- `axio.js` calibra o piloto e `surfaces.js` separa a pele, as mãos, as calças e as botas. `volume.js` importa, recorta e calcula superfícies. Ambos devolvem root, groups, clip e bones. Nenhum importa código do site.
 - `app.js`, `index.html` e `ui.css` formam a janela de teste independente. `build.mjs` gera o HTML autocontido. Não carregue o HTML inteiro na página do jogo. Na integração, monte os controles dentro de uma raiz isolada e reutilize os módulos de geometria.
 - Mantenha as operações de listar fichas, abrir uma versão, iniciar geração, salvar rascunho, publicar e resolver a versão ativa em um adaptador do servidor. Futuramente troque o adaptador e o mapeamento de identidade ao migrar para o TIMELY. Nunca transporte permissões, tokens ou chaves no modelo.
 - Consulte [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md) antes de continuar.

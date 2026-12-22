@@ -12,7 +12,16 @@ def measure(name, size, animated):
         assert len(bpy.data.actions) == 1
     # Blender creates a display helper named Icosphere for the armature.
     meshes = [o for o in scene.objects if o.type == 'MESH' and o.name != 'Icosphere']
-    assert len(meshes) == (18 if animated else 1)
+    assert len(meshes) == (22 if animated else 1)
+    if animated:
+        parts = {o.name: o for o in meshes}
+        for side in ("D","E"):
+            for prefix, joints in [("Palma_e_dedos_",["Mao_"]), ("Bota_",["Joelho_", "Tornozelo_"]), ("Perna_",["Coxa_","Joelho_"]), ("Aro_",["Cabeca"])]:
+                obj = parts[prefix+side]
+                assigned = {obj.vertex_groups[w.group].name for v in obj.data.vertices for w in v.groups if w.weight>0}
+                assert assigned == {j+side if j.endswith("_") else j for j in joints}, (prefix, assigned)
+            assert parts["Perna_"+side].active_material != parts["Bota_"+side].active_material
+            assert parts["Cranio"].active_material != parts["Aro_"+side].active_material
     left = []
     for frame in (0, 24, 48):
         scene.frame_set(frame)

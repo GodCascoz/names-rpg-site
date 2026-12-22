@@ -36,10 +36,12 @@
 <div class="row"><label for="camera">Câmera</label><select id="camera"><option value="manual" disabled>Manual</option><option value="8">Estúdio</option><option value="35">Isométrica 35°</option><option value="0">Frontal</option></select></div>
 <label for="scale">Altura <output id="scaleN"></output></label><input id="scale" type="range" min="40" max="400" step="1" value="120">
 <label for="depth">Profundidade <output id="depthN"></output></label><input type="range" id="depth" min="65" max="140" value="100">
+<label id="jointLabel" hidden for="joint">Teste de articulação <output id="jointN">Neutro</output></label>
+<input hidden id="joint" type="range" min="-100" max="100" step="5" value="0" title="Mova para testar cada lado. O repouso restaura a posição.">
 <div class="rule"></div>
 <div class="eyebrow">COMPONENTES</div><div id="groups"></div>
 <div class="stack"><button id="undo">↶ &nbsp; Desfazer ajuste</button><button id="restore">Restaurar modelo</button></div>
 <p id="explain" class="note"></p></aside>
 </main>
-<footer><span class="led"></span><span id="state">Preparando o estúdio…</span><span class="grow"></span><span id="az"></span><span id="rev">N.A.M.E.S. &nbsp; / &nbsp; 01.0</span></footer>
+<footer><span class="led"></span><span id="state">Preparando o estúdio…</span><span class="grow"></span><span id="az"></span><span id="rev">N.A.M.E.S. &nbsp; / &nbsp; 01.1</span></footer>
 <script>/*JS*/</script></body></html>
