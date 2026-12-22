@@ -84,10 +84,11 @@ begin
   -- One authorized snapshot. A stable seat order keeps a movement-only update
   -- from changing the tag. The tag is a cache hint, never an access credential.
   select coalesce(json_agg(r order by r.seat)::text,'[]') into roster_text from (
-   select f.seat,p.peer,coalesce(nullif(btrim(h.titulo),''),pr.nome_jogador) as name,k.handle
+   select f.seat,p.peer,coalesce(nullif(btrim(h.titulo),''),pr.nome_jogador) as name,k.handle,a.version as outfit
    from ny_lab.frame17 f join ny_lab.presence15 p using(token) join public.profiles pr on pr.id=p.owner_id
    join ny_lab.contacts18 k on k.uid=p.owner_id
    left join public.fichas h on h.id=f.persona and h.owner_id=p.owner_id and exists(select from public.ficha_triagem t where t.ficha_id=h.id and t.status='aprovada')
+   left join ny_lab.avatar18 a on a.sheet=h.id and a.holder=p.owner_id
    where f.room=place and p.room=place and p.touched>now()-interval '40 seconds'
   ) r;
   roster_tag:=md5(roster_text);

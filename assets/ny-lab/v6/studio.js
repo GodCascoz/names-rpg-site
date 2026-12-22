@@ -21,12 +21,13 @@ function select(n,dict,v){
  for(const [key,label] of Object.entries(dict))n.add(new Option(label,key));
  n.value=String(v);return n;
 }
-export function mount(host,mode,uid){
+export function mount(host,mode,uid,publisher){
  const root=host.attachShadow({mode:'open'});root.innerHTML=layout;
  const $=id=>root.getElementById(id),cv=root.querySelector('canvas'),c=cv.getContext('2d');
  const left=$('left'),bar=$('bar'),right=$('right'),status=$('status');
  const db=library(uid),fig=figures(),images=new Map(),arts=new Map();
  const s={mode,fig,images,sel:-1,dir:0,motion:'walk',guide:true,mesh:false,pending:[],drag:null,player:null};
+ let publishing=false;
  let stack=history(project()),index=0,slot=0,tool='select',template=1,token=0,closed=false,loaded=false,gesture,frame,last=0,dirty=true,sound;
  const p=()=>stack.value,map=()=>p().maps[index];
  const tell=t=>status.textContent=t;
@@ -207,6 +208,44 @@ export function mount(host,mode,uid){
    change((q,r,a)=>a.views[s.dir]=url,'Vista recortada. Desfazer recupera o original.');
   });
  }
+ function sharedVisual(a){
+  if(!publisher)return;
+  el(right,'h3','Visual da sala');
+  el(right,'small','A ficha usará este visual automaticamente para todos na sala. Só as oito vistas, medidas e peças serão enviadas.');
+  const box=el(right,'div'),stamp=token;
+  const list=button(right,'Listar fichas aprovadas',async()=>{
+   list.disabled=true;
+   try{
+    const rows=await publisher.list();
+    if(closed||stamp!==token)return;
+    box.replaceChildren();
+    if(!rows.length){tell('Nenhuma ficha aprovada.');return}
+    const choices=Object.fromEntries(rows.map((row,i)=>[i,row.label]));
+    const picker=select(el(box,'select'),choices,'');
+    picker.add(new Option('Escolha a ficha','',true,true),0);
+    picker.setAttribute('aria-label','Ficha do visual');
+    const send=button(box,'Publicar visual na sala',async()=>{
+     const row=rows[picker.value];
+     if(!row||closed||publishing||stamp!==token||!loaded)return;
+     publishing=true;send.disabled=list.disabled=picker.disabled=true;
+     try{
+      tell('Publicando visual de '+row.label+'…');
+      const result=await publisher.publish(row,a,images);
+      row.version=result.version;
+      if(!closed)tell('Visual publicado para '+row.label+'. A sala será atualizada automaticamente.');
+      picker.value='';
+     }finally{
+      publishing=false;list.disabled=picker.disabled=false;picker.onchange();
+     }
+    });
+    picker.onchange=()=>{
+     const row=rows[picker.value];send.disabled=!row;
+     send.textContent=row?.version?'Substituir visual na sala':'Publicar visual na sala';
+    };
+    picker.onchange();
+   }finally{list.disabled=false}
+  });
+ }
  function avatar(){
   const a=p().hero,custom=a.views.some(Boolean);
   const set=(key,v)=>change((q,r,h)=>h[key]=v);
@@ -244,6 +283,7 @@ export function mount(host,mode,uid){
    button(right,'Retirar peça',()=>gear('file',''));
   }
   if(custom)el(right,'small','Para testar no mapa, complete as oito vistas, use Exportar JSON e abra Ações → Testar JSON da Fábrica sem ficha ativa. Só você vê o visual.');
+  if(a.views.every(Boolean))sharedVisual(a);
   button(right,'Exportar atlas PNG',bake);
   el(right,'small','8 colunas de quadros e 8 linhas de direção, de S a SE. Células de 256 px.');
   $('read').textContent=a.name+'   /   '+a.height+' m   /   '+(custom?a.views.filter(Boolean).length+'/8 vistas'+(!a.views[s.dir]?' · vista provisória':''):'Atlas original · 8 direções');

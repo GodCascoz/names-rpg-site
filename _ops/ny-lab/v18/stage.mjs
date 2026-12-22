@@ -18,11 +18,12 @@ export function preview(audience='omega'){
  const persona=change(sql(16),'if ny_lab.role15() is null or who is null','if not '+gate+' or who is null');
  const sync=change(sql(17),'if who is null or ticket is null','if not '+gate+' or who is null or ticket is null');
  const migration="set local lock_timeout='2s';\n"+persona+'\n'+sync+'\n'+read(path+'v18/urban/scene.sql')+'\n'+
+  change(read(path+'v18/social/avatar.sql'),"tier in ('admin')","tier in ('"+ranks.join("','")+"')")+'\n'+
   change(read(path+'v18/social/install.sql'),"tier in ('admin')","tier in ('"+ranks.join("','")+"')");
  for(const name of ['ny_lab_persona_v16','ny_lab_sync_v17','chat_delta17'])assert.ok(migration.includes(name));
  const modules=['v2/district','v2/movement','v3/verify','v3/entry','v3/surface','v3/game',
   'v3/catalog','v3/avatar','v3/gait','v3/support','v3/paint','v3/stride-frames',
-  'v6/figure','v6/studio','v6/storage','v6/world','v6/canvas',
+  'v6/publish','v18/wardrobe','v6/figure','v6/studio','v6/storage','v6/world','v6/canvas',
   'v3/garden','v3/heading','v4/rooms','v5/social','v5/link','v5/peers','v12/residents',
   'v11/controls','v11/atmosphere','v11/ground','v12/portraits','v13/view',
   'v13/director','v13/optics','v13/calamity','v13/rumble','v15/modes','v16/panel','v16/profile','v16/roster','v16/view','v17/stream','v6/drag','v18/dock','v18/hub','v18/memories'];
@@ -51,4 +52,17 @@ export function preview(audience='omega'){
  html=change(html,'<noscript>', '<p>Teste restrito a '+title+'. Esta versão usa as salas do piloto. Mensagens e convites são reais.</p><noscript>');
  pages.set('homologacao-18.html',html);
  return {pages,migration};
+}
+
+// Existing Omega social installation only. Keep existing tables, messages,
+// ranks and scene state. Never run the full bootstrap on an installed pilot.
+export function avatarUpgrade(){
+ const path='_ops/ny-lab/v18/social/';
+ const social=read(path+'install.sql');
+ const start=social.indexOf('create function public.ny_lab_hub18(');
+ assert.ok(start>0);
+ const functions=social.slice(start).replaceAll('create function public.ny_lab_', 'create or replace function public.ny_lab_');
+ assert.equal((functions.match(/create or replace function/g)||[]).length,2);
+ assert.ok(functions.includes("tier in ('admin')")&&functions.includes('a.version as outfit'));
+ return "set local lock_timeout='2s';\n"+read(path+'avatar.sql')+'\n'+functions;
 }

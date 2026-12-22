@@ -80,12 +80,14 @@ export class Avatar {
    this.strideX=(to[0]-from[0])*scale;
    this.strideY=(to[1]-from[1])*scale;
   }
-  let cycle=2*this.model.meters*this.atlas.stride;
+  // A shared outfit changes visual cadence only, never map speed or collision rules.
+  const meters=this.visualMeters??this.model.meters;
+  let cycle=2*meters*this.atlas.stride;
   if(this.state!=='fly'){
    // Rehearsal uses measured sole travel. Transit preserves map speed.
    // Eight poses at 20 poses/s give 3 display frames per pose at 60 Hz.
    // Limit transit cadence below running without moving the sprite pivot.
-   cycle=this.rehearsal?this.support.cycle*this.model.meters:cycleLength(this.support,this.model.meters,this.speed,this.running);
+   cycle=this.rehearsal?this.support.cycle*meters:cycleLength(this.support,meters,this.speed,this.running);
   }
   this.phase=(this.phase+distance/cycle)%1;
   if(this.state==='walk'&&!this.rehearsal){

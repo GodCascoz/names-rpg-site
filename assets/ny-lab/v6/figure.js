@@ -77,12 +77,21 @@ function gear(ctx,profile,images,front,size,phase){
 }
 // Profile snapshots are immutable between editor revisions. Cache only the
 // body, never time-dependent effects, and bound canvas memory per wearer.
-export function costume(profile,images){
+export function costume(profile,images,shared=false){
  const frames=new Map(),fallback=profile.views.find(Boolean);
+ const pixelLimit=shared?900000:6000000;
+ const views=profile.views.map(src=>{
+  const img=images.get(src||fallback);
+  if(!img)return null;
+  // Fit a full stride in the shared cache, including wider silhouettes.
+  const extra=img.width/img.height*Math.max(profile.pivot,1-profile.pivot)*Math.max(1,profile.width)+.48;
+  const perPose=Math.max(1,Math.floor(Math.sqrt(pixelLimit/(8*4.1*extra))));
+  return {img,extra,perPose};
+ });
  let pixels=0;
  return (ctx,a,d,size)=>{
-  const img=images.get(profile.views[d]||fallback);
-  if(!img)return;
+  if(!views[d])return;
+  const {img,extra,perPose}=views[d];
   let motion=a.action||a.state,u=a.moving?a.phase:(a.time%1),amount=1;
   if(a.action){
    u=Math.min(.999,a.actTime/duration[a.action]);
@@ -104,11 +113,10 @@ export function costume(profile,images){
   }
   gear(ctx,profile,images,false,size,a.phase);
   const animated=motion==='walk'||motion==='run'||motion==='wave';
-  const res=size>300?512:size>140?256:160;
+  const res=shared?Math.min(perPose,size>140?192:120):(size>300?512:size>140?256:160);
   const key=[d,motion,animated?frame:0,amount,res].join('/');
   let tile=frames.get(key);
   if(!tile){
-   const extra=img.width/img.height*Math.max(profile.pivot,1-profile.pivot)*Math.max(1,profile.width)+.48;
    const k=Math.min(res,1024/extra)/img.height;
    const cv=document.createElement('canvas');
    const x=Math.ceil(extra*img.height*k),y=Math.ceil(1.5*img.height*k);
@@ -117,7 +125,7 @@ export function costume(profile,images){
    body(c,img,profile,d,frame,motion,amount);
    tile={cv,x,y,h:img.height*k};
    pixels+=cv.width*cv.height;
-   while(pixels>6000000&&frames.size){
+   while(pixels>pixelLimit&&frames.size){
     const [old,{cv:prev}]=frames.entries().next().value;
     pixels-=prev.width*prev.height;frames.delete(old);
    }

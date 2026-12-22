@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-export async function prepare(page){
+export async function prepare(page,wardrobe){
  const result=await page.evaluate(async()=>{
   const {project}=await import('/assets/ny-lab/v6/world.h18.js');
   const {unpack}=await import('/assets/ny-lab/v6/storage.h18.js');
@@ -61,6 +61,7 @@ export async function prepare(page){
  assert.equal(await clips.locator('option').count(),11);
  await clips.selectOption('wave');
  await page.locator('#board canvas[aria-busy="false"]').waitFor();
+ await wardrobe?.publish(page);
  await page.getByRole('button',{name:'Fechar ×',exact:true}).click();
  console.log('OK · Fábrica, 88 combinações, legado, isolamento, cache e protocolo');
  return input;

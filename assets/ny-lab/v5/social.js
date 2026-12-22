@@ -51,7 +51,7 @@ function line(m,moderate){
 export function social($,getActor,stopKeys,deferEntry=false){
  const form=$('#talk'),input=$('#words'),drawer=$('#conversation'),log=$('#lines'),status=$('#connection');
  const stage=$('#balloons'),crowd=new Crowd(),history=new Map(),tombstones=new Set();
- let scope='free',moderate=false,onScene,onHub;
+ let scope='free',moderate=false,onScene,onHub,onOutfits;
  const freeLog=new Map();
  let hub;
  let port,area=deferEntry?null:0,peers=[],online=false,style=0,more=false,force=false;
@@ -63,7 +63,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  function state(text){
   status.textContent=text;online=text.startsWith('Online');$('#submitChat').disabled=!online;
   if(!online){
-   onScene?.(null);hub=null;onHub?.(null);
+   onScene?.(null);hub=null;onOutfits?.(null);onHub?.(null);
    // Do not keep a prior room's messages on screen after a lost grant.
    peers=[];crowd.retain([]);clearBalloons();pool.length=0;
    recent();history.clear();tombstones.clear();more=false;
@@ -133,7 +133,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  }
  function batch(d){
   latency=d.rtt;
-  if(d.hub){hub=d.hub;onHub?.(hub,scope)}
+  if(d.hub){hub=d.hub;onOutfits?.(hub);onHub?.(hub,scope)}
   if(d.scene||d.sceneAck)onScene?.(d.scene,d.sceneAck,d.rtt);
   if(d.first){
    recent();history.clear();clearBalloons();tombstones.clear();
@@ -225,6 +225,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  },160);
  return {room,crowd,active:()=>crowd.active,
   listenHub(fn){onHub=fn},
+  listenOutfits(fn){onOutfits=fn},
   anchor(locate){
    const boxes=[];
    for(let i=visible.length-1;i>=0;i--){

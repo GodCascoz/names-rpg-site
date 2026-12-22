@@ -1,3 +1,4 @@
+import {wardrobe} from '../v18/wardrobe.js';
 import {hubUI} from '../v18/hub.js';
 import {movable} from '../v6/drag.js';
 import {controlSky} from '../v11/controls.js';
@@ -221,6 +222,8 @@ const modes=gameModes($,{
   cv.focus({preventScroll:true});
  }
 });
+const outfits=wardrobe(modes.request);
+chat.listenOutfits(outfits.sync);
 const characters=characterPanel($,{
  modes,say,location:()=>area.id,
  ready:()=>actor?.pose==='idle'&&!crossing&&!menu.disabled,
@@ -233,7 +236,7 @@ const characters=characterPanel($,{
   // Decode before binding. A failed download leaves the current avatar intact.
   const fresh=model===selected?actor:await loadModel(model).catch(()=>{throw Error('map')});
   if(crossing||modes.paused||actor.pose!=='idle')throw Error('blocked');
-  await authorize();
+  await authorize();outfits.clearSelf();
   if(actor!==fresh)actor.release?.();
   menu.querySelector('[value="local"]')?.remove();
   stop();actor=fresh;menu.value=selected=model;
@@ -249,6 +252,7 @@ const characters=characterPanel($,{
   stop();actor.command('cast');fx.spell();
  },
  released(){
+  outfits.clearSelf();
   stop();actor.aura=false;actor.action=null;actor.threat=0;
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
   if(['hover','takeoff','land'].includes(actor.pose)){
@@ -264,7 +268,7 @@ function locate(id){
  const [u,v]=screen(body.pos),scale=camera.z;
  const [x,bottom]=view([u,v-person.z*ppm*C-fx.lift()]);
  const lying=['lie','lie_idle','get_up'].includes(person.pose);
- const h=person.model.meters*ppm*C*scale;
+ const h=(outfits.peek(id)?.height??person.model.meters)*ppm*C*scale;
  return {x,y:bottom-h*(lying?.4:person.pose.startsWith('sit')?.72:1),bottom,w:Math.max(15,h*(lying?.66:.31)),body};
 }
 let lastPick;
@@ -590,17 +594,20 @@ masks.push({x:414,y:494,w:33,points:[[385,493],[401,462],[403,361],[396,317],[43
  ...[[815,702],[1000,727]].map(([x,y])=>({x,y,w:26,points:[[-12,0],[-10,-13],[-23,-50],[0,-64],[22,-50],[10,-13],[13,0]].map(([a,b])=>[a+x,b+y])})));
 function drawHero(t,person=actor,body=hero,local=true){
  const [x,y]=screen(body.pos),xyz=world(body.pos,height(body.pos)+person.z);
- const [u,v]=project(xyz),size=person.model.meters*ppm*C;
+ const look=local?(characters.active?outfits.visible(0):null):outfits.visible(body.seat);
+ person.visualMeters=look?.height;
+ const meters=person.visualMeters??person.model.meters;
+ const [u,v]=project(xyz),size=meters*ppm*C;
  castShadow(ctx,light,x,y,size,person.z);
  ctx.fillStyle=person.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
- sprite(ctx,person,body.direction,u,v-fx.lift(),size,t);
+ sprite(ctx,person,body.direction,u,v-fx.lift(),size,t,look?.skin);
  if(local&&!studio.hidden&&!menu.disabled){
   preview.clearRect(0,0,432,328);
   const lying=['lie','lie_idle','get_up'].includes(person.pose);
-  sprite(preview,actor,body.direction,216,lying?211:266,lying?181:199,t);
-  const text=(person.rehearsal&&person.state==='walk'?'Ensaio':person.action?(person.state==='idle'?'':labels[person.state]+' + ')+labels[person.action]:labels[person.state])+' · '+directions[body.direction]+' · '+person.model.meters.toFixed(2).replace('.',',')+' m';
+  sprite(preview,actor,body.direction,216,lying?211:266,lying?181:199,t,look?.skin);
+  const text=(person.rehearsal&&person.state==='walk'?'Ensaio':person.action?(person.state==='idle'?'':labels[person.state]+' + ')+labels[person.action]:labels[person.state])+' · '+directions[body.direction]+' · '+meters.toFixed(2).replace('.',',')+' m';
   if(state.textContent!==text)state.textContent=text;
   const label=person.pose==='hover'||person.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
@@ -649,7 +656,7 @@ function sortVisible(){
  const z=camera.z,x=innerWidth/(2*z)+Math.abs(shakeX)/z,y=innerHeight/(2*z)+Math.abs(shakeY)/z;
  visibleActors.length=0;
  for(const body of others){
-  const span=body.actor.model.meters*ppm*C*2;
+  const span=(outfits.peek(body.seat)?.height??body.actor.model.meters)*ppm*C*2;
   if(Math.abs(body.pos[0]-camera.x)>x+span)continue;
   const dy=body.pos[1]-camera.y;
   // Conservative allowance for staircase height, flight, effects and shadows.

@@ -30,6 +30,7 @@ export function createRecordsClient(){
 }`;
 const binary=resolve(process.env.PG_BIN||'node_modules/@embedded-postgres/linux-x64/native/bin');
 const rpc={
+ ny_lab_avatar18:['op','ticket','place','item'],
  ny_lab_hub18:['op','ticket','place','item'],ny_lab_sync_hub18:['ticket','place','item'],
  ny_lab_access_v15:[],ny_lab_direct_v15:['op','item'],
  ny_lab_social_v15:['op','ticket','place','item'],ny_lab_persona_v16:['op','ticket','place','item'],

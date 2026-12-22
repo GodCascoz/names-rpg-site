@@ -6,7 +6,8 @@ const origin='https://lab.invalid/';
 const scenes=process.argv.includes('--social')?await import('./social_pair.mjs'):
  process.argv.includes('--scenes')?await import('./scene_pair.mjs'):null;
 const urban=process.argv.includes('--urban')?await import('./urban.mjs'):null;
-const avatars=process.argv.includes('--avatars')?await import('./avatars.mjs'):null;
+const wardrobe=process.argv.includes('--wardrobe')?await import('./wardrobe.mjs'):null;
+const avatars=wardrobe||process.argv.includes('--avatars')?await import('./avatars.mjs'):null;
 const motion=process.argv.includes('--motion')?await import('./motion.mjs'):null;
 for(const group of avatars||motion||urban||scenes?['omega']:['omega','pilot']){
  const {pages,migration}=preview(group);
@@ -25,6 +26,7 @@ for(const group of avatars||motion||urban||scenes?['omega']:['omega','pilot']){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
   try{
    const p=await browser.newPage(),errors=[];
+   wardrobe?.instrument(pages);
    if(scenes?.instrument)scenes.instrument(pages);
    if(urban)await urban.instrument(p,pages);
    if(motion)await motion.instrument(p,pages);
@@ -34,6 +36,7 @@ for(const group of avatars||motion||urban||scenes?['omega']:['omega','pilot']){
     p.on('pageerror',e=>errors.push(e.message));
     await p.exposeBinding('localRPC',async({frame},name,args)=>{
      assert.equal(frame,p.mainFrame());
+     wardrobe?.trace(name,args);
      if(name==='catalogo_fichas')return {data:[{ficha:sheet}]};
      if(name==='nivel_jogador')return {data:{nivel:2,pontos:0}};
      return {data:await identity().user.call(name,args)};
@@ -53,7 +56,7 @@ for(const group of avatars||motion||urban||scenes?['omega']:['omega','pilot']){
    assert.equal(await p.locator('iframe').count(),0);
    u=admin;
    let file;
-   if(avatars){await p.goto(origin+'homologacao-18.html');file=await avatars.prepare(p)}
+   if(avatars){await p.goto(origin+'homologacao-18.html');file=await avatars.prepare(p,wardrobe)}
    await p.goto(origin+'homologacao-18.html?trial=2#jogar');
    const game=p.frameLocator('iframe');
    await game.getByText('Modo Livre',{exact:true}).click();
@@ -64,11 +67,12 @@ for(const group of avatars||motion||urban||scenes?['omega']:['omega','pilot']){
    await game.getByText('Em uso',{exact:true}).first().waitFor();
    await game.locator('#closeSheet').click();
    if(urban)await urban.check(p,game);
-   if(scenes){
+   if(scenes||wardrobe){
     await db.query("update public.profiles set rank='admin' where id=$1",[id(4)]);
     const guest=await client(4),second=await browser.newPage();
     await bind(second,()=>({user:guest,uid:id(4)}));
-    await scenes.check(p,game,second,origin);
+    if(wardrobe)await wardrobe.check(p,game,second,origin,admin,sigma,db);
+    else await scenes.check(p,game,second,origin);
    }
    await game.locator('#districts').click();
    await game.locator('#stops [data-area="1"]').click();

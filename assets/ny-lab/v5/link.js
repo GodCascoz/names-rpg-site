@@ -26,7 +26,15 @@ export function connect(frame,client,role,uid){
   if(closed||!Number.isSafeInteger(m?.seq))return;
   let result;
   try{
-   if(m.op==='hub'){
+   if(m.op==='outfit'){
+    const s=current,{seat,version}=m.item||{};
+    if(!s||!valid(s)||!s.ready||!Number.isSafeInteger(seat)||!version||
+       !s.roster?.some(p=>p.seat===seat&&p.outfit===version))throw Error('offline');
+    const {data,error}=await client.rpc('ny_lab_avatar18',{
+     op:'read',ticket,place:s.scope+':'+s.area,item:{seat,version}
+    }).abortSignal(AbortSignal.timeout(8500));
+    result=valid(s)&&!error?data:{error:'denied'};
+   }else if(m.op==='hub'){
     const s=current,{op,...item}=m.item||{};
     if(!valid(s)||!s.ready||!['friend','accept','decline','dm','messages','profile','whisper','duet','joinFx','rejectFx','memory','inventory','offer','exchange','cancel','card'].includes(op))throw Error('offline');
     const {data,error}=await client.rpc('ny_lab_hub18',{op,item,ticket,place:s.scope+':'+s.area}).abortSignal(AbortSignal.timeout(8000));
@@ -85,6 +93,7 @@ export function connect(frame,client,role,uid){
    deliver(batch){
     if(!valid(s))return;
     s.ready=true;backoff=900;
+    if(batch.hub)s.roster=batch.hub.roster;
     emit('batch',batch);
    },
    fail:err=>failed(s,err)
