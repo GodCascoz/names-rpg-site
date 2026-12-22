@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data: blob:; worker-src blob:">
+<title>N.A.M.E.S. • Fábrica de Avatares HQ</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="logo"><svg width="42" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"><path d="M22 1L40 12V32L22 43L4 32V12Z"/><path d="M22 4L25 19L37 22L25 25L22 40L19 25L7 22L19 19Z" fill="currentColor"/><path d="M10 10L34 34M34 10L10 34"/></svg><div>N.A.M.E.S.<small>FÁBRICA DE AVATARES</small></div></div>
+<span class="badge">HQ &nbsp; 2,5D</span><div class="spacer"></div>
+<button id="upload">＋ &nbsp; Importar prancha</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="file">
+<button id="png" class="gold" disabled>↓ &nbsp; Baixar PNG</button></header>
+<main>
+<aside><div class="line"><h2>Elenco</h2><small id="count"></small></div>
+<div id="cards"></div><div class="hint">PNG, JPG ou WebP • até 12 MB<br>Use fundo liso ou transparente. Nas pranchas verticais, coloque frente, perfil e costas na faixa inferior.</div></aside>
+<section>
+<div id="stage">
+<div id="sheet"><div class="disk"></div><div class="floor"></div><div id="shadow"></div><img id="figure" alt=""></div>
+<div id="env" hidden><div id="room"></div></div>
+<div class="title"><small id="tag">ESTÚDIO DE TRAÇO</small><h1 id="name">Carregando…</h1></div>
+<div class="tabs"><button id="raw">Original</button><button id="ink" class="on">HQ</button><button id="scene">Cenário</button></div>
+<div id="scale"><button id="minus" aria-label="Diminuir">−</button><button id="zoom">100%</button><button id="plus" aria-label="Ampliar">+</button></div>
+<div id="dim"></div></div>
+<nav id="angles"></nav>
+</section>
+<aside id="control">
+<div class="line"><h2>Acabamento</h2><button id="reset" title="Restaurar padrão">↺ Padrão</button></div>
+<small class="accent">REFERÊNCIA &nbsp; / &nbsp; DR. AXIO</small>
+<div id="sliders"></div>
+<div class="divide"></div><h2>Conferência</h2>
+<div id="compass"></div>
+<div id="status" role="status"></div>
+<button id="edit">Revisar recortes</button><button id="pack">↓ &nbsp; Pacote HQ + leve</button><button id="save">Salvar neste dispositivo</button>
+</aside>
+</main>
+<footer><small>01.4 &nbsp; / &nbsp; ESTÚDIO LOCAL</small><span id="notice" role="status">Preparando as vistas…</span></footer>
+<dialog id="editor">
+<div class="line"><h2>Revisão da prancha</h2><button id="close">Fechar</button></div>
+<div class="editArea"><canvas id="board"></canvas><div class="form">
+<label>Recorte<select id="item"></select></label>
+<label>Orientação<select id="direction"></select></label>
+<p>Arraste na prancha para redefinir a área e incluir acessórios soltos. Confira os pés, o cabelo e as mãos.</p>
+<button id="add">＋ Adicionar área</button><button id="del">Excluir área</button>
+<button id="auto">Detectar novamente</button>
+<div id="msg" role="alert"></div><button class="gold" id="apply">Confirmar recortes</button>
+</div></div></dialog>
+<script type="text/plain" id="job">/*JOB*/</script>
+<script type="application/json" id="art">/*ART*/</script>
+<script>/*JS*/</script>
+</body></html>

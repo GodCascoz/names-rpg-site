@@ -2,6 +2,15 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.4 · Render HQ 2,5D
+
+Base e retorno ecb21a1b5e9e06e3a7404be4948f8c9281d2b0b6. Estudo visual isolado em hq/. Para voltar, abrir o HTML 01.3 ou reverter o commit 01.4. Sem mudanças em produção, main, autenticação, banco, fichas ou estúdio 3D. Não transferir o HTML privado ao site. Reutilizar o código e integrar somente imagens autorizadas.
+
+- hq/core.js e worker.js isolam as vistas por componentes, medem a referência Dr. Axio e adaptam contorno, proporção e hachuras. app.js, index.html e design.css implementam revisão dos recortes, comparação, salvamento local e prévia no cenário. pack.js exporta PNG, versão reduzida e manifesto. Montagem, teste e instruções em build.mjs, qa.cjs e README.md.
+- Verbena, Noctis, Apostelwein, Promethea e Wanda têm frente, perfil para a direita e costas, além da pose de arte. A geração de uma ilustração inédita da Wanda foi bloqueada. O acabamento usa a prancha fornecida, com tratamento do fundo e ordem invertida das vistas.
+- Chromium local em 1366 e 390 px. Conferidas 24 imagens incluindo Dr. Axio, importação, revisão obrigatória, rejeição de orientação repetida e imagem corrompida, restauração, reabertura após salvar, exportação e ausência de requisições HTTP. Cinco pacotes descompactados e conferidos. 20 PNGs com 9.383.268 bytes e 20 WebPs com 671.362 bytes a 384 px de altura. Não houve medição de FPS no jogo.
+- Pendente aprovação visual da escala, do traço e das vistas. A edição processa a arte recebida e não garante redesenho de qualquer estilo. Sem rig, animações ou física nesta variante. Antes de conectar ao publicador, completar a esquerda e as quatro diagonais, validar pivôs, compatibilidade do formato e desempenho.
+
 ## Revisão 01.3 · Prancha de Wanda e prova de movimento
 
 Base 18f3b61. O HTML anexado corresponde ao 01.2. A alteração segue isolada no N.A.M.E.S. Sem publicação do site, migração, chamadas pagas ou alteração do jogo original. O repositório contém código e documentação. Os insumos e os artefatos derivados permanecem privados.
