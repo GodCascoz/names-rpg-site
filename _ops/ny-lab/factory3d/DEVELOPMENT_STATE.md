@@ -2,6 +2,13 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.8 · Retorno ao estúdio 3D original
+
+- A pasta restore reúne build.mjs, link.js, gallery.js, layout.css, test.cjs e README.md. Recuperei a base aa6856a4e7fc4223e6ca09d2943b5f51835f1339 sem modificar os motores anteriores. O HTML 01.0 recompilado é idêntico ao original, SHA-256 a9c038a0792e7b557005c4b75344089529dc354a1794a49e1d52fa9f872a7ca3.
+- A 01.8 mantém o piloto de quatro vistas com 18 peças, 25 ossos e repouso. O Elenco HQ abre separadamente com os ensaios da 01.7. Importações genéricas geram volume estático sem rig. A textura original do piloto inclui a armação desenhada. Não há IA externa, envio de imagens ou atualização do site e do banco.
+- Testes em Chromium com WebGL por software. GLB de Dr. Axio idêntico nas duas edições, 10.860 triângulos e zero erros ou avisos. Comparação, malha, oito rumos, catálogo com 16 entradas e retorno em 390 px. Refrato e Madona Celestial com três vistas e GLB sem erros, ainda com perda de detalhes e componentes unidos.
+- Retorno pela versão 01.7 ou reversão do commit desta revisão na branch experimental, base c91138171a97659f3e2d7beec1f0abdb45ca4b25. Próximo teste recomendado com raciocínio extra alto para reconstrução multivista e separação anatômica de um segundo piloto antes de ampliar o elenco.
+
 ## Revisão 01.7 · Renderização e silhuetas
 
 Base e retorno f9d688a098289e1d9668508db144f987e5ddbe0b. Abrir a edição 01.6 intacta para comparação ou reverter apenas o commit 01.7 na branch experimental. Próximas revisões limitadas à fidelidade visual e às correções de renderização até aprovação. Sem mudanças no banco, fichas, site principal ou Modo Jogador.

@@ -1,0 +1,5 @@
+#gallery{padding:0;border:none;background:#101722;width:100%;height:100%;max-width:none;max-height:none;margin:0}
+#gallery iframe{border:none;display:block;width:100%;height:100%}
+body:has(#gallery[open]){overflow:hidden}
+#collection{color:var(--gold);border-color:#8a704e}
+@media(max-width:740px){header{flex-wrap:wrap}#collection{flex:0 1 auto}header h1{display:none}}
