@@ -36,10 +36,10 @@ export function appendages({cfg,front,rear,side,hip,spine,hipY,bone,register,mes
      w=clamp((y-110)/270*.68+x/240);
      z=-32-10*Math.sin(PI*u)-25*t;
     }else{
-     const dx=(bee?(lobe?81:107):(lobe?64:91)),dy=(bee?(lobe?58:-126):(lobe?26:-101));
-     const width=line(kind.upper,t)*(lobe?.78:1),k=(2*u-1)*width;
+     const dx=(bee?(lobe?81:107):(lobe?68:96)),dy=(bee?(lobe?58:-126):(lobe?15:-106));
+     const width=line(kind.upper,t)*(lobe?.78:1)*(bee?1:1.29),k=(2*u-1)*width;
      x=x0+t*dx-k*dy/Math.hypot(dx,dy);y=y0+t*dy+k*dx/Math.hypot(dx,dy);
-     w=t;z=-32-12*t-7*Math.sin(PI*u)+(lobe?-4:0);
+     w=t;z=-18-26*t-7*Math.sin(PI*u)+(lobe?-4:0);
     }
     data.point(vec(s*x,y,z),rear.uv(-s*x,y),weight(ids,w));
    }
@@ -49,24 +49,42 @@ export function appendages({cfg,front,rear,side,hip,spine,hipY,bone,register,mes
  }
  if(cfg.tail){
   const ax=cfg.tail==='axolote';
-  const pts=ax?[[0,315,-16],[-30,334,-62],[-67,366,-109],[-79,398,-133],[-64,435,-148],[-23,457,-156]]:[[0,226,-21],[-44,232,-54],[-84,272,-81],[-109,323,-86],[-110,373,-59],[-77,418,-27]];
+  const pts=ax?[[0,315,-18],[14,338,-63],[51,370,-99],[80,411,-117],[77,447,-100],[46,466,-58]]:[[0,226,-21],[-44,232,-54],[-84,272,-81],[-109,323,-86],[-110,373,-59],[-77,418,-27]];
+  const spline=new T.CatmullRomCurve3(pts.map(p=>vec(...p)));
+  const frame=spline.computeFrenetFrames(50,false);
   const ids=join('cauda',hip,pts,1,'tail'),data=meshData();
   for(let i=0;i<=50;i++)for(let j=0;j<=12;j++){
-   const t=i/50,h=t*5,k=Math.min(4,Math.floor(h)),q=h-k;
-   const p=pts[k].map((v,i)=>v+(pts[k+1][i]-v)*q),a=j*TAU/12;
+   const t=i/50;
+   const a=j*TAU/12;
    const r=line(ax?[0,18,.35,26,.64,19,.84,9,1,.8]:[0,6,.75,4,.78,14,.92,8,1,0],t);
-   const tx=ax?line([0,0,.4,-48,.6,-68,.8,-60,1,-20],t):line([0,-11,.24,-37,.58,-59,.8,-58,1,-38],t);
-   const v=vec(...p),normal=vec(...pts[k+1]).sub(vec(...pts[k])).normalize();
-   const u=normal.clone().cross(new T.Vector3(0,0,1)).normalize();
-   const b=u.clone().cross(normal).normalize();
+   const tx=ax?line([0,-25,.25,-39,.45,-58,.63,-67,.8,-63,.91,-52,1,-35],t):line([0,-9,.18,-35,.39,-57,.57,-63,.75,-58,1,-38],t);
+   const v=spline.getPointAt(t),u=frame.normals[i],b=frame.binormals[i];
    v.addScaledVector(u,Math.sin(a)*r);v.addScaledVector(b,Math.cos(a)*r*(ax?.60:.9));
-   data.point(v,side.uv(tx+r*Math.sin(a)*.63,ax?319+t*134:224+t*193),weight(ids,t));
+   data.point(v,side.uv(tx+r*Math.sin(a)*.68,ax?317+t*145:215+t*188),weight(ids,t));
   }
   data.faces(51,12);register('Cauda',data,side);
  }
  if(cfg.cape){
   const a=cfg.cape,top=a[0],h=a.at(-2)-top;
   const ids=join('manto',top<150?spine:hip,[0,.32,.66,1].map(t=>[0,top+h*t,-31-42*t]),1,'cloth');
+  if(cfg.id==='madona'){
+   // Two trails of petals wrap around the thighs and taper independently.
+   // The artwork is sampled beside the legs, never across both of them.
+   for(const s of [-1,1]){
+    const cloth=meshData(),n=34,m=22;
+    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+     const t=i/n,u=j/m,phi=u*2.18-.67;
+     const bottom=line([0,278,.21,306,.36,339,.45,319,.68,381,.8,350,1,334],u);
+     const y=206+t*(bottom-206),w=line([206,34,234,46,286,71,323,90,352,83,382,63],y);
+     const x=s*w*Math.cos(phi)*(1-.17*t),z=-w*Math.sin(phi)*(1+t*.22)-t*19+Math.sin(u*21)*t*4;
+     const left=line([206,-6,226,-20,247,-32,269,-47,295,-58,317,-68,339,-69,355,-54,382,-45],y);
+     const right=line([206,36,226,36,243,12,275,11,285,23,300,47,313,33,330,-9,346,-21,363,-28,382,-30],y);
+     const ux=right+(left-right)*(.14+u*.69);
+     cloth.point(vec(x,y,z),side.uv(ux,y),weight(ids,(y-206)/185));
+    }
+    cloth.faces(n+1,m,s<0);register('Pétalas',cloth,side);
+   }
+  }else{
   const data=meshData(),n=35,m=32;
   for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
    const t=i/n,u=j/m*2-1,yp=top+t*h;
@@ -75,6 +93,7 @@ export function appendages({cfg,front,rear,side,hip,spine,hipY,bone,register,mes
    data.point(vec(x,y,z),rear.uv(-x,y),weight(ids,t));
   }
   data.faces(n+1,m);register('Manto',data,rear);
+  }
  }
  function update(nodes,t,flight,stride,wind,dt,reset){
   // Damped elastic response integrated at <= 1/120 s, even on a slow display.

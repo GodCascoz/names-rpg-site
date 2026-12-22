@@ -16,6 +16,7 @@ export function coverage(ctx){
  return {inside,edge};
 }
 export function validMesh(m){
+ for(const faults of m.checks)if(faults.size)return [...faults].join(' ');
  for(const mesh of m.meshes){
   const a=mesh.geometry.attributes;
   if(!a.position.count||!a.position.array.every(Number.isFinite)||!a.uv.array.every(Number.isFinite))return 'Malha inválida. Confira o molde e o recorte.';

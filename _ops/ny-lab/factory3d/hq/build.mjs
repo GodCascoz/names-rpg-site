@@ -20,4 +20,4 @@ const notices=read('../node_modules/three/LICENSE','utf8')+'\n'+['manrope','barl
 const html=read('index.html','utf8').replace('/*STYLE*/',()=>css)
  .replace('/*JS*/',()=>code).replace('/*JOB*/',()=>worker).replace('/*ART*/',()=>JSON.stringify(assets));
 mkdirSync('dist',{recursive:true});
-writeFileSync('dist/Fabrica-NAMES-HQ-v1.6.html',html+'\n<!--\n'+notices.replaceAll('-->','-- >')+'\n-->');
+writeFileSync('dist/Fabrica-NAMES-HQ-v1.7.html',html+'\n<!--\n'+notices.replaceAll('-->','-- >')+'\n-->');

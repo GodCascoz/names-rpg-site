@@ -1,3 +1,6 @@
+import {ornaments} from './anatomy.js';
+import {curve,anatomy} from './contours.js';
+import {wrap} from './surface.js';
 import * as T from 'three';
 import {canvas} from './core.js';
 import {models} from './catalog.js';
@@ -24,7 +27,7 @@ export function panel(img){
  }
  const map=new T.CanvasTexture(cv);
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- return {cv,map,w,span,ctx,img,uv:(x,y)=>[clamp(.5+x/w,.002,.998),clamp(1-y/500,.002,.998)]};
+ return {cv,map,w,pixels,span,ctx,img,uv:(x,y)=>[clamp(.5+x/w,.002,.998),clamp(1-y/500,.002,.998)]};
 }
 function meshData(){
  const vertices=[],index=[],uv=[],ids=[],weights=[];
@@ -38,6 +41,10 @@ function meshData(){
     const a=offset+r*(cols+1)+k,b=a+cols+1;
     index.push(...(invert?[a,b,a+1,b,b+1,a+1]:[a,a+1,b,a+1,b+1,b]));
    }
+  },
+  cap(rows,cols){
+   const b=(rows-1)*(cols+1);
+   for(let j=1;j<cols-1;j++)index.push(0,j,j+1,b,b+j+1,b+j);
   },
   finish(){
    const g=new T.BufferGeometry();
@@ -90,89 +97,96 @@ export function makeModel(images,id){
   if(y<ys[1]+14)return [ids[0],ids[1],smooth((y-ys[1]+14)/28)];
   return [ids[1],ids[2],smooth((y-ys[2]+9)/18)];
  }
- const headMeshes=[];
- function solid(name,start,end,section,skin,cols=14,delta=4){
-  const rows=Math.ceil((end-start)/delta)+1;
-  for(const face of [true,false]){
-   const d=meshData(),map=face?front:rear;
-   for(let i=0;i<rows;i++){
-    const y=start+(end-start)*i/(rows-1);
-    let [l,r,z,rad]=section(y);
-    const span=front.span(y,l+x,r+x);
-    if(span&&span[1]-span[0]>2){l=span[0]-x;r=span[1]-x}
-    const mid=(l+r)/2,width=Math.max(.6,(r-l)*.5);
-    const close=(i===0||i===rows-1)?.08:1;
-    for(let k=0;k<=cols;k++){
-     const angle=Math.PI*(k/cols-.5),a=Math.sin(angle);
-     const px=mid+a*width*close, pz=z+(face?1:-1)*Math.cos(angle)*rad*close;
-     const tx=face?x+px:back-px;
-     d.point(vec(px,y,pz),map.uv(tx,y),skin(y,px));
-    }
-   }
-   d.faces(rows,cols,face);
-   const m=register(name+(face?' • frente':' • costas'),d,map);
-   if(name==='Cabeça')headMeshes.push(m);
-  }
- }
- // The head's median sagittal depth comes from profile scan lines.
- const headAt=eye||55;
- const hairLimit={bee:40,madona:49,rubra:42,wanda:69,nebula:69};
- const bounds={bee:[-27,63],madona:[-55,63],rubra:[-66,67],axio:[-98,95],wanda:[-1,136]};
- const sideRange=y=>side.span(y,...(bounds[id]||[]));
-
- const sideSpan=sideRange(headAt),sideCenter=sideSpan?(sideSpan[0]+sideSpan[1])/2:0;
- const section=y=>{
-  const limit=hairLimit[id]||200;
-  let [l,r]=front.span(y,x-limit,x+limit)||[x-1,x+1];
-  l-=x;r-=x;
-  const span=sideRange(y);
-  const measured=span?(span[1]-span[0])*.5:depth;
-  const radius=clamp(measured,depth*.68,depth*1.32);
-  let rx=clamp((r-l)*.5,1,depth*1.15);
-  const age=clamp((y-9)/(neck-9));
-  const top=cfg.id==='axio'?60:cfg.id==='bee'?31:cfg.id==='humana'?36:cfg.id==='refrato'?37:cfg.id==='madona'?41:25;
-  const dome=.2+.8*smooth((y-6)/top);
-  const dz=Math.min(rx*1.25,radius)*(.91+.10*Math.sin(age*Math.PI))*dome;
-  if(y>neck-5){l*=1-.48*smooth((y-neck+5)/15);r*=1-.48*smooth((y-neck+5)/15)}
-  return [l,r,Math.max(0,age-.35)*5,dz];
- };
- solid('Cabeça',7,neck+10,section,()=>[head],28,2);
- // Side texture in strict profile, with a continuous blend on approach.
- for(const obj of headMeshes){
-  const geo=obj.geometry,pos=geo.attributes.position,uv1=[];
-  for(let j=0;j<pos.count;j++){
-   const y=493-pos.getY(j),row=sideRange(y);
-   const r=section(y);
-   const u=clamp((pos.getZ(j)-r[2])/Math.max(.5,r[3])*.5+.5);
-   uv1.push(...side.uv(row?row[0]+(row[1]-row[0])*u:sideCenter,y));
-  }
-  geo.setAttribute('profileUV',new T.Float32BufferAttribute(uv1,2));
-  obj.material.onBeforeCompile=sh=>{
-   sh.uniforms.profileMap={value:side.map};sh.uniforms.sideMix=profileWeight;
-   sh.vertexShader='attribute vec2 profileUV;varying vec2 vProfile;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvProfile=profileUV;');
-   sh.fragmentShader='uniform sampler2D profileMap;uniform float sideMix;varying vec2 vProfile;\n'+sh.fragmentShader.replace('#include <map_fragment>','diffuseColor *= mix(texture2D(map,vMapUv),texture2D(profileMap,vProfile),sideMix);');
+ const shape=anatomy(id,cfg),textures=[],checks=[];
+ let portrait;const profileWeight={value:0};
+ function loft(label,key,start,end,section,skin,cols,spacing,useSide=true){
+  const data=meshData(),rows=Math.ceil((end-start)/spacing)+1,stations=[];
+  const shapeAt=y=>{
+   const [left,right,cz,rz,sz=shape.hip+cz,sr=rz,sy=y]=section(y);
+   return {mid:(left+right)/2,r:Math.max(.5,(right-left)/2),cz,rz,sz,sr,sy,y,x,back};
   };
+  for(let i=0;i<rows;i++){
+   const y=start+(end-start)*i/(rows-1),ring=shapeAt(y);
+   const floor=key==='leg'?smooth((y-450)/(end-450))*(493-end):0;
+   stations.push(ring);
+   const {mid,r,cz,rz}=ring;
+   for(let j=0;j<=cols;j++){
+    const a=(j/cols-.5)*Math.PI*2,px=mid+Math.sin(a)*r;
+    data.point(vec(px,y+floor,cz+Math.cos(a)*rz),[j/cols,1-i/(rows-1)],skin(y,px));
+   }
+  }
+  data.faces(rows,cols,true);data.cap(rows,cols);
+  const tex=wrap(key,stations,[front,rear,side],useSide,key==='head'?2.6:1.85,cfg);
+  textures.push(tex.map);checks.push(tex.faults);if(key==='head')portrait=tex;
+  const obj=register(label,data,tex);
+  if(key==='head'){
+   const uv=[];
+   for(const row of stations)for(let j=0;j<=cols;j++){
+    const z=Math.cos((j/cols-.5)*Math.PI*2);
+    uv.push(...side.uv(row.sz+row.sr*z*.97,row.sy));
+   }
+   obj.geometry.setAttribute('profileUV',new T.Float32BufferAttribute(uv,2));
+   obj.material.onBeforeCompile=sh=>{
+    sh.uniforms.profileMap={value:side.map};sh.uniforms.sideMix=profileWeight;
+    sh.vertexShader='attribute vec2 profileUV;varying vec2 vProfile;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvProfile=profileUV;');
+    sh.fragmentShader='uniform sampler2D profileMap;uniform float sideMix;varying vec2 vProfile;\n'+sh.fragmentShader.replace('#include <map_fragment>',[
+     'vec4 ink = texture2D(map,vMapUv);',
+     'vec4 lateral = texture2D(profileMap,vProfile);',
+     'diffuseColor *= mix(ink,lateral,sideMix*smoothstep(.38,.91,lateral.a));'
+    ].join('\n'));
+   };
+  }
+  const normal=obj.geometry.attributes.normal;
+  for(let i=0;i<rows;i++){
+   const l=i*(cols+1),r=l+cols;
+   const v=new T.Vector3().fromBufferAttribute(normal,l).add(new T.Vector3().fromBufferAttribute(normal,r)).normalize();
+   normal.setXYZ(l,v.x,v.y,v.z);normal.setXYZ(r,v.x,v.y,v.z);
+  }
  }
- const profileWeight={value:0};
+ const limit=({bee:39,madona:43,rubra:42,wanda:58,nebula:56})[id]||100;
+ const begin=shape.start||7,finish=shape.end||neck+9;
+ loft('Cabeça','head',begin,finish,y=>{
+  const preset=shape.skull(y);
+  if(preset){
+   const [r,l,h,mid]=preset;
+   return [-r,r,(h+l)/2,(h-l)/2,mid+(h+l)/2,(h-l)/2];
+  }
+  const span=front.span(y,x-limit,x+limit)||[x-2,x+2];
+  const w=(span[1]-span[0])/2,mid=(span[0]+span[1])/2-x;
+  const radius=Math.min(depth*1.11,w*1.14)*(.3+.7*smooth((y-begin)/21));
+  const z=4*smooth((y-neck+48)/30);
+  return [mid-w,mid+w,z,radius,shape.face+z,radius];
+ },()=>[head],40,1.65);
+ ornaments({cfg,register,meshData,head,front});
  const torso=cfg.body;
- solid('Tronco',torso[0]-7,torso.at(-2),y=>{
-  const w=line(torso,y);return [-w,w,-2,Math.max(10,Math.min(35,w*.72))];
- },y=>[spine,hip,smooth((y-hipY+65)/58)],20,3);
+ loft('Tronco','body',torso[0]-7,torso.at(-2),y=>{
+  const w=curve(torso,y),[l,h]=shape.torso(y,w);
+  const bottom=cfg.veil?1:1-.57*smooth((y-torso.at(-2)+16)/16);
+  const k=bottom*(.6+.4*smooth((y-torso[0]+7)/7));
+  return [-w*k,w*k,(l+h)/2,(h-l)*.5*k];
+ },y=>[spine,hip,smooth((y-hipY+65)/58)],32,2,false);
  for(const s of [-1,1])for(const [key,arr] of [['arm',cfg.arms],['leg',cfg.legs]]){
   if(!arr)continue;
-  const step=steps[key+s];
-  solid(key+s,arr[0],arr.at(-3),y=>{
-   const a=line(arr,y,3,1),b=line(arr,y,3,2),w=(b-a)/2;
-   const toe=key==='leg'?smooth((y-452)/29):0;
-   const z=key==='arm'?3+smooth((y-arr[0])/125)*5:toe*14;
-   return [s>0?a:-b,s>0?b:-a,z,clamp(w*1.04,3,key==='arm'?17:24)+toe*11];
-  },y=>blend(y,step),12,3.7);
+  const step=steps[key+s],arm=key==='arm',start=arr[0]-(arm?6:2),end=arr.at(-3);
+  loft((arm?'Braço ':'Perna ')+(s>0?'E':'D'),key,start,end,y=>{
+   const l=curve(arr,y,3,1),h=curve(arr,y,3,2);
+   const span=front.span(y,s<0?x-h:x+l,s<0?x-l:x+h);
+   let mid=s*(l+h)/2,r=(h-l)*.5;
+   if(span&&span[1]-span[0]>3&&id!=='madona'){
+    const w=(span[1]-span[0])*.5;
+    mid=mid*.18+((span[0]+span[1])*.5-x)*.82;r=r*.18+w*.82;
+   }
+   const [z,depth,sz]=shape.limb(key,y,r);
+   const k=(.29+.71*Math.sqrt(Math.max(0,1-(1-clamp((y-start)/13))**2)))*(arm?.42+.58*smooth((end-y)/7):.9+.10*smooth((end-y)/4));
+   const sy=arm?y+(id==='madona'?5:0)*smooth((y-190)/50):y;
+   return [mid-r*k,mid+r*k,z,depth*k,sz,depth*k,sy];
+  },y=>blend(y,step),20,2.5,!(id==='wanda'&&arm)&&!(id==='nebula'));
  }
  if(cfg.skirt){
   const a=cfg.skirt;
-  solid('Saia',a[0],a.at(-2),y=>{
-   const w=line(a,y);return [-w,w,3,w*.62+8];
-  },(y,px)=>[hip,steps['leg'+(px<0?-1:1)].ids[0],.43*smooth((y-a[0])/(a.at(-2)-a[0]))],20,4);
+  loft('Saia','skirt',a[0],a.at(-2),y=>{
+   const w=curve(a,y);return [-w,w,2,w*(id==='madona'?.46:.62)+7];
+  },(y,px)=>[hip,steps['leg'+(px<0?-1:1)].ids[0],.43*smooth((y-a[0])/(a.at(-2)-a[0]))],32,3,false);
  }
  if(cfg.hair||id==='rubra'||id==='verbena'||id==='nebula'){
   const hair=meshData(),bottom=cfg.hair||({rubra:112,verbena:147,nebula:162})[id];
@@ -212,7 +226,9 @@ export function makeModel(images,id){
    if(speech>.47){c.fillStyle='#ca6e75';c.beginPath();c.ellipse(0,mouth+w*speech*.25,w*.63,w*speech*.18,0,0,Math.PI*2);c.fill()}
   }
   c.restore();front.map.needsUpdate=true;
+  front.pixels=c.getImageData(0,0,front.cv.width,Math.ceil((finish+1)*r)).data;
+  portrait.update(Math.max(begin,(eye||mouth)-eyeW-5),mouth+11);
  }
- return {root,pivot,meshes,nodes,bones,base,hipY,joints,cfg,append,expression,profileWeight,materials,
-  dispose(){skeleton.dispose();meshes.forEach(m=>{m.geometry.dispose();m.material.dispose()});[front,side,rear].forEach(m=>m.map.dispose())}};
+ return {root,pivot,checks,meshes,nodes,bones,base,hipY,joints,cfg,append,expression,profileWeight,materials,
+  dispose(){skeleton.dispose();textures.forEach(t=>t.dispose());meshes.forEach(m=>{m.geometry.dispose();m.material.dispose()});[front,side,rear].forEach(m=>m.map.dispose())}};
 }

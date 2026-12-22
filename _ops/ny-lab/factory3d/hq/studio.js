@@ -38,7 +38,10 @@ export function createStudio(target,width=920){
   if(ink){cam.left=-view*.625;cam.right=view*.625;cam.top=view*.5;cam.bottom=-view*.5;cam.near=1;cam.far=7000}
   cam.updateProjectionMatrix();cam.updateMatrixWorld();
   fill.intensity=ink?2.67:1.69;key.intensity=ink?.84:2.25;rim.intensity=ink?.65:2.1;
-  const side=clamp((Math.abs(Math.sin(angle))-.75)/.23);model.profileWeight.value=side*side*(3-2*side);
+  // Resolve the near-profile from the actual side reference. Fade to the
+  // animated atlas for expressions and oblique views.
+  const flank=clamp((Math.abs(Math.sin(angle))-.91)/.075);
+  model.profileWeight.value=flank*flank*(3-2*flank)*(1-Math.max(state.blink,state.opening));
   renderer.render(scene,cam);lastCam=cam;
   const W=target.width,H=target.height;
   c.clearRect(0,0,W,H);layer.clearRect(0,0,width,width*.8);

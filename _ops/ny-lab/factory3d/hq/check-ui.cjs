@@ -1,12 +1,12 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const tmp=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'names16-'));console.log(tmp);
+const tmp=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'names17-'));console.log(tmp);
 try{
 const p=await browser.newPage({viewport:{width:1440,height:950}});
 const errors=[];p.on('pageerror',e=>{console.error(e);errors.push(e.message)});p.on('request',r=>{if(/^http/.test(r.url()))errors.push(r.url())});p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
 const shot=async n=>{await p.waitForTimeout(400);await p.screenshot({path:tmp+'/'+n+'.png'})};
-await p.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-HQ-v1.6.html');
+await p.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-HQ-v1.7.html');
 await p.waitForFunction(()=>document.querySelectorAll('.card img[src]').length===16);
 await p.locator('.card').nth(10).click();await shot('main');
 await p.click('#studio');await p.waitForSelector('#dual[open]',{timeout:4500}).catch(async e=>{console.log(await p.innerText('#notice'));throw e});
@@ -27,7 +27,7 @@ for(const id of ['glb','sheet8','shot']){
  const info=await reader.evaluate(async b64=>{
   const sceneData=await new GLTFLoader().parseAsync(Uint8Array.from(atob(b64),x=>x.charCodeAt(0)).buffer,'');
   const {scene,animations}=sceneData;
-  scene.traverse(n=>{if(n.isMesh&&!n.material.map)throw Error('Falta textura')});const mixer=new T.AnimationMixer(scene);mixer.clipAction(animations[0]).play();
+  scene.traverse(n=>{if(!n.isMesh)return;if(n.name.startsWith('Antena')){if(n.material.color.getHex()!==0xaa6a28)throw Error('Cor da antena incorreta')}else if(!n.material.map)throw Error('Falta textura em '+n.name)});const mixer=new T.AnimationMixer(scene);mixer.clipAction(animations[0]).play();
   function height(t){
    mixer.setTime(t);scene.updateMatrixWorld(true);
    const bbox=new T.Box3().setFromObject(scene,true);return bbox.max.y-bbox.min.y;

@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{
 const b=await chromium.launch({executablePath:process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
 const p=await b.newPage();p.on('pageerror',console.log);p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,650))})
-await p.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-HQ-v1.6.html');await p.waitForFunction(()=>[...document.querySelectorAll('.card img')].filter(i=>i.naturalWidth>0).length>=16);
+await p.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-HQ-v1.7.html');await p.waitForFunction(()=>[...document.querySelectorAll('.card img')].filter(i=>i.naturalWidth>0).length>=16);
 const data=[];
 for(let j=0;j<16;j++){
  await p.locator('.card').nth(j).click();
@@ -18,6 +18,10 @@ const fail=await p.evaluate(async(data)=>{
   const ims=await Promise.all(data[idx].map(async src=>{const im=new Image();im.src=src;await im.decode();return im}));
   const m=view.load(ims,id);
   if(idx===0){
+   m.checks[0].add('Projeção inválida');
+   const blocked=await validate(view,{},()=>{},{});
+   if(blocked.errors[0]!=='Projeção inválida'||blocked.count!==0)fail.push({id,issue:'aceitou projeção inválida'});
+   m.checks[0].clear();
    const weights=m.meshes[0].geometry.attributes.skinWeight;
    const old=weights.getX(0);weights.setX(0,NaN);
    const rejected=await validate(view,{},()=>{},{});

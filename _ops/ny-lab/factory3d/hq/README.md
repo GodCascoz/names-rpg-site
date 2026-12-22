@@ -1,14 +1,20 @@
-# Fábrica de Avatares HQ 01.6
+# Fábrica de Avatares HQ 01.7
 
 Edição local do N.A.M.E.S. para preparar a arte e testar o mesmo esqueleto em duas projeções. A edição 3D 01.3 permanece separada. Não há API de geração, conexão ao jogo, sincronização ou alteração de fichas.
 
 ## Montagem
 
-Na pasta factory3d, instale as dependências com npm ci. A partir de hq, execute node build.mjs. Abra dist/Fabrica-NAMES-HQ-v1.6.html em Chromium recente. O arquivo funciona offline. A compilação sem imagens permite importar pranchas com os parâmetros padrão. O perfil medido e o cenário dependem dos insumos privados.
+Na pasta factory3d, instale as dependências com npm ci. A partir de hq, execute node build.mjs. Abra dist/Fabrica-NAMES-HQ-v1.7.html em Chromium recente. O arquivo funciona offline. A compilação sem imagens permite importar pranchas com os parâmetros padrão. O perfil medido e o cenário dependem dos insumos privados.
 
 A montagem completa usa private/{axio,verbena,noctis,apostelwein,promethea,wanda,hartemys,supernova,nexus,nebula,bee,ravage,madona,humana,refrato,rubra,library}.webp. Mantenha os arquivos originais fora do Git. O HTML incorpora a arte e deve permanecer privado. Apenas os 16 personagens conhecidos são pré-revisados. Para outros desenhos, use Importar prancha. Não substitua os arquivos conhecidos por desenhos de outra composição.
 
-## Estúdio articulado 01.6
+## Revisão de renderização 01.7
+
+Para reproduzir os casos da revisão, abra **Testar 2,5D e 3D**, selecione **Respirar** e mantenha a câmera em 5°. Confira Refrato em **3D · L**, Madona Celestial em **2,5D HQ · SE** e Dr. Axio em S, SE e L. Alterne para andar e correr para observar braços, botas e sobreposições. Mantenha o HTML original para comparação.
+
+A superfície usa anéis curvos e texturas calculadas em repouso. O perfil lateral complementa a cabeça no estúdio. Os acessórios separados acompanham o osso da cabeça. Os ajustes de contorno dependem do molde. Uma prancha nova precisa ser comparada em ambos os lados. As verificações adicionais cobrem faixas conhecidas de sobreposição, sem reconhecer semanticamente todas as peças.
+
+## Estúdio articulado 01.7
 
 1. Abra **Testar 2,5D e 3D** com WebGL 2 habilitado. O modelo usa frente, perfil direito e costas. Os cartões exibem as vistas desenhadas da prancha. No estúdio há oito direções calculadas. Arraste para girar. Em 2,5D a câmera é ortográfica e o giro se alinha a 45°. Em 3D use a câmera de perspectiva com giro livre. O estúdio anterior permanece disponível para os seis personagens originais.
 2. A malha é uma estimativa por seções transversais, mapas de textura e pesos. Confirme o molde em novas importações. As pranchas não descrevem as superfícies ocultas. Confira rosto de perfil, junções, mãos, pés, assimetrias e objetos sobrepostos. Falar anima a boca frontal sem áudio. Rostos sem feições e olhos cobertos têm controles específicos.

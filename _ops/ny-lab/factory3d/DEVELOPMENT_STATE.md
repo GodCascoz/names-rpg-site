@@ -2,6 +2,15 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.7 · Renderização e silhuetas
+
+Base e retorno f9d688a098289e1d9668508db144f987e5ddbe0b. Abrir a edição 01.6 intacta para comparação ou reverter apenas o commit 01.7 na branch experimental. Próximas revisões limitadas à fidelidade visual e às correções de renderização até aprovação. Sem mudanças no banco, fichas, site principal ou Modo Jogador.
+
+- hq/contours.js, anatomy.js, surface.js e mesh.js. Volumes por seções curvas, projeção das três referências em textura circular, extremidades fechadas e componentes cranianos independentes. catalog.js, plumes.js e studio.js ajustam contornos, perfil, pétalas, asas e caudas. build.mjs, index.html e README.md identificam a edição.
+- Comparação em Chromium com WebGL por software. Refrato 3D leste e Madona Celestial 2,5D sudeste em repouso, caminhada e corrida. Dr. Axio com seis brânquias, proteção da faixa dos olhos e cauda sem cópia na calça. Evitar mistura do perfil da mão na parte superior da coxa.
+- check16.js e probe16.cjs. Regressão dos 16 visuais, 41 verificações por visual, oito rumos em cada projeção, três escalas e falhas induzidas. A proteção de projeção bloqueou inicialmente o Dr. Axio. Após o ajuste foram retestados os casos afetados. check-ui.cjs verificou 390 px, persistência, voo e exportações. GLB da Lady Bee validado sem erros ou avisos e reaberto com caminhada e materiais. Antenas com cor sólida.
+- Pendente revisão artística de dedos, cabelo, roupas e anatomia oculta em ângulos intermediários. O volume é estimado por molde, sem geração externa. O teste detecta sobreposições conhecidas de textura, sem avaliar toda a anatomia. Próxima tarefa recomendada com raciocínio extra alto.
+
 ## Revisão 01.6 · Projeções HQ e 3D no N.A.M.E.S.
 
 Base e retorno 71096a338b496e95eaea7bed38677e831a7b38c3. Escopo local da prova de conceito. Abra o HTML 01.5 intacto ou reverta o commit 01.6 na branch experimental. O novo perfil scale16 é um campo opcional do IndexedDB. Sem alterações em main, Supabase, Discord, Modo Jogador ou TIMELY. As pranchas e o HTML completo permanecem privados.
