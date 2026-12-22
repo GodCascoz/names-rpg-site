@@ -1,18 +1,19 @@
-import {hubUI} from '../v18/hub.h18.js?rev=84d0e7d';
+import {wardrobe} from '../v18/wardrobe.h18.js?rev=afaed6b';
+import {hubUI} from '../v18/hub.h18.js?rev=afaed6b';
 import {movable} from '../v6/drag.h18.js?rev=84d0e7d';
 import {controlSky} from '../v11/controls.h18.js?rev=84d0e7d';
-import {streetLife} from '../v12/residents.h18.js?rev=84d0e7d';
-import {director} from '../v13/director.h18.js?rev=84d0e7d';
+import {streetLife} from '../v12/residents.h18.js?rev=afaed6b';
+import {director} from '../v13/director.h18.js?rev=afaed6b';
 import {gameModes} from '../v15/modes.h18.js?rev=84d0e7d';
-import {characterPanel} from '../v16/panel.h18.js?rev=84d0e7d';
+import {characterPanel} from '../v16/panel.h18.js?rev=afaed6b';
 import {activity} from '../v15/activities.js';
-import {paintPerson} from '../v12/portraits.h18.js?rev=84d0e7d';
+import {paintPerson} from '../v12/portraits.h18.js?rev=afaed6b';
 import {castShadow,groundLight,lighting,weather} from '../v11/atmosphere.h18.js?rev=84d0e7d';
 import {street,lane,pavement} from '../v2/district.h18.js?rev=84d0e7d';
-import {social} from '../v5/social.h18.js?rev=84d0e7d';
+import {social} from '../v5/social.h18.js?rev=afaed6b';
 import {alignGardenPavement} from './garden.h18.js?rev=84d0e7d';
-import {loadModel,labels,directions} from './avatar.js?v=3.6';
-import {paint as sprite} from './paint.js?v=3.3';
+import {loadModel,labels,directions} from './avatar.h18.js?rev=afaed6b';
+import {paint as sprite} from './paint.h18.js?rev=afaed6b';
 import {AvatarWalker} from './heading.h18.js?rev=84d0e7d';
 import {MotionClock} from '../v2/movement.h18.js?rev=84d0e7d';
 import {room,names,areas,interior,prepare,release,passage} from '../v4/rooms.h18.js?rev=84d0e7d';
@@ -60,12 +61,12 @@ function stop(){
  keys.clear();hero.route=[];task=null;routeStart=null;routeTime='';
  hero.moving=false;clock.reset(performance.now());
 }
-async function switchModel(){
+async function switchModel(file){
  const key=menu.value;
  if(actor&&actor.pose!=='idle'){menu.value=selected;say('Fique em pé para trocar de avatar.');return}
  const option=menu.selectedOptions[0],name=option.textContent;
  const controls=document.querySelectorAll('#studio button');
- menu.disabled=true;option.textContent='Carregando…';
+ menu.disabled=true;if(!file)option.textContent='Carregando…';
  controls.forEach(b=>b.disabled=true);
  if(actor){
   stop();dismiss();say('Carregando '+name+'…',0);
@@ -73,19 +74,43 @@ async function switchModel(){
   preview.clearRect(0,0,432,328);
  }
  try{
-  const fresh=await loadModel(key);
-  stop();actor=fresh;selected=key;previous=performance.now();
+  const fresh=file?await (await import('../v6/figure.h18.js?rev=afaed6b')).tryOn(file):await loadModel(key);
+  if(file&&(characters.active||crossing||modes.paused||actor.pose!=='idle')){
+   fresh.release();throw Error('Volte ao ensaio e fique em pé.');
+  }
+  actor?.release?.();
+  if(file){
+   let local=menu.querySelector('[value="local"]');
+   if(!local){local=new Option('','local');local.disabled=true;menu.add(local)}
+   local.textContent='Local · '+fresh.model.name;
+  }else menu.querySelector('[value="local"]')?.remove();
+  stop();actor=fresh;selected=file?'local':key;menu.value=selected;previous=performance.now();
   syncPace();
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
   center();dismiss();
+  if(file)say('Ensaio local. Os demais jogadores veem Dr. Axio.');
  }catch(e){
   if(!actor)throw e;
-  menu.value=selected;say('Não foi possível carregar o avatar.');
+  menu.value=selected;say(file?'Confira as oito vistas, as medidas e o JSON da Fábrica.':'Não foi possível carregar o avatar.');
  }finally{
-  option.textContent=name;menu.disabled=!actor;
+  if(!file)option.textContent=name;
+  menu.disabled=!actor;
   controls.forEach(b=>b.disabled=!actor);
  }
 }
+const costumeFile=$('#costumeFile');
+$('#tryOn').onclick=()=>{
+ if(characters.active||crossing||modes.paused||actor?.pose!=='idle'){
+  say('Use o modelo de ensaio em pé e sem ficha ativa.');return;
+ }
+ costumeFile.click();
+};
+costumeFile.onchange=async()=>{
+ const [file]=costumeFile.files;costumeFile.value='';
+ if(!file||menu.disabled||characters.active||crossing||modes.paused)return;
+ await switchModel(file);
+ cv.focus({preventScroll:true});
+};
 menu.onchange=async()=>{if(characters.active){menu.value=selected;return}if(pending)say('');await switchModel();cv.focus({preventScroll:true})};
 for(const button of document.querySelectorAll('[data-act]'))button.onclick=()=>{
  if(!actor||crossing||modes.paused)return;
@@ -197,6 +222,8 @@ const modes=gameModes($,{
   cv.focus({preventScroll:true});
  }
 });
+const outfits=wardrobe(modes.request);
+chat.listenOutfits(outfits.sync);
 const characters=characterPanel($,{
  modes,say,location:()=>area.id,
  ready:()=>actor?.pose==='idle'&&!crossing&&!menu.disabled,
@@ -209,7 +236,9 @@ const characters=characterPanel($,{
   // Decode before binding. A failed download leaves the current avatar intact.
   const fresh=model===selected?actor:await loadModel(model).catch(()=>{throw Error('map')});
   if(crossing||modes.paused||actor.pose!=='idle')throw Error('blocked');
-  await authorize();
+  await authorize();outfits.clearSelf();
+  if(actor!==fresh)actor.release?.();
+  menu.querySelector('[value="local"]')?.remove();
   stop();actor=fresh;menu.value=selected=model;
   actor.aura=false;actor.action=null;actor.rehearsal=false;
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
@@ -223,6 +252,7 @@ const characters=characterPanel($,{
   stop();actor.command('cast');fx.spell();
  },
  released(){
+  outfits.clearSelf();
   stop();actor.aura=false;actor.action=null;actor.threat=0;
   $('[data-act="aura"]').setAttribute('aria-pressed','false');
   if(['hover','takeoff','land'].includes(actor.pose)){
@@ -238,7 +268,7 @@ function locate(id){
  const [u,v]=screen(body.pos),scale=camera.z;
  const [x,bottom]=view([u,v-person.z*ppm*C-fx.lift()]);
  const lying=['lie','lie_idle','get_up'].includes(person.pose);
- const h=person.model.meters*ppm*C*scale;
+ const h=(outfits.peek(id)?.height??person.model.meters)*ppm*C*scale;
  return {x,y:bottom-h*(lying?.4:person.pose.startsWith('sit')?.72:1),bottom,w:Math.max(15,h*(lying?.66:.31)),body};
 }
 let lastPick;
@@ -564,17 +594,20 @@ masks.push({x:414,y:494,w:33,points:[[385,493],[401,462],[403,361],[396,317],[43
  ...[[815,702],[1000,727]].map(([x,y])=>({x,y,w:26,points:[[-12,0],[-10,-13],[-23,-50],[0,-64],[22,-50],[10,-13],[13,0]].map(([a,b])=>[a+x,b+y])})));
 function drawHero(t,person=actor,body=hero,local=true){
  const [x,y]=screen(body.pos),xyz=world(body.pos,height(body.pos)+person.z);
- const [u,v]=project(xyz),size=person.model.meters*ppm*C;
+ const look=local?(characters.active?outfits.visible(0):null):outfits.visible(body.seat);
+ person.visualMeters=look?.height;
+ const meters=person.visualMeters??person.model.meters;
+ const [u,v]=project(xyz),size=meters*ppm*C;
  castShadow(ctx,light,x,y,size,person.z);
  ctx.fillStyle=person.z?'#1d0c1b66':'#1d0c1baa';ctx.beginPath();
  ctx.ellipse(x,y,size*.28,size*.105,-.08,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#ffdc8b';ctx.lineWidth=1.5/camera.z;ctx.stroke();
- sprite(ctx,person,body.direction,u,v-fx.lift(),size,t);
+ sprite(ctx,person,body.direction,u,v-fx.lift(),size,t,look?.skin);
  if(local&&!studio.hidden&&!menu.disabled){
   preview.clearRect(0,0,432,328);
   const lying=['lie','lie_idle','get_up'].includes(person.pose);
-  sprite(preview,actor,body.direction,216,lying?211:266,lying?181:199,t);
-  const text=(person.rehearsal&&person.state==='walk'?'Ensaio':person.action?(person.state==='idle'?'':labels[person.state]+' + ')+labels[person.action]:labels[person.state])+' · '+directions[body.direction]+' · '+person.model.meters.toFixed(2).replace('.',',')+' m';
+  sprite(preview,actor,body.direction,216,lying?211:266,lying?181:199,t,look?.skin);
+  const text=(person.rehearsal&&person.state==='walk'?'Ensaio':person.action?(person.state==='idle'?'':labels[person.state]+' + ')+labels[person.action]:labels[person.state])+' · '+directions[body.direction]+' · '+meters.toFixed(2).replace('.',',')+' m';
   if(state.textContent!==text)state.textContent=text;
   const label=person.pose==='hover'||person.pose==='takeoff'?'Pousar':'Decolar';
   if(flight.textContent!==label)flight.textContent=label;
@@ -623,7 +656,7 @@ function sortVisible(){
  const z=camera.z,x=innerWidth/(2*z)+Math.abs(shakeX)/z,y=innerHeight/(2*z)+Math.abs(shakeY)/z;
  visibleActors.length=0;
  for(const body of others){
-  const span=body.actor.model.meters*ppm*C*2;
+  const span=(outfits.peek(body.seat)?.height??body.actor.model.meters)*ppm*C*2;
   if(Math.abs(body.pos[0]-camera.x)>x+span)continue;
   const dy=body.pos[1]-camera.y;
   // Conservative allowance for staircase height, flight, effects and shadows.

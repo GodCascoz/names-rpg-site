@@ -1,3 +1,4 @@
+import {models} from './catalog.h18.js?rev=afaed6b';
 import {modeStyles,modeMarkup} from '../v15/view.js';
 import {styles,markup} from '../v13/view.h18.js?rev=84d0e7d';
 import {characterMarkup,characterStyles} from '../v16/view.h18.js?rev=84d0e7d';
@@ -8,7 +9,7 @@ export function surface(){
  frame.referrerPolicy='no-referrer';
  frame.title='Nova York · Homologação 18';
  frame.style.cssText='display:block;width:100%;height:min(86dvh,calc(94dvh - 70px));border:0';
- const src=new URL('./game.h18.js?rev=84d0e7d',import.meta.url);
+ const src=new URL('./game.h18.js?rev=afaed6b',import.meta.url);
  frame.srcdoc=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${src.origin}; img-src ${src.origin}; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -161,12 +162,14 @@ export function surface(){
  </dialog>
  <section id="avatars" aria-label="Avatar Engine">
  <button id="persona" aria-haspopup="dialog" aria-controls="dossier" disabled>Ficha e poderes</button>
- <select id="model" aria-label="Modelo de ensaio" disabled><option value="axoloteu">Axoloteu</option><option value="axio">Dr. Axio</option><option value="morrigan">Morrigan</option></select>
+ <select id="model" aria-label="Modelo de ensaio" disabled>${Object.values(models).map(m=>'<option value="'+m.key+'">'+m.name+'</option>').join('')}</select>
  <button id="toggle" aria-expanded="false" aria-controls="studio">Ações ＋</button>
  <div id="studio" hidden>
  <canvas id="preview" width="432" height="328" aria-label="Detalhe da animação"></canvas>
  <div class="turn"><button id="prev" aria-label="Direção anterior">‹</button><output id="state"></output><button id="next" aria-label="Próxima direção">›</button></div>
  <div>
+ <button id="tryOn" style="grid-column:1/-1" title="Só você vê o visual. Os demais veem Dr. Axio.">Testar JSON da Fábrica</button>
+ <input type="file" accept=".json,application/json" hidden id="costumeFile">
  <button data-act="rehearse" aria-pressed="false" style="grid-column:1/-1">Passo de ensaio</button>
  <button data-act="run" aria-pressed="false">Correr</button><button data-act="flight">Decolar</button>
  <button data-act="sit">Sentar</button><button data-act="lie">Deitar</button>

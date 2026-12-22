@@ -1,5 +1,5 @@
 import {createRecordsClient,isDiscord} from '../../supabase-client-CC04ShdM.js';
-import {attach} from './entry.h18.js?rev=84d0e7d';
+import {attach} from './entry.h18.js?rev=afaed6b';
 
 const login = document.querySelector('#login');
 const status = document.querySelector('#status');

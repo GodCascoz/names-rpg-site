@@ -1,9 +1,12 @@
-import {Crowd,transmitter} from './peers.h18.js?rev=84d0e7d';
-import {unpack} from '../v17/stream.h18.js?rev=84d0e7d';
-import {models} from '../v3/avatar.js?v=3.6';
+import {canonical} from '../v3/catalog.h18.js?rev=afaed6b';
+import {Crowd,transmitter} from './peers.h18.js?rev=afaed6b';
+import {unpack} from '../v17/stream.h18.js?rev=afaed6b';
+import {models} from '../v3/avatar.h18.js?rev=afaed6b';
 const modes={fala:'Fala',pensamento:'Pensamento',acao:'Ação',off:'Off'};
 const portraits=new Map();
 export function portrait(key,cv,full=false){
+ key=canonical(key);
+ if(typeof key!=='string'||!Object.hasOwn(models,key))return;
  if(!portraits.has(key))portraits.set(key,(async()=>{
   const {default:a}=await import('../v3/'+key+'.js');
   const [sheet,x,y,w,h]=a.clips.idle[1][0][0];
@@ -48,7 +51,7 @@ function line(m,moderate){
 export function social($,getActor,stopKeys,deferEntry=false){
  const form=$('#talk'),input=$('#words'),drawer=$('#conversation'),log=$('#lines'),status=$('#connection');
  const stage=$('#balloons'),crowd=new Crowd(),history=new Map(),tombstones=new Set();
- let scope='free',moderate=false,onScene,onHub;
+ let scope='free',moderate=false,onScene,onHub,onOutfits;
  const freeLog=new Map();
  let hub;
  let port,area=deferEntry?null:0,peers=[],online=false,style=0,more=false,force=false;
@@ -60,7 +63,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  function state(text){
   status.textContent=text;online=text.startsWith('Online');$('#submitChat').disabled=!online;
   if(!online){
-   onScene?.(null);hub=null;onHub?.(null);
+   onScene?.(null);hub=null;onOutfits?.(null);onHub?.(null);
    // Do not keep a prior room's messages on screen after a lost grant.
    peers=[];crowd.retain([]);clearBalloons();pool.length=0;
    recent();history.clear();tombstones.clear();more=false;
@@ -109,6 +112,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
    if(i!==-1){const [el]=visible.splice(i,1);el.remove();pool.push(el)}
    return;
   }
+  if(m&&canonical(m.avatar)!==m.avatar)m={...m,avatar:canonical(m.avatar)};
   if(!Number.isSafeInteger(m?.id)||tombstones.has(m.id)||history.has(m.id)||
     !Object.hasOwn(models,m.avatar)||!Object.hasOwn(modes,m.mode)||typeof m.body!=='string'||[...m.body].length>200)return;
   history.set(m.id,m);
@@ -129,7 +133,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  }
  function batch(d){
   latency=d.rtt;
-  if(d.hub){hub=d.hub;onHub?.(hub,scope)}
+  if(d.hub){hub=d.hub;onOutfits?.(hub);onHub?.(hub,scope)}
   if(d.scene||d.sceneAck)onScene?.(d.scene,d.sceneAck,d.rtt);
   if(d.first){
    recent();history.clear();clearBalloons();tombstones.clear();
@@ -221,6 +225,7 @@ export function social($,getActor,stopKeys,deferEntry=false){
  },160);
  return {room,crowd,active:()=>crowd.active,
   listenHub(fn){onHub=fn},
+  listenOutfits(fn){onOutfits=fn},
   anchor(locate){
    const boxes=[];
    for(let i=visible.length-1;i>=0;i--){

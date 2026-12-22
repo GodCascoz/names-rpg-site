@@ -1,6 +1,6 @@
 import {movable} from '../v6/drag.h18.js?rev=84d0e7d';
 import {memories} from '../v18/memories.h18.js?rev=84d0e7d';
-import {connect} from '../v5/link.h18.js?rev=84d0e7d';
+import {connect} from '../v5/link.h18.js?rev=afaed6b';
 // Integração unilateral. Somente o site tem acesso ao cliente autenticado.
 const ID = 'names-ny-lab-v3';
 let current;
@@ -111,7 +111,8 @@ function open(trigger, client, uid, mode) {
     if (ticket !== sequence) return;
     if (!data || (mode && data.access!=='admin')) return denied();
     try {
-      const ui=mode?await import('../v6/studio.js?v=12.0'):await import('./surface.h18.js?rev=84d0e7d');
+      const [ui,pub]=await Promise.all(mode?
+        [import('../v6/studio.h18.js?rev=afaed6b'),import('../v6/publish.h18.js?rev=afaed6b')]:[import('./surface.h18.js?rev=afaed6b')]);
       if (ticket !== sequence) return;
       const remaining = data.ttl*1000 - (performance.now()-start);
       if (remaining <= 0 || !trigger.isConnected) return denied();
@@ -124,7 +125,7 @@ function open(trigger, client, uid, mode) {
         if(mode){
           const host=document.createElement('div');
           content.replaceChildren(host);
-          disconnect=ui.mount(host,mode,uid);
+          disconnect=ui.mount(host,mode,uid,pub.publisher(client,uid));
         }else{
           const frame=ui.surface();
           disconnect=connect(frame,client,data.access,uid);

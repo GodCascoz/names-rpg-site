@@ -1,3 +1,4 @@
+import {bases,reference} from '../v3/catalog.h18.js?rev=afaed6b';
 // Loaded by the authenticated parent only, on the first sheet inspection.
 import {impactosAvatar, pontuarEscala, d as originPowers, baseDaEscala,
  gridEfeitos, calcularEscala, formaPrincipalGrid} from '../../cartas-ias-134a.h18.js?rev=84d0e7d';
@@ -6,13 +7,12 @@ const clean=(s,n=100)=>String(s??'').trim().slice(0,n);
 const norm=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const scale=n=>Number.isInteger(n)&&n>=0&&n<=10?n:0;
 const kinds={poder:'Poder',habilidade:'Habilidade',item:'Parafernália'};
-const skins=['axoloteu','axio','morrigan'];
 function appearance(f){
  const names=[norm(f.nome),norm(f.titulo)];
  if(names.includes('axoloteu')||names.includes('doutoraxio')||names.includes('draxio'))
-  return {models:['axio','axoloteu'],temporary:false};
+  return {models:[reference],temporary:false};
  if(names.includes('morrigan'))return {models:['morrigan'],temporary:false};
- return {models:skins,temporary:true};
+ return {models:bases,temporary:true};
 }
 
 // Show one conditional scenario at a time. Conditional boosts never stack

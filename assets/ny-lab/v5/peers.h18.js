@@ -1,4 +1,5 @@
-import {Avatar,loadModel,models,labels} from '../v3/avatar.js?v=3.6';
+import {canonical} from '../v3/catalog.h18.js?rev=afaed6b';
+import {Avatar,loadModel,models,labels} from '../v3/avatar.h18.js?rev=afaed6b';
 import {clear,dist,allowed} from '../v2/district.h18.js?rev=84d0e7d';
 
 // Inbound motion is cosmetic only. Never apply it to the local player.
@@ -54,6 +55,7 @@ export class Crowd{
   }
  }
  receive(id,packet,now,local){
+  if(packet&&canonical(packet.avatar)!==packet.avatar)packet={...packet,avatar:canonical(packet.avatar)};
   let p=this.people.get(id);
   if(!receives(packet,p,now))return p&&packet.seq>p.packet.seq&&now-p.atMs<1600?false:undefined;
   if(p&&p.packet.avatar===packet.avatar&&p.packet.speed===0&&packet.speed===0&&
@@ -75,7 +77,7 @@ export class Crowd{
   p.length=packet.to?dist(packet.to,packet.at):0;
  }
  spawn(p,src){
-  const a=p.actor=new Avatar(src.atlas,src.model,!!src.strideFrames);
+  const a=p.actor=new Avatar(src.atlas,models[src.model.key],!!src.strideFrames);
   a.images=src.images;
  }
  update(now,dt){

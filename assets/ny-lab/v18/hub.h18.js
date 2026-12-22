@@ -1,5 +1,5 @@
-import {portrait} from '../v5/social.h18.js?rev=84d0e7d';
-import {models} from '../v3/avatar.js?v=3.6';
+import {portrait} from '../v5/social.h18.js?rev=afaed6b';
+import {models} from '../v3/avatar.h18.js?rev=afaed6b';
 import {movable} from '../v6/drag.h18.js?rev=84d0e7d';
 
 function el(parent,tag,text,css){

@@ -1,7 +1,7 @@
-import {supportFor} from '../v3/support.js?v=3.3';
+import {supportFor} from '../v3/support.h18.js?rev=afaed6b';
 import {AvatarWalker} from '../v3/heading.h18.js?rev=84d0e7d';
 import {cells,clear,height,ppm,S,screen} from '../v2/district.h18.js?rev=84d0e7d';
-import {people,loadPeople,paintPerson} from './portraits.h18.js?rev=84d0e7d';
+import {people,loadPeople,paintPerson} from './portraits.h18.js?rev=afaed6b';
 
 const cycle=supportFor('axio',true).cycle;
 const gap=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])/S)/ppm;

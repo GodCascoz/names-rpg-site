@@ -1,4 +1,4 @@
-import {pose} from '../v3/gait.js';
+import {pose} from '../v3/gait.h18.js?rev=afaed6b';
 // The sheets use four columns, then front, back and right-facing rows.
 // Each view has its own crown, sole and centre. The profile faces left by reflection.
 export const people=[

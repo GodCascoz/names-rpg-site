@@ -51,7 +51,7 @@ export function roster(client,uid,notify){
    persona('check',{sheet}),
    call('catalogo_fichas',{ficha_id:sheet}),
    call('nivel_jogador',{p_ficha:sheet}).catch(()=>null),
-   import('./profile.h18.js?rev=84d0e7d')
+   import('./profile.h18.js?rev=afaed6b')
   ]);
   const f=rows?.find(row=>row.ficha?.id===sheet&&row.ficha.owner_id===uid)?.ficha;
   if(!f||guard.error||!guard.revision)throw Error('stale');

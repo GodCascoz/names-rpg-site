@@ -1,4 +1,4 @@
-import {people,paintPerson} from '../v12/portraits.h18.js?rev=84d0e7d';
+import {people,paintPerson} from '../v12/portraits.h18.js?rev=afaed6b';
 import {screen,pick} from '../v2/district.h18.js?rev=84d0e7d';
 import {disasters,sites,calamity} from './calamity.h18.js?rev=84d0e7d';
 import {effectsAudio} from './rumble.h18.js?rev=84d0e7d';

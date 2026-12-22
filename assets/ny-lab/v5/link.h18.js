@@ -1,7 +1,7 @@
 // Lives in the authenticated parent. Only this broker has the Discord session.
 // The room RPC binds motion to the signed-in account and its current ticket.
-import {stream} from '../v17/stream.h18.js?rev=84d0e7d';
-import {roster} from '../v16/roster.h18.js?rev=84d0e7d';
+import {stream} from '../v17/stream.h18.js?rev=afaed6b';
+import {roster} from '../v16/roster.h18.js?rev=afaed6b';
 export function connect(frame,client,role,uid){
  const {port1:port,port2}=new MessageChannel();
  const ticket=crypto.randomUUID();
@@ -26,7 +26,15 @@ export function connect(frame,client,role,uid){
   if(closed||!Number.isSafeInteger(m?.seq))return;
   let result;
   try{
-   if(m.op==='hub'){
+   if(m.op==='outfit'){
+    const s=current,{seat,version}=m.item||{};
+    if(!s||!valid(s)||!s.ready||!Number.isSafeInteger(seat)||!version||
+       !s.roster?.some(p=>p.seat===seat&&p.outfit===version))throw Error('offline');
+    const {data,error}=await client.rpc('ny_lab_avatar18',{
+     op:'read',ticket,place:s.scope+':'+s.area,item:{seat,version}
+    }).abortSignal(AbortSignal.timeout(8500));
+    result=valid(s)&&!error?data:{error:'denied'};
+   }else if(m.op==='hub'){
     const s=current,{op,...item}=m.item||{};
     if(!valid(s)||!s.ready||!['friend','accept','decline','dm','messages','profile','whisper','duet','joinFx','rejectFx','memory','inventory','offer','exchange','cancel','card'].includes(op))throw Error('offline');
     const {data,error}=await client.rpc('ny_lab_hub18',{op,item,ticket,place:s.scope+':'+s.area}).abortSignal(AbortSignal.timeout(8000));
@@ -85,6 +93,7 @@ export function connect(frame,client,role,uid){
    deliver(batch){
     if(!valid(s))return;
     s.ready=true;backoff=900;
+    if(batch.hub)s.roster=batch.hub.roster;
     emit('batch',batch);
    },
    fail:err=>failed(s,err)

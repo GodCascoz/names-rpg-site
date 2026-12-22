@@ -1,0 +1,81 @@
+import {reference} from './catalog.h18.js?rev=afaed6b';
+import {match,rigSupport} from './gait.h18.js?rev=afaed6b';
+import {C,S} from '../v2/district.h18.js?rev=84d0e7d';
+
+// Sole centres in a 150-unit upright reference, sampled from the original walk.
+// Each contact lasts four frames. For covered boots the anchor is estimated
+// from the opposite leg, never from the bottom of a cape or tail.
+const profiles={
+ axio:{step:8.25,seat:.18,back:.09,swap:false,tracks:[
+  [14,9,14,5,14,1,14,-3, -14,9,-14,5,-14,1,-14,-3],
+  [-23,1,-18,-2,-13,-5,-7,-8, 0,11,6,8,12,5,17,2],
+  [-21,-6,-14,-6,-6,-6,3,-6, -20,6,-13,6,-5,6,4,6],
+  [-4,-9,2,-6,7,-3,12,0, -17,-1,-11,2,-6,5,0,8],
+  [-11,-9,-11,-5,-11,-1,-11,3, 11,-9,11,-5,11,-1,11,3]
+ ]},
+ morrigan:{step:11.75,seat:.265,back:.14,swap:true,tracks:[
+  [14,17,14,11,14,5,14,-1, -14,17,-14,11,-14,5,-14,-1],
+  [-9,17,-1,12,7,8,15,3, -30,6,-22,1,-14,-3,-6,-8],
+  [-27,8,-16,8,-4,8,9,8, -27,-7,-16,-7,-4,-7,9,-7],
+  [-28,-5,-20,0,-12,4,-4,9, -4,-15,4,-10,12,-5,20,0],
+  [-14,-16,-14,-10,-14,-4,-14,2, 14,-16,14,-10,14,-4,14,2]
+ ]}
+};
+// Fit one ground point per stance, centred around the original sprite pivot.
+// Only contact coordinates are reflected. The eight directional images stay intact.
+const cache=new Map();
+export function supportFor(key,rigged=false){
+ if(!Object.hasOwn(profiles,key))key=reference;
+ const id=key+':'+rigged;
+ if(!cache.has(id))cache.set(id,calibrate(key,rigged));
+ return cache.get(id);
+}
+function calibrate(key,rigged){
+ if(rigged){
+  const {step,contacts}=rigSupport();
+  const {seat,back}=profiles[key];
+  return {seat,back,contacts,step,cycle:8*C*step/150,rigged:true};
+ }
+ const {step,seat,back,swap,tracks}=profiles[key];
+ const contacts=Array.from({length:8},(_,d)=>{
+  const a=d*Math.PI/4,mirror=d>4,points=tracks[mirror?8-d:d];
+  const dx=-Math.sin(a)*step,dy=Math.cos(a)*step*S;
+  return Array.from({length:8},(_,i)=>{
+   const n=2*(mirror&&swap?(i+4)%8:i),start=n-n%8;
+   const centre=j=>(points[j]+points[j+2]+points[j+4]+points[j+6])/4;
+   const sign=mirror?-1:1;
+   return {x:sign*points[n],y:points[n+1],mx:sign*centre(start),my:centre(start+1),dx,dy};
+  });
+ });
+ return {seat,back,contacts,step,cycle:8*C*step/150};
+}
+export function foot(actor,d){
+ const u=actor.phase*8;
+ const seq=actor.support.contacts[d];
+ if(!actor.rehearsal&&actor.model.key==='morrigan'){
+  const {frame,drop}=match[Math.floor(u%4*32)];
+  const base=u>=4?4:0;
+  const planted=seq[base+Math.min(3,frame)];
+  // In double support keep measuring the trailing boot, not the new heel.
+  const extra=frame===4?1:0;
+  const x=planted.x-extra*planted.dx,y=planted.y-extra*planted.dy;
+  const follow=.022*Math.sin(Math.PI*(u%4)/2),angle=d*Math.PI/4;
+  return {x:x/150,y:y/150,shiftX:-Math.sin(angle)*follow,
+   shiftY:Math.cos(angle)*S*follow+drop};
+ }
+ const p=seq[Math.floor(u)];
+ // Cancel subframe drift only at the calibrated pace. Never shift collisions.
+ const t=2-u%4;
+ const dx=actor.strideX??p.dx,dy=actor.strideY??p.dy;
+ return {x:p.x/150,y:p.y/150,
+  shiftX:actor.rehearsal?(p.mx+t*dx-p.x)/150:0,
+  shiftY:actor.rehearsal?(p.my+t*dy-p.y)/150:0};
+}
+export function seatPose(actor,d){
+ const {pose,time,support}=actor;
+ if(!['sit','stand_up','sit_idle'].includes(pose))return null;
+ const a=d*Math.PI/4,back=support.back;
+ const [fps,frames]=actor.atlas.clips[pose];
+ const phase=pose==='sit_idle'?1:pose==='sit'?time*fps/2:(frames[d].length-time*fps)/2;
+ return {x:Math.sin(a)*back,y:-Math.cos(a)*back*S,height:support.seat,alpha:Math.min(1,Math.max(0,phase))};
+}
