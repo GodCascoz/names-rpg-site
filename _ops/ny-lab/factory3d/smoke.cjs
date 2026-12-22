@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  const errors=[];page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Rede externa')});page.on('pageerror',e=>{errors.push(String(e));console.error(e)});
  page.on('console',m=>{if(['warning','error'].includes(m.type))console.log(m.text().slice(0,200))});
  const click=s=>page.click('#'+s),snap=async n=>page.screenshot({path:'dist/'+n+'.png'}),count=()=>page.locator('#bones').innerText();
- await page.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-3D.html');await page.waitForSelector('#export:enabled');
+ await page.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-3D.html');await page.waitForSelector('#export:enabled');if(await page.isVisible('#actors'))await click('axio');
  await click('play');await snap('studio');
  const download=async(partial=false)=>{
  const [d]=await Promise.all([page.waitForEvent('download'),click('export')]);let path='dist/'+(partial?'isolation.glb':d.suggestedFilename());await d.saveAs(path);
@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await click('revert');assert.deepEqual(await getPieces(),[0,0,0,0]);
  await click('undo');assert.deepEqual(await getPieces(),[2,3,0,1]);
  results.push(await download());verify('dist/Dr-Axio.glb','dist/Dr-Axio-Visual.glb');
- await page.reload();await page.waitForSelector('#export:enabled');await click('play');
+ await page.reload();await page.waitForSelector('#export:enabled');if(await page.isVisible('#actors'))await click('axio');await click('play');
  const setValue=(id,n)=>page.locator('#'+id).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('change'))},n);
  await setValue('depth',140);await setValue('scale',155);
  await page.locator('#joint').evaluate(el=>{el.value=-85;el.dispatchEvent(new Event('input'))});

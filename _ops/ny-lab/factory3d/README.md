@@ -2,6 +2,24 @@
 
 Experimento local da Fase 2. O jogo permanece na engine atual. Nenhuma chave, conexão com o site, gravação em ficha ou geração paga.
 
+## Edição 01.3 · Wanda e Dr. Axio
+
+Para reproduzir a edição com os dois pilotos, forneça em ordem os três WebP autorizados e preservados localmente. A verificação de integridade em build.mjs impede o uso involuntário de uma prancha diferente nas coordenadas calibradas. A edição sem imagens e a edição só com o Dr. Axio seguem disponíveis.
+
+```sh
+npm run build -- /caminho/Oficina/original.webp /caminho/wanda.webp /caminho/library.webp
+WANDA_SHEET=/caminho/wanda.webp node test-wanda.cjs
+blender -b --factory-startup --python-exit-code 1 -P check_wanda.py
+```
+
+A prancha da Feiticeira Escarlate como Feiticeira Suprema traz o crédito de design de Russell Dauterman. A arte, a biblioteca e as entregas que as incorporam ficam fora do repositório. A textura do GLB de Wanda inclui a prancha de origem. Conferir autorização antes de distribuir.
+
+1. Abra o HTML local. Alterne entre Wanda e Dr. Axio. A Biblioteca a 35° serve para comparar escala, traço e iluminação. O contorno HQ é desenhado no estúdio. A imagem do cenário e o contorno não são exportados.
+2. Em Vestir por imagem, carregue uma prancha ou use a fornecida. Escolha uma peça e arraste um retângulo sobre o tecido. Ajuste os campos de recorte para excluir pele, fundo e peças vizinhas. Use Aplicar à peça. As medidas do recorte se referem à imagem decodificada. A transferência envolve as superfícies já calibradas e repete a frente nas costas das peças ajustadas. O manto usa o próprio desdobramento. Retirar estampa recupera a textura anterior.
+3. Salvar local conserva o último estudo, incluindo recortes, visibilidade, medidas e parâmetros de movimento. Trocar de personagem ou de traje sem salvar pode descartar ajustes. O armário de combinações de cores do Dr. Axio continua independente dos recortes de imagem. O GLB incorpora o resultado das peças visíveis.
+4. Em Wanda, use Ensaio e ajuste Vento. Cabelo e Manto ativam ou desativam a resposta secundária. A ligação ao corpo permanece ativa. Os limites do ensaio são definidos por ancoragens e amplitudes calibradas. O exportador grava um ciclo de seis segundos amostrado a 20 Hz. O GLB pode ser reproduzido sem a Fábrica. Novos clipes de movimento requerem nova simulação e verificação de colisões.
+5. O botão de comparação mostra a referência. As vistas laterais e traseiras parcialmente ocultas na prancha exigiram interpretação artística. A altura de 1,75 m até a tiara é um parâmetro de apresentação editável, sem vínculo com a ficha.
+
 ## Reproduzir
 
 Dentro desta pasta, com Node 22 ou 24, npm e navegador WebGL 2, execute os comandos abaixo.

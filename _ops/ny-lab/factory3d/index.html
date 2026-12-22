@@ -6,7 +6,21 @@
 <button id="save" title="Guardar o estudo neste navegador">Salvar local</button>
 <button class="gold" id="export">↓ &nbsp; Exportar GLB</button></header>
 <main>
-<aside class="left"><nav id="sections" hidden aria-label="Ferramentas do personagem"><button id="looksTab" aria-pressed="true">Visuais</button><button id="refsTab" aria-pressed="false">Referências</button></nav>
+<aside class="left">
+<div id="actors" hidden><button id="wanda">Wanda</button><button id="axio">Dr. Axio</button></div>
+<div id="location" hidden><button id="studio" aria-pressed="true">Estúdio</button><button id="library" aria-pressed="false">Biblioteca · 35°</button></div>
+<div id="imageClothes" hidden></div>
+<section id="simulation" hidden>
+<div class="eyebrow"><b>01</b> ATELIÊ</div><h2>Feiticeira Escarlate</h2>
+<div id="portraits"></div>
+<p class="note">Traje e rosto extraídos da prancha. Selecione uma vista para comparar.</p>
+<div class="eyebrow">MOVIMENTO SECUNDÁRIO</div>
+<div class="row" id="responses"><label><input type="checkbox" id="locks" checked> Cabelo</label><label><input type="checkbox" id="train" checked> Manto</label></div>
+<label class="row" for="wind">Vento <output id="breeze">55%</output></label>
+<input id="wind" type="range" min="0" max="100" value="55">
+<p class="note">Use Ensaio para reproduzir o movimento. O GLB guarda o ciclo de 6 s com os ajustes escolhidos.</p>
+</section>
+<nav id="sections" hidden aria-label="Ferramentas do personagem"><button id="looksTab" aria-pressed="true">Visuais</button><button id="refsTab" aria-pressed="false">Referências</button></nav>
 <section hidden id="looks">
 <div class="eyebrow"><b>01</b> VAN DYNE’S</div>
 <h2>Guarda-roupa</h2>
@@ -41,7 +55,7 @@
 <p class="note">Salvar substitui o último estudo neste navegador. O GLB contém a textura completa. A ficha e a sala permanecem intactas.</p>
 </aside>
 <section id="stage" aria-label="Estúdio 3D">
-<div class="grid"></div>
+<div class="grid"></div><div id="room" hidden></div>
 <div class="corner"><div id="mode">PILOTO &nbsp; / &nbsp; 001</div><h2 id="title">Dr. Axio</h2><div id="lookBadge" hidden></div></div>
 <div class="tools"><button id="compare" aria-pressed="false">Comparar</button><button id="wire" aria-pressed="false">Malha</button></div>
 <div id="view"></div><div id="original" hidden><img alt="Referência frontal original"><span>ORIGINAL</span></div>
@@ -63,5 +77,5 @@
 <div class="stack"><button id="undo">↶ &nbsp; Desfazer ajuste</button><button id="restore">Restaurar modelo</button></div>
 <p id="explain" class="note"></p></aside>
 </main>
-<footer><span class="led"></span><span id="state">Preparando o estúdio…</span><span class="grow"></span><span id="az"></span><span id="rev">N.A.M.E.S. &nbsp; / &nbsp; 01.2</span></footer>
+<footer><span class="led"></span><span id="state">Preparando o estúdio…</span><span class="grow"></span><span id="az"></span><span id="rev">N.A.M.E.S. &nbsp; / &nbsp; 01.3</span></footer>
 <script>/*JS*/</script></body></html>

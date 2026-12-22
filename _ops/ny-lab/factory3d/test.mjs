@@ -36,3 +36,20 @@ test('Costuras das mangas usam o limite da projeção lateral',()=>{
  assert.equal(p[0],5/1024);assert.equal(q[0],507/1024);
  assert.equal(p[1],q[1]);
 });
+
+import {simulate} from './secondary.js';
+test('Wanda • molas independentes, limites e fechamento de ciclo',()=>{
+ const live=simulate({wind:100}),hairOff=simulate({wind:100,hair:false}),trainOff=simulate({wind:100,cloth:false});
+ assert.equal(live.length,121);assert.deepEqual(live[0],live.at(-1));
+ for(const [i,pose] of live.entries()){
+  for(const k of Object.keys(pose)){
+   assert.ok(pose[k].every(Number.isFinite));
+   if(!k.startsWith('Cacho'))assert.deepEqual(pose[k],hairOff[i][k]);
+   if(!k.startsWith('Manto'))assert.deepEqual(pose[k],trainOff[i][k]);
+  }
+  assert.ok(Math.abs(pose.Cacho_2[2])<=.18);
+  assert.ok(Math.abs(pose.Manto_3[2])<=.105);
+ }
+ assert.ok(live.some(p=>Math.abs(p.Cacho_2[2])>.01));
+ assert.ok(live.some(p=>Math.abs(p.Manto_3[2])>.01));
+});

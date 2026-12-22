@@ -2,6 +2,16 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.3 · Prancha de Wanda e prova de movimento
+
+Base 18f3b61. O HTML anexado corresponde ao 01.2. A alteração segue isolada no N.A.M.E.S. Sem publicação do site, migração, chamadas pagas ou alteração do jogo original. O repositório contém código e documentação. Os insumos e os artefatos derivados permanecem privados.
+
+- wanda.js calibra as vistas da prancha, articulações, pele, traje, tiara, amuleto, luvas, botas, mechas e manto. O traje ajustado acompanha os pesos do corpo. secondary.js integra três segmentos de cabelo e quatro de manto com molas e amortecimentos distintos. A simulação é pré-calculada para o ensaio, com valores ajustáveis no estúdio. Não há colisão universal em tempo real.
+- transfer.js, axio.js e app.js permitem recorte assistido e transferência de aparência, inclusive no Dr. Axio. As imagens novas não geram automaticamente geometria solta ou segmentação. O usuário escolhe o recorte e a peça de destino. index.html e ui.css adicionam controles de personagem, movimento e prévia da biblioteca com câmera a 35°. build.mjs aceita as imagens privadas por parâmetro. Instruções no README.
+- No ciclo inicial surgiram interseções entre mechas e ombros, manto e coxas. Reposicionei as ancoragens e as curvas de repouso e ajustei a compensação do giro da cabeça. Validação final em check_wanda.py no Blender 4.3.2, 145 quadros em cada cenário de profundidade e vento (100/55, 65/100, 140/100). Sem interseções detectadas de mechas ou manto com mangas, corpete, palmas, coxas e botas fora da primeira faixa costurada na cintura. As raízes capilares, encontros entre mechas, autocolisão de tecido, poses arbitrárias e outros movimentos estão fora desse teste.
+- Seis testes unitários passaram. test-wanda.cjs validou importação, recorte, troca de personagem, persistência, enquadramentos, exportação, controles e largura móvel. smoke.cjs preservou os testes da edição anterior. Quatro exportações de Wanda passaram no glTF Validator sem erros ou avisos. Modelo inicial com 56 malhas, 19.512 triângulos, 22 ossos e 1.438.992 bytes.
+- Pendente avaliação artística na biblioteca, sobretudo perfil, costas e caimento do manto. A leitura do cenário é uma prévia do estúdio. Não houve integração de sessão ou alteração da biblioteca de movimentos do jogo. Para reverter, reabrir 01.2 e reverter o commit desta revisão. Usar Salvar local na nova versão substitui o último estudo do mesmo navegador.
+
 ## Revisão 01.2 · Visuais alternativos do Dr. Axio
 
 Base 33788d4. O HTML recebido confere com a versão 01.1. O escopo continua local, sem publicar ou avançar a engine. A versão estática e o traje original continuam disponíveis.

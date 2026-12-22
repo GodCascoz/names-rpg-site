@@ -68,3 +68,23 @@ footer{padding:10px 22px;border-top:1px solid var(--line);font-size:11px;color:v
 #looks h2{margin-bottom:11px}#looks .rule{margin:12px 0}#looks .note{font-size:11px;margin:9px 0}
 #lookBadge{max-width:clamp(104px,15vw,220px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#d7ddea;font:600 15px var(--display);margin-top:7px;letter-spacing:.7px}
 @media(max-width:640px){#styles{grid-template-columns:repeat(4,minmax(0,1fr))}#styles svg{width:46px}#lookBadge{font-size:13px}}
+
+#actors,#location,#portraits{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin-bottom:12px}
+#actors button,#location button{padding:9px 2px}
+#location{grid-template-columns:.77fr 1.23fr;margin-bottom:19px}
+#location button{font-size:11px;color:#d9dae1}
+#location button[aria-pressed=true]{background:#383245;border-color:#8c779e;color:#ffe4ba}
+#portraits{grid-template-columns:repeat(3,minmax(0,1fr))}
+#portraits .source img{padding:0 1px;background:#626262;height:100px}
+#responses{margin:11px 0 16px;justify-content:flex-start;gap:14px}
+#responses input{accent-color:var(--gold);vertical-align:middle}
+#room{position:absolute;left:50%;transform:translateX(-50%);background-size:contain;background-repeat:no-repeat}
+#clothTool{margin:0 0 16px;border:1px solid #554934;border-radius:8px;padding:10px 11px;background:#211f21}
+#clothTool summary{cursor:pointer;font:700 12px Manrope;color:var(--gold)}
+#clothTool .row button{padding:7px 5px;flex:auto;font-size:11px}
+#piece{width:100%;padding:8px;margin:8px 0}
+#crop{display:block;max-width:100%;width:auto;max-height:295px;margin:auto;cursor:crosshair;touch-action:none}
+#cropBox{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+#cropBox label{min-width:0;font-size:11px;color:var(--dim)}
+#cropBox input{display:block;width:100%;padding:5px;background:#161620;border:1px solid #40414a;color:white;border-radius:5px}
+#clearButtons{margin-top:6px}
