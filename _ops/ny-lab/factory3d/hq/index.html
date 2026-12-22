@@ -25,7 +25,7 @@
 <nav id="angles"></nav>
 </section>
 <aside id="control">
-<div class="line"><h2>Acabamento</h2><button id="reset" title="Restaurar padrão">↺ Padrão</button></div>
+<button id="motion" class="gold" disabled>▷ &nbsp; Testar movimentos</button><div class="line"><h2>Acabamento</h2><button id="reset" title="Restaurar padrão">↺ Padrão</button></div>
 <small class="accent">REFERÊNCIA &nbsp; / &nbsp; DR. AXIO</small>
 <div id="sliders"></div>
 <div class="divide"></div><h2>Conferência</h2>
@@ -34,7 +34,34 @@
 <button id="edit">Revisar recortes</button><button id="pack">↓ &nbsp; Pacote HQ + leve</button><button id="save">Salvar neste dispositivo</button>
 </aside>
 </main>
-<footer><small>01.4 &nbsp; / &nbsp; ESTÚDIO LOCAL</small><span id="notice" role="status">Preparando as vistas…</span></footer>
+<footer><small>01.5 &nbsp; / &nbsp; ESTÚDIO LOCAL</small><span id="notice" role="status">Preparando as vistas…</span></footer>
+<dialog id="lab">
+<div class="line labhead"><div><small class="accent">N.A.M.E.S. &nbsp; / &nbsp; ENSAIO 2,5D</small><h2 id="actor"></h2></div><button id="leave">Fechar ×</button></div>
+<div class="labgrid">
+<div class="playfield">
+<div id="theatre"><canvas id="screen" width="1000" height="800"></canvas>
+<small id="stamp"></small></div>
+<div class="transport"><button id="play">Ⅱ Pausar</button><input aria-label="Posição no ciclo" type="range" min="0" max="1000" id="seek" value="0">
+<select id="speed" aria-label="Velocidade"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option></select></div>
+<div class="line"><button id="snap">↓ Quadro PNG</button><button id="applyRig">Salvar configuração</button></div>
+</div>
+<div class="toolbox">
+<label>Movimento<select id="act"></select></label>
+<label>Forma em teste<select id="material"></select></label>
+<label class="grant"><input id="grant" type="checkbox"> Incluir esta forma no perfil local</label>
+<small>Prévia de criação • sem liberar poderes no jogo</small>
+<details id="bones"><summary>Ajustar articulações</summary>
+<label>Molde de referência<select id="template"></select></label>
+<div class="line"><button id="front">Frente</button><button id="side">Perfil</button><button id="restore">Repor</button></div>
+<p>Arraste os pontos sobre o desenho. Na frente, o outro lado acompanha. Feche os ajustes para ver o movimento.</p>
+</details>
+<div class="divide"></div>
+<button id="audit" class="gold">Executar bateria de testes</button>
+<progress id="meter" max="15" value="0"></progress>
+<div id="verdict" role="status"></div>
+<button id="fix" hidden>Repor articulações com falha e retestar</button><div id="checks"></div>
+<button id="review" hidden>Corrigir recortes</button>
+</div></div></dialog>
 <dialog id="editor">
 <div class="line"><h2>Revisão da prancha</h2><button id="close">Fechar</button></div>
 <div class="editArea"><canvas id="board"></canvas><div class="form">

@@ -1,3 +1,4 @@
+import {install} from './lab.js';
 import {pack} from './pack.js';
 import {quality} from './core.js';
 const $=id=>document.getElementById(id);
@@ -79,7 +80,7 @@ function scene(){
 function show(){
  const o=selected,r=o?.result;
  const busy=!r||o.busy;
- for(const k of ['save','png','pack','edit','reset','raw','ink','scene'])$(k).disabled=busy;
+ for(const k of ['motion','save','png','pack','edit','reset','raw','ink','scene'])$(k).disabled=busy;
  for(const c of $('sliders').querySelectorAll('input'))c.disabled=!r;
  $('scale').hidden=mode==='scene'||!r;
  $('name').textContent=o?.name||'Importe uma prancha';
@@ -109,6 +110,7 @@ function show(){
  });
  $('status').textContent=n+' de 8 direções. '+(v.dir===null?'Arte fora da sequência. ':'')+
   (o.checked?'Recortes revisados. ':'Confira as vistas antes de exportar. ')+r.warnings.join(' ');
+ $('motion').disabled=busy||!o.checked;
  $('pack').disabled=$('png').disabled=busy||!o.checked;
  $('png').title=o.checked?'Baixar a vista HQ atual':'Confirme os recortes antes de exportar.';
 }
@@ -186,13 +188,15 @@ function openDB(){
   req.onerror=reject;
  });
 }
-$('save').onclick=()=>{
- if(!db)return tell('Armazenamento local indisponível. Use o download em PNG.');
+function persist(done=tell){
+
+ if(!db)return done('Armazenamento local indisponível. Use o download em PNG.');
  const {id,name,views,blob,config,checked,template}=selected;
  const tx=db.transaction('boards','readwrite');
- tx.oncomplete=()=>tell(name+' salvo neste navegador.');tx.onabort=()=>tell('Falha ao salvar. Confira o espaço livre.');
- tx.objectStore('boards').put({id,name,views,blob:names[id]?null:blob,config,checked,template});
+ tx.oncomplete=()=>done(name+' salvo neste navegador.',true);tx.onabort=()=>done('Falha ao salvar. Confira o espaço livre.',false);
+ tx.objectStore('boards').put({id,name,views,blob:names[id]?null:blob,config,checked,template,lab:selected.lab});
 };
+$('save').onclick=()=>persist();
 $('png').onclick=()=>{
  const o=selected,r=o.result;
  if(!o.checked||o.busy)return;
@@ -289,9 +293,10 @@ async function init(){
  if(!all.length){show();tell('Pronto para importar.');return}
  const base=collection.get('axio');
  if(base)await run({calibrate:base.blob}).catch(fail);
- choose(all[0]);
- for(const o of all.slice(1,12))if(!o.busy&&!o.result)await render(o).catch(fail);
+ if(!selected)choose(all[0]);
+ for(const o of all.slice(0,12))if(!o.busy&&!o.result)await render(o).catch(fail);
 }
+install({current:()=>selected,names,known:collection,save:persist,edit:openEditor,fail});
 init().catch(fail);
 $('pack').onclick=async()=>{
  const o=selected;

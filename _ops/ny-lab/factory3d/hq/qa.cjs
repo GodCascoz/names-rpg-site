@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('rede')});
  const t=Date.now();
- await p.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-HQ-v1.4.html');
+ await p.goto('file://'+process.cwd()+'/dist/Fabrica-NAMES-HQ-v1.5.html');
  const ready=()=>p.waitForFunction(()=>document.querySelectorAll('#angles img').length&&Array.from(document.querySelectorAll('#angles img')).every(i=>i.naturalWidth>0)&&document.querySelector('#figure').naturalWidth>0);
  await ready();console.log('primeira',Date.now()-t);
  await p.waitForFunction(()=>[...document.querySelectorAll('.card img')].filter(i=>i.naturalWidth>0).length>=6);

@@ -2,6 +2,15 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.5 · Ensaio de movimentos e formas
+
+Base e retorno 2cf42c4ed4585acab895bbf72eb08edbd9330499. Abrir o HTML 01.4 para voltar ao estúdio estático ou reverter apenas a revisão 01.5 na branch experimental. Configurações locais opcionais no campo lab da mesma coleção do navegador. Sem alterações em main, banco, contas, jogos, estúdio 3D ou permissões reais.
+
+- hq/rig.js, motion.js e paint.js implementam recortes por membro, seis moldes, pontos de articulação e ciclos de frente e perfil. effects.js contém seis materiais e os efeitos gestuais. stage.js desenha e testa as poses. lab.js, app.js, index.html, design.css e build.mjs integram prévia, ajuste, salvamento local, quadro PNG e bateria. Instruções no README.
+- 15 ensaios com quatro conjurações e meditação com e sem flutuação. 7 estados por ensaio incluindo a forma original. Corrigidos o comprimento das passadas, o giro repentino dos cotovelos no portal, a junção da cauda do Noctis, o pulso encoberto de Wanda e a seleção durante a restauração do navegador.
+- Chromium local. probe.cjs passou 630 combinações no elenco completo. verify.cjs confirmou bloqueio em 70 combinações ao deslocar um cotovelo de propósito, restauração e novo teste, seleção local de forma, reabertura, quadro PNG, largura de 390 px e reimportação da Promethea. qa.cjs passou na regressão de recortes, persistência e exportação da edição anterior.
+- Amostragem técnica em 49 tempos de esqueleto e quatro renderizações por combinação. Pendentes aprovação visual de poses e tecidos, avaliação de pranchas de proporções distintas e validação futura no motor. Sem exportação animada nem simulação física completa. As liberações locais servem apenas para preparar a seleção por personagem.
+
 ## Revisão 01.4 · Render HQ 2,5D
 
 Base e retorno ecb21a1b5e9e06e3a7404be4948f8c9281d2b0b6. Estudo visual isolado em hq/. Para voltar, abrir o HTML 01.3 ou reverter o commit 01.4. Sem mudanças em produção, main, autenticação, banco, fichas ou estúdio 3D. Não transferir o HTML privado ao site. Reutilizar o código e integrar somente imagens autorizadas.

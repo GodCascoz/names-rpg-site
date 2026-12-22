@@ -19,4 +19,4 @@ const notices=['manrope','barlow-condensed'].map(n=>read('../node_modules/@fonts
 const html=read('index.html','utf8').replace('/*STYLE*/',()=>css)
  .replace('/*JS*/',()=>code).replace('/*JOB*/',()=>worker).replace('/*ART*/',()=>JSON.stringify(assets));
 mkdirSync('dist',{recursive:true});
-writeFileSync('dist/Fabrica-NAMES-HQ-v1.4.html',html+'\n<!--\n'+notices.replaceAll('-->','-- >')+'\n-->');
+writeFileSync('dist/Fabrica-NAMES-HQ-v1.5.html',html+'\n<!--\n'+notices.replaceAll('-->','-- >')+'\n-->');
