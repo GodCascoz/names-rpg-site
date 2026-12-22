@@ -2,6 +2,15 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.6 · Projeções HQ e 3D no N.A.M.E.S.
+
+Base e retorno 71096a338b496e95eaea7bed38677e831a7b38c3. Escopo local da prova de conceito. Abra o HTML 01.5 intacto ou reverta o commit 01.6 na branch experimental. O novo perfil scale16 é um campo opcional do IndexedDB. Sem alterações em main, Supabase, Discord, Modo Jogador ou TIMELY. As pranchas e o HTML completo permanecem privados.
+
+- hq/catalog.js, mesh.js, plumes.js e kinetics.js. Dez visuais adicionais incluindo as duas formas da Nebula. Total de 16 moldes. Malha por seções e texturas das pranchas. Esqueleto e pesos por membro, apoio, pulsos de voo, asas distintas de vespa, borboleta e harpia, caudas e mantos com amortecimento. Expressões frontais procedurais quando compatíveis.
+- hq/studio.js, dual.js, app.js, pack.js, design.css, index.html e build.mjs. Câmera ortográfica e perspectiva, oito rumos, régua no cenário, tamanho uniforme de 0,22 a 2,75 vezes, perfil local, PNG e ZIP. check16.js inclui bateria técnica e exportação GLB com um ciclo. Procedimento em hq/README.md.
+- Chromium com WebGL por software. Corrigidas a posição das pernas cruzadas, a abertura das asas em repouso sentado, caudas e capas fora de quadro, visibilidade deitado e exportação dos pesos e da hierarquia de nós. probe16.cjs verifica 16 × 41 casos, direções distintas, multiplicador uniforme e movimentos secundários. check-ui.cjs exercita tamanho, voo, pouso, gravação, 390 px e exportações. GLB da Lady Bee reaberto com texturas e caminhada em escala métrica. Validador sem erros ou avisos. ZIP de oito vistas íntegro.
+- Limites. Estimativas de volume e altura, assimetrias e áreas ocultas exigem revisão. O GLB não transporta o shader de perfil, expressões ou efeitos de tela. Não houve reconstrução externa, validação de FPS em aparelhos reais ou homologação de colisões no jogo. Próximo passo recomendado com raciocínio alto, aprovar ângulos, asas, apoios e tecidos em escala de jogo antes da integração.
+
 ## Revisão 01.5 · Ensaio de movimentos e formas
 
 Base e retorno 2cf42c4ed4585acab895bbf72eb08edbd9330499. Abrir o HTML 01.4 para voltar ao estúdio estático ou reverter apenas a revisão 01.5 na branch experimental. Configurações locais opcionais no campo lab da mesma coleção do navegador. Sem alterações em main, banco, contas, jogos, estúdio 3D ou permissões reais.

@@ -1,14 +1,25 @@
-# Fábrica de Avatares HQ 01.5
+# Fábrica de Avatares HQ 01.6
 
-Edição local do N.A.M.E.S. para preparar sprites estáticos com profundidade no cenário. A edição 3D 01.3 permanece separada. Não há API de geração, conexão ao jogo, sincronização ou alteração de fichas.
+Edição local do N.A.M.E.S. para preparar a arte e testar o mesmo esqueleto em duas projeções. A edição 3D 01.3 permanece separada. Não há API de geração, conexão ao jogo, sincronização ou alteração de fichas.
 
 ## Montagem
 
-Na pasta factory3d, instale as dependências com npm ci. A partir de hq, execute node build.mjs. Abra dist/Fabrica-NAMES-HQ-v1.5.html em Chromium recente. O arquivo funciona offline. A compilação sem imagens permite importar pranchas com os parâmetros padrão. O perfil medido e o cenário dependem dos insumos privados.
+Na pasta factory3d, instale as dependências com npm ci. A partir de hq, execute node build.mjs. Abra dist/Fabrica-NAMES-HQ-v1.6.html em Chromium recente. O arquivo funciona offline. A compilação sem imagens permite importar pranchas com os parâmetros padrão. O perfil medido e o cenário dependem dos insumos privados.
 
-A montagem completa usa private/{axio,verbena,noctis,apostelwein,promethea,wanda,library}.webp. Mantenha os arquivos originais fora do Git. O HTML incorpora a arte e deve permanecer privado. Apenas os seis insumos conhecidos são pré-revisados. Para outros desenhos, use Importar prancha. Não substitua os arquivos conhecidos por desenhos de outra composição.
+A montagem completa usa private/{axio,verbena,noctis,apostelwein,promethea,wanda,hartemys,supernova,nexus,nebula,bee,ravage,madona,humana,refrato,rubra,library}.webp. Mantenha os arquivos originais fora do Git. O HTML incorpora a arte e deve permanecer privado. Apenas os 16 personagens conhecidos são pré-revisados. Para outros desenhos, use Importar prancha. Não substitua os arquivos conhecidos por desenhos de outra composição.
 
-## Uso
+## Estúdio articulado 01.6
+
+1. Abra **Testar 2,5D e 3D** com WebGL 2 habilitado. O modelo usa frente, perfil direito e costas. Os cartões exibem as vistas desenhadas da prancha. No estúdio há oito direções calculadas. Arraste para girar. Em 2,5D a câmera é ortográfica e o giro se alinha a 45°. Em 3D use a câmera de perspectiva com giro livre. O estúdio anterior permanece disponível para os seis personagens originais.
+2. A malha é uma estimativa por seções transversais, mapas de textura e pesos. Confirme o molde em novas importações. As pranchas não descrevem as superfícies ocultas. Confira rosto de perfil, junções, mãos, pés, assimetrias e objetos sobrepostos. Falar anima a boca frontal sem áudio. Rostos sem feições e olhos cobertos têm controles específicos.
+3. Faça **Decolar** para entrar em voo e **Pousar** para voltar ao repouso. Ajuste o vento e inspecione asas, caudas e mantos com o controle de tempo. Há resposta elástica amortecida e ajuste de apoio, com limites de pose. Continuam possíveis interseções entre roupa, corpo e piso. O estúdio não executa colisões do jogo.
+4. As alturas em cm são parâmetros ilustrativos editáveis de 50 a 320. Em **Cenário**, compare com Dr. Axio no mesmo plano. A escala usa 1,04 px/cm no quadro interno. Encolher e Gigante multiplicam uniformemente por 0,22 e 2,75. O estúdio isolado reenquadra tamanhos grandes. A sala mantém a régua fixa, então figuras muito grandes podem ultrapassar a tela.
+5. Execute a bateria para liberar o salvamento local do perfil. Refaça após ajustar molde, altura ou vento. São 18 ações com 31 amostras e um quadro por ação, 8 direções em cada câmera e 7 materiais em uma pose. Não há certificação artística automática. Corrija o molde ou as vistas em caso de falha.
+6. Quadro baixa PNG. 8 lados baixa ZIP com oito PNGs da pose, pivôs e índices do jogo. Modelo GLB salva a malha em metros na escala nominal, texturas e o ciclo escolhido amostrado a 24 Hz. A mistura lateral de textura, as expressões, a câmera e os efeitos de tela são locais. Os arquivos servem para ensaio.
+
+Com a montagem completa e CHROME apontando para Chromium, execute node probe16.cjs para a matriz do elenco e node check-ui.cjs para interface, salvamento, voo e exportação. Este último grava capturas e arquivos de teste no diretório temporário. Mantenha essas saídas privadas.
+
+## Uso do editor estático
 
 1. Escolha PNG, JPG ou WebP estático com transparência ou fundo uniforme. Prefira vistas com pelo menos 500 px de altura. Máximo de 12 MB e 20 MP. O processamento limita o maior lado a 2560 px.
 2. Coloque frente, perfil voltado para a direita e costas na faixa inferior. Deixe espaços entre figuras e separe os estudos de rosto e mãos da silhueta. A arte maior na parte superior é opcional. A prancha original da Wanda usa ordem invertida. O Dr. Axio tem quatro vistas em linha.

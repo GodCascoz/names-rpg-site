@@ -1,3 +1,6 @@
+import {installStudio} from './dual.js';
+import {models} from './catalog.js';
+import {extra} from './catalog.js';
 import {install} from './lab.js';
 import {pack} from './pack.js';
 import {quality} from './core.js';
@@ -8,7 +11,7 @@ const url=blob=>URL.createObjectURL(blob);
 const workURL=url(new Blob([$('job').textContent],{type:'application/javascript'}));
 const worker=new Worker(workURL);
 URL.revokeObjectURL(workURL);
-const names={verbena:'Verbena',noctis:'Noctis',apostelwein:'Apostelwein',promethea:'Promethea',wanda:'Wanda',axio:'Dr. Axio'};
+const names={verbena:'Verbena',noctis:'Noctis',apostelwein:'Apostelwein',promethea:'Promethea',wanda:'Wanda',axio:'Dr. Axio',...extra};
 const compass=['N','NE','L','SE','S','SO','O','NO'];
 const labels=['Costas','Nordeste','Perfil','Sudeste','Frente','Sudoeste','Esquerda','Noroeste','Arte'];
 const positions=[[.34,.639],[.657,.65],[.538,.768],[.43,.724],[.787,.70],[.236,.703]];
@@ -66,7 +69,7 @@ function scene(){
   a.append(img);room.append(a);
   function move(x,y){
    a.style.left=x*100+'%';a.style.top=y*100+'%';a.style.zIndex=Math.round(y*1000);
-   a.style.height=(o.id==='axio'?12.8:18.6)*(1+.34*(y-.65))+'%';
+   a.style.height=((o.scale16?.cm||models[o.id]?.cm||175)*18.6/175)*(1+.34*(y-.65))+'%';
    a.style.transform='translate('+(-frame.pivot[0]*100)+'%,'+(-frame.pivot[1]*100)+'%)';
   }
   move(...(o.pos||positions[i]));
@@ -80,7 +83,7 @@ function scene(){
 function show(){
  const o=selected,r=o?.result;
  const busy=!r||o.busy;
- for(const k of ['motion','save','png','pack','edit','reset','raw','ink','scene'])$(k).disabled=busy;
+ for(const k of ['studio','motion','save','png','pack','edit','reset','raw','ink','scene'])$(k).disabled=busy;
  for(const c of $('sliders').querySelectorAll('input'))c.disabled=!r;
  $('scale').hidden=mode==='scene'||!r;
  $('name').textContent=o?.name||'Importe uma prancha';
@@ -108,9 +111,11 @@ function show(){
   if(available){span.className='yes';n++}
   span.title=labels[i]+(available?' disponível':' ausente');$('compass').append(span);
  });
- $('status').textContent=n+' de 8 direções. '+(v.dir===null?'Arte fora da sequência. ':'')+
+ $('status').textContent=n+' vistas direcionais na prancha. '+(o.checked?'O estúdio calcula 8 lados. ':'')+(v.dir===null?'Arte fora da sequência. ':'')+
   (o.checked?'Recortes revisados. ':'Confira as vistas antes de exportar. ')+r.warnings.join(' ');
  $('motion').disabled=busy||!o.checked;
+ $('motion').hidden=!!extra[o.id];
+ $('studio').disabled=busy||!o.checked;
  $('pack').disabled=$('png').disabled=busy||!o.checked;
  $('png').title=o.checked?'Baixar a vista HQ atual':'Confirme os recortes antes de exportar.';
 }
@@ -153,7 +158,7 @@ async function render(o,views=o.views){
   dispose(o.result);o.result=r;o.views=r.views;o.last=config;
   for(const f of r.frames){f.rawURL=url(f.raw);f.inkURL=url(f.ink)}
   o.face.src=r.faceURL=url(r.face);
-  o.subtitle.textContent=o.id==='axio'?'Referência HQ':r.views.length+' vistas';
+  o.subtitle.textContent=o.id==='axio'?'Referência HQ':(o.scale16?.cm||models[o.id]?.cm||175)+' cm · '+r.views.length+' vistas';
   if(o===selected)tell('Processamento local • original preservado');
   if(mode==='scene'&&selected?.result&&o!==selected)scene();
  }catch(e){
@@ -176,7 +181,7 @@ function add(o){
  o.serial=0;o.face=new Image();o.face.alt='';
  const name=document.createElement('div');name.textContent=o.name;
  o.subtitle=document.createElement('small');o.subtitle.textContent='Preparando…';name.append(o.subtitle);
- o.card=button('',()=>choose(o));o.card.className='card';o.card.append(o.face,name);
+ o.card=button('',()=>choose(o));o.card.title=o.name;o.card.className='card';o.card.append(o.face,name);
  collection.set(o.id,o);$('cards').append(o.card);$('count').textContent=String(collection.size).padStart(2,'0');
 }
 function openDB(){
@@ -194,7 +199,7 @@ function persist(done=tell){
  const {id,name,views,blob,config,checked,template}=selected;
  const tx=db.transaction('boards','readwrite');
  tx.oncomplete=()=>done(name+' salvo neste navegador.',true);tx.onabort=()=>done('Falha ao salvar. Confira o espaço livre.',false);
- tx.objectStore('boards').put({id,name,views,blob:names[id]?null:blob,config,checked,template,lab:selected.lab});
+ tx.objectStore('boards').put({id,name,views,blob:names[id]?null:blob,config,checked,template,lab:selected.lab,scale16:selected.scale16});
 };
 $('save').onclick=()=>persist();
 $('png').onclick=()=>{
@@ -294,8 +299,9 @@ async function init(){
  const base=collection.get('axio');
  if(base)await run({calibrate:base.blob}).catch(fail);
  if(!selected)choose(all[0]);
- for(const o of all.slice(0,12))if(!o.busy&&!o.result)await render(o).catch(fail);
+ for(const o of all.slice(0,20))if(!o.busy&&!o.result)await render(o).catch(fail);
 }
+installStudio({current:()=>selected,known:collection,names,save:persist,art,show,fail});
 install({current:()=>selected,names,known:collection,save:persist,edit:openEditor,fail});
 init().catch(fail);
 $('pack').onclick=async()=>{

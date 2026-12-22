@@ -19,7 +19,7 @@ function fields(...values){
  return data;
 }
 const u=n=>[2,n],d=n=>[4,n];
-async function zip(files){
+export async function zip(files){
  const data=[],dir=[];let offset=0,size=0;
  for(const [name,blob] of files){
   const path=new TextEncoder().encode(name),bytes=new Uint8Array(await blob.arrayBuffer());

@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><div class="logo"><svg width="42" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"><path d="M22 1L40 12V32L22 43L4 32V12Z"/><path d="M22 4L25 19L37 22L25 25L22 40L19 25L7 22L19 19Z" fill="currentColor"/><path d="M10 10L34 34M34 10L10 34"/></svg><div>N.A.M.E.S.<small>FÁBRICA DE AVATARES</small></div></div>
-<span class="badge">HQ &nbsp; 2,5D</span><div class="spacer"></div>
+<span class="badge">HQ &nbsp; / &nbsp; 3D</span><div class="spacer"></div>
 <button id="upload">＋ &nbsp; Importar prancha</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="file">
 <button id="png" class="gold" disabled>↓ &nbsp; Baixar PNG</button></header>
 <main>
@@ -25,7 +25,7 @@
 <nav id="angles"></nav>
 </section>
 <aside id="control">
-<button id="motion" class="gold" disabled>▷ &nbsp; Testar movimentos</button><div class="line"><h2>Acabamento</h2><button id="reset" title="Restaurar padrão">↺ Padrão</button></div>
+<button id="studio" class="gold" disabled>▷ &nbsp; Testar 2,5D e 3D</button><button id="motion" disabled>Ensaio anterior · 1.5</button><div class="line"><h2>Acabamento</h2><button id="reset" title="Restaurar padrão">↺ Padrão</button></div>
 <small class="accent">REFERÊNCIA &nbsp; / &nbsp; DR. AXIO</small>
 <div id="sliders"></div>
 <div class="divide"></div><h2>Conferência</h2>
@@ -34,7 +34,39 @@
 <button id="edit">Revisar recortes</button><button id="pack">↓ &nbsp; Pacote HQ + leve</button><button id="save">Salvar neste dispositivo</button>
 </aside>
 </main>
-<footer><small>01.5 &nbsp; / &nbsp; ESTÚDIO LOCAL</small><span id="notice" role="status">Preparando as vistas…</span></footer>
+<footer><small>01.6 &nbsp; / &nbsp; ESTÚDIO LOCAL</small><span id="notice" role="status">Preparando as vistas…</span></footer>
+<dialog id="dual">
+<div class="line labhead"><div><small class="accent">N.A.M.E.S. &nbsp; / &nbsp; ESTÚDIO DE MOVIMENTO</small><h2 id="dName"></h2></div>
+<div class="line"><button id="hqMode">2,5D HQ</button><button id="threeMode">3D</button><button id="exitDual" aria-label="Fechar">×</button></div></div>
+<div class="labgrid">
+<div class="playfield">
+<div class="stage16">
+<canvas id="dualCanvas" width="1000" height="800"></canvas>
+<small id="readout"></small>
+<small id="metres"></small>
+</div>
+<div id="bearings"></div>
+<div class="transport"><button id="dPlay">Ⅱ Pausar</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Quadro"><select id="rate" aria-label="Ritmo"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option></select></div>
+<div class="line outputs"><button id="shot">↓ Quadro</button><button id="sheet8">↓ 8 lados</button><button id="glb">↓ Modelo GLB</button><button id="dSave">Salvar perfil</button></div>
+</div>
+<div class="toolbox">
+<label>Movimento<select id="action16"></select></label>
+<label>Forma em teste<select id="form16"></select></label>
+<label id="flagBox" hidden><input id="flag" type="checkbox"> Incluir no perfil local</label>
+<div class="line"><label><input type="checkbox" id="speech"> Falar</label><label><input type="checkbox" id="blink" checked> Piscar</label><label><input type="checkbox" id="dRoom"> Cenário</label></div>
+<div class="divide"></div>
+<div class="line"><h2>Escala</h2><label>Altura (cm) <input id="cm" type="number" min="50" max="320" step="1"></label></div>
+<div class="line sizes"><button id="tiny">Encolher</button><button id="normal">Normal</button><button id="giant">Gigante</button></div>
+<small id="dInfo"></small>
+<label>Inclinação da câmera <output id="deg"></output><input type="range" id="elevation" min="0" max="35" value="6"></label>
+<label>Vento <output id="gust"></output><input type="range" id="breeze" min="0" max="100" value="32"></label>
+<details><summary>Molde e enquadramento</summary>
+<label>Molde corporal<select id="bodyType"></select></label>
+<label>Zoom<input type="range" id="dZoom" min="65" max="165" value="100"></label>
+<p>Arraste para girar. As oito vistas do estúdio são calculadas. As pranchas originais permanecem no elenco. O GLB inclui o movimento selecionado. Formas, fala e piscar são efeitos da prévia.</p></details>
+<button id="dAudit" class="gold">Executar bateria de testes</button>
+<progress id="dProgress" max="1" value="0"></progress><div id="report" role="status"></div>
+</div></div></dialog>
 <dialog id="lab">
 <div class="line labhead"><div><small class="accent">N.A.M.E.S. &nbsp; / &nbsp; ENSAIO 2,5D</small><h2 id="actor"></h2></div><button id="leave">Fechar ×</button></div>
 <div class="labgrid">

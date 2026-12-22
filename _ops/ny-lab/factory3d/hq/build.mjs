@@ -1,7 +1,8 @@
+import {extra} from './catalog.js';
 import {build} from 'esbuild';
 import {readFileSync as read,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 const data=path=>read(path).toString('base64');
-const chars=['verbena','noctis','apostelwein','promethea','wanda','axio','library'];
+const chars=['verbena','noctis','apostelwein','promethea','wanda','axio',...Object.keys(extra),'library'];
 const assets={};
 for(const key of chars){
  const file='private/'+key+'.webp';
@@ -15,8 +16,8 @@ for(const [id,f,w] of [['barlow-condensed','Barlow',600],['manrope','Manrope',50
  const file='../node_modules/@fontsource/'+id+'/files/'+id+'-latin-'+w+'-normal.woff2';
  css+='@font-face{font-family:'+f+';font-weight:'+w+';src:url(data:font/woff2;base64,'+data(file)+')}';
 }
-const notices=['manrope','barlow-condensed'].map(n=>read('../node_modules/@fontsource/'+n+'/LICENSE','utf8')).join('\n');
+const notices=read('../node_modules/three/LICENSE','utf8')+'\n'+['manrope','barlow-condensed'].map(n=>read('../node_modules/@fontsource/'+n+'/LICENSE','utf8')).join('\n');
 const html=read('index.html','utf8').replace('/*STYLE*/',()=>css)
  .replace('/*JS*/',()=>code).replace('/*JOB*/',()=>worker).replace('/*ART*/',()=>JSON.stringify(assets));
 mkdirSync('dist',{recursive:true});
-writeFileSync('dist/Fabrica-NAMES-HQ-v1.5.html',html+'\n<!--\n'+notices.replaceAll('-->','-- >')+'\n-->');
+writeFileSync('dist/Fabrica-NAMES-HQ-v1.6.html',html+'\n<!--\n'+notices.replaceAll('-->','-- >')+'\n-->');
