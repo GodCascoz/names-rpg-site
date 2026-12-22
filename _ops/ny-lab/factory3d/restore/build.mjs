@@ -7,6 +7,7 @@ import {build} from 'esbuild';
 import {resolve} from 'node:path';
 const base='aa6856a4e7fc4223e6ca09d2943b5f51835f1339';
 const read=f=>readFileSync(f,'utf8');
+const atelier=process.env.ATELIER==='1'?await import('../atelier/extend.mjs'):null;
 const original=f=>process.env.CLASSIC_DIR?read(resolve(process.env.CLASSIC_DIR,f)):
  execFileSync('git',['show',base+':_ops/ny-lab/factory3d/'+f],{encoding:'utf8'});
 const binary=f=>readFileSync(f).toString('base64');
@@ -27,7 +28,7 @@ const classic=async enhanced=>{
   .replace('if(document.hidden||locked)',"if(document.hidden||locked||document.getElementById('gallery').open)")
   .replace("pilot?'Dr. Axio':'Estudo de volume'","pilot?'Dr. Axio':next.actorName||'Estudo de volume'")
   +'\n'+read('restore/link.js'):app;
- const result=await build({...conf,stdin:{contents,resolveDir:process.cwd()},legalComments:'inline',
+ const result=await build({...conf,stdin:{contents:enhanced&&atelier?atelier.extend(contents):contents,resolveDir:process.cwd()},legalComments:'inline',
   define:{__PILOT__:JSON.stringify('data:image/webp;base64,'+binary(board))},
   plugins:[{name:'classic',setup(b){
    b.onLoad({filter:/[\\/](axio|volume|contract)\.js$/},a=>({contents:original(a.path.split(/[\\/]/).at(-1)),resolveDir:process.cwd()}));
@@ -44,7 +45,9 @@ const hq=read('hq/dist/Fabrica-NAMES-HQ-v1.7.html');
 const start=hq.lastIndexOf('<script>'),end=hq.lastIndexOf('</script>');
 if(start<0||end<start)throw Error('Compile primeiro a edição 1.7 do estúdio HQ.');
 const catalog=read('hq/app.js').replace('selected=o;index=',"selected=o;describeTransfer(o);index=");
-const js=(await build({...conf,stdin:{contents:catalog+'\n'+read('restore/gallery.js'),resolveDir:resolve('hq')}})).outputFiles[0].text;
+const bridge=read('restore/gallery.js');
+const js=(await build({...conf,stdin:{contents:catalog+'\n'+(atelier?bridge.replace('original:false','original:false,id:actor.id')
+ .replace("'Abrir no 3D original · Sem esqueleto'","(Object.hasOwn(models,actor.id)?'Abrir no ateliê · Articulado':'Abrir no ateliê · Volume livre')"):bridge),resolveDir:resolve('hq')}})).outputFiles[0].text;
 const gallery=(hq.slice(0,start+8)+js+hq.slice(end))
  .replace('<button id="studio"', '<button class="gold" id="transfer">Abrir no 3D original</button><button id="studio"')
  .replace('id="studio" class="gold"','id="studio"')
@@ -58,4 +61,5 @@ const html=shell.replace("connect-src 'none'","connect-src 'none'; frame-src 'se
  .replace('01.0</span>','01.8 · BASE 01.0</span>')
  .replace('/*JS*/',()=>code)
  .replace('<script>',()=>'<dialog id="gallery"><iframe title="Elenco e ensaios HQ"></iframe></dialog><script type="application/json" id="payload">'+JSON.stringify(gallery).replaceAll('<','\\u003c')+'</script><script>');
-writeFileSync('dist/Fabrica-NAMES-3D-v1.8.html',html);
+if(atelier)writeFileSync('dist/Fabrica-NAMES-3D-v1.9.html',atelier.design(html));
+else writeFileSync('dist/Fabrica-NAMES-3D-v1.8.html',html);

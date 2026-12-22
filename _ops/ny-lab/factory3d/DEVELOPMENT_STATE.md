@@ -2,6 +2,13 @@
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
 
+## Revisão 01.9 · Ateliê 3D
+
+- Prova de conceito local. restore/build.mjs ativa a extensão com ATELIER=1. hq/mesh.js recebe ajuste opcional sem alterar o comportamento padrão. Em atelier, extend.mjs conecta a edição original, fit.js e refine.js calibram a malha, editor.js e tools.* permitem escultura, argila, análise de contorno, encaixe e movimento. Instruções em atelier/README.md.
+- Testes em Chromium WebGL por software com atelier/test.cjs, reload.js e reject.cjs. GLB intacto do Dr. Axio idêntico ao original. Refrato com 7 peças, 15 ossos e 4 ciclos reabertos no GLTFLoader com texturas. Conferidos oito rumos, escultura, desfazer e reabertura pelos dados de geometria e animação. Pequenas diferenças na codificação e arredondamento dos PNG podem alterar os bytes do arquivo. Validador GLB sem erros ou avisos nos casos ensaiados. A tela de 390 px abriu sem transbordar. Encaixe bloqueado com vista ausente e com referências incompatíveis no teste.
+- Interseção sobre união das silhuetas em frente, costas e perfil direito. Refrato em volume livre 89/87/89%, articulado 90/89/92%, reimportado sem calibração 90/89/90%. Madona Celestial articulada passou de 74/74/47% para 79/78/67% nesta iteração. Revisar o perfil, as oclusões, os dedos e a continuidade das texturas. O resultado mede contorno e não equivale a aprovação visual. Sem comparação direta com modelos do Tripo ou geração externa.
+- Retorno pela edição 01.8, ou reversão apenas deste commit experimental até 00673280c06a754eee501751c65e589e1f17b03b. Sem mudanças no site, no Modo Jogador ou nos dados de produção. Próxima etapa sugerida com raciocínio extra alto para segmentação de asas e vestuário e ensaio comparativo com as mesmas vistas.
+
 ## Revisão 01.8 · Retorno ao estúdio 3D original
 
 - A pasta restore reúne build.mjs, link.js, gallery.js, layout.css, test.cjs e README.md. Recuperei a base aa6856a4e7fc4223e6ca09d2943b5f51835f1339 sem modificar os motores anteriores. O HTML 01.0 recompilado é idêntico ao original, SHA-256 a9c038a0792e7b557005c4b75344089529dc354a1794a49e1d52fa9f872a7ca3.

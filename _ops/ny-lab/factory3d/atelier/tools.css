@@ -1,0 +1,13 @@
+#bench{margin:16px 0;padding:14px 0;border-block:1px solid var(--line)}
+#bench .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#bench button{font-size:12px;padding:9px 3px}
+#bench .row,#sculpt label{display:flex;justify-content:space-between;margin-top:10px}
+#bench output{color:var(--gold)}
+#checkShape{margin-top:8px;color:#8ce1e5;border-color:#385053}
+#bench .note{margin:8px 0;line-height:1.5}
+#overlap{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px}
+#overlap figure{margin:0;border:1px solid var(--line);background:#10131a;border-radius:7px;padding:3px 0 6px;text-align:center;font-size:11px}
+#overlap canvas{display:block;width:100%}
+#cursor{position:fixed;pointer-events:none;border:1px solid #ffdb90;background:#f2c37918;box-shadow:0 0 0 1px #0006;border-radius:50%;transform:translate(-50%,-50%);z-index:8}
+#stage[data-edit] #view{cursor:crosshair}
+@media(max-width:640px){.corner h2{font-size:22px}.corner{max-width:48%}#bench{margin-top:12px}}

@@ -56,8 +56,10 @@ function meshData(){
   }
  };
 }
-export function makeModel(images,id){
- const cfg=models[id],front=panel(images[0]),side=panel(images[1]),rear=panel(images[2]);
+export function makeModel(images,id,fit){
+ const front=panel(images[0]),side=panel(images[1]),rear=panel(images[2]);
+ const fitting=fit?.(front,side,rear,models[id]);
+ const cfg=fitting?.cfg||models[id];
  const [x,eye,mouth,eyeX,eyeW,depth]=cfg.face,back=cfg.back??-x;
  const root=new T.Group(),pivot=new T.Group();root.add(pivot);
  const nodes={},bones=[],base=[],meshes=[],materials=[];
@@ -97,7 +99,7 @@ export function makeModel(images,id){
   if(y<ys[1]+14)return [ids[0],ids[1],smooth((y-ys[1]+14)/28)];
   return [ids[1],ids[2],smooth((y-ys[2]+9)/18)];
  }
- const shape=anatomy(id,cfg),textures=[],checks=[];
+ const shape=fitting?.shape||anatomy(id,cfg),textures=[],checks=[];
  let portrait;const profileWeight={value:0};
  function loft(label,key,start,end,section,skin,cols,spacing,useSide=true){
   const data=meshData(),rows=Math.ceil((end-start)/spacing)+1,stations=[];

@@ -1,0 +1,18 @@
+<section id="bench">
+<div class="eyebrow"><b>03</b> ATELIÊ 3D</div>
+<div id="buildModes" class="pair" hidden><button id="free">Volume livre</button><button id="rig">Articular</button></div>
+<div id="cycleRow" class="row" hidden><label for="cycle">Movimento</label><select id="cycle"></select></div>
+<div class="pair"><button id="clay" aria-pressed="false">Argila</button><button id="brush" aria-pressed="false">Esculpir</button></div>
+<div id="sculpt" hidden>
+<div class="pair"><button id="outward" aria-pressed="true">Elevar</button><button id="inward" aria-pressed="false">Recuar</button></div>
+<label for="size">Raio <output id="radius"></output></label>
+<input id="size" type="range" min="1" max="12" value="4">
+<p class="note" id="hint">Clique na superfície para ajustar. Segure Shift para inverter. Use os rumos para mudar de lado.</p>
+</div>
+<button id="checkShape" class="wide">Medir silhuetas</button>
+<article id="audit" hidden>
+<div id="overlap"></div>
+<p class="note"><b style="color:#48d8e8">Falta</b> · <b style="color:#ff985c">Excesso</b> · Cinza em comum</p>
+<p class="note" id="verdict"></p>
+</article>
+</section>
