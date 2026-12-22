@@ -1,6 +1,16 @@
 # N.A.M.E.S. · Fábrica 3D · 22/12/2026
 
 Base experimental 1f0f4e0f1014ad3380efa90cf4a61a8037a42f77. Escopo da mudança limitado a esta pasta. Otimizações anteriores pausadas. Fase 1 auditada em leitura. Fase 2 em prova de conceito, aguardando aprovação visual e funcional. Fases 3 a 5 não iniciadas.
+
+## Revisão 01.2 · Visuais alternativos do Dr. Axio
+
+Base 33788d4. O HTML recebido confere com a versão 01.1. O escopo continua local, sem publicar ou avançar a engine. A versão estática e o traje original continuam disponíveis.
+
+- Em axio.js, wardrobe.js e tailoring.js, as superfícies de tronco, mangas, calça e botas recebem coordenadas de textura vinculadas à seção do membro. A troca aplica uma textura compartilhada de 1024 × 1024 e mantém posições, normais, pesos, ossos e clipes. Só a textura opaca do novo traje recebe compressão JPEG na exportação. Cortes Abissal, Órbita e Vigília, sete paletas para geração e três cores editáveis.
+- app.js, dressing.js, index.html e ui.css incluem o provador, desfazer, restauração e a coleção local looks:axio:v1. Cada visual contém versão, quatro escolhas e três cores, sem medidas. O GLB inclui o traje visível e a combinação em extras.outfit. Nomes dos favoritos ficam locais. O provador não troca a aparência de um jogador na sala.
+- test.mjs passou em cinco testes. smoke.cjs, verify-look.cjs e check_blender.py cobrem o traje completo e a mistura de peças, a persistência após recarregar, o ajuste a 1,55 m e 140% de profundidade, o teste de articulação, o retorno ao original e a importação fora do estúdio. Os GLBs vestidos mediram 2.490.548 e 2.571.628 bytes, com zero erros e avisos no validador. O Blender 4.3.2 conferiu o visual combinado. Mesmos vértices, pesos, índices, esqueleto, animação e texturas das áreas protegidas. Na comparação do original 01.1 com o original 01.2, os 177 acessores e quatro texturas conferem independentemente da ordem de gravação dos blocos.
+- Limite atual de roupas justas nas regiões calibradas do Dr. Axio. Tecidos soltos, novos volumes e classificação automática de roupas enviadas exigem trabalho separado. Validar artisticamente as combinações nas oito vistas antes de ampliar o escopo. Para voltar, escolher Original no provador ou usar o HTML 01.1 e reverter este commit. Sem migração de banco.
+
 ## Revisão 01.1 · Independência de membros e acessórios
 
 Fase 2 em andamento. A versão 01.0 recebida corresponde ao build do commit aa6856a. A projeção de uma mesma prancha sobre regiões sobrepostas duplicava mãos, calçados e a armação. O piloto mantém a prancha de comparação intacta.

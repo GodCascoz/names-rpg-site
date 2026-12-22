@@ -24,6 +24,36 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  assert.equal(json.scenes[0].extras.approved,false);if(json.skins){assert.equal(json.skins[0].joints.length,25);assert.equal(json.animations.length,1)}else assert.equal(json.scenes[0].extras.meters,1.8);console.log(path,buffer.length,json.skins?.length,json.animations?.length,JSON.stringify(report.issues).slice(0,780));return report.issues;
  };
  const results=[await download()];await page.waitForFunction(()=>!document.querySelector('#alert').textContent);
+ const outfit=async(id)=>click('styles button:nth-child('+(id+1)+')');
+ const select=(i,id)=>page.selectOption('#piece'+i,String(id));
+ const verify=require('./verify-look.cjs');
+ const getPieces=()=>page.locator('#partSelectors select').evaluateAll(items=>items.map(el=>+el.value));
+ for(const id of [1,2,3]){
+  await outfit(id);assert.deepEqual(await getPieces(),[id,id,id,id]);
+ }
+ results.push(await download());verify('dist/Dr-Axio.glb','dist/Dr-Axio-Visual.glb');
+ await click('generate');assert.notEqual((await getPieces())[0],3);
+ await outfit(2);await select(1,3);await select(2,0);await select(3,1);
+ await page.locator('#color2').evaluate(el=>{el.value='#1abc9c';el.dispatchEvent(new Event('change'))});
+ await page.fill('#lookName','Guarda da baía');await click('keep');
+ await page.waitForSelector('#collection button');
+ await click('revert');assert.deepEqual(await getPieces(),[0,0,0,0]);
+ await click('undo');assert.deepEqual(await getPieces(),[2,3,0,1]);
+ results.push(await download());verify('dist/Dr-Axio.glb','dist/Dr-Axio-Visual.glb');
+ await page.reload();await page.waitForSelector('#export:enabled');await click('play');
+ const setValue=(id,n)=>page.locator('#'+id).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('change'))},n);
+ await setValue('depth',140);await setValue('scale',155);
+ await page.locator('#joint').evaluate(el=>{el.value=-85;el.dispatchEvent(new Event('input'))});
+ await click('collection button');
+ assert.deepEqual(await getPieces(),[2,3,0,1]);
+ for(const [id,v] of [['depth','140'],['scale','155'],['joint','-85'],['color2','#1abc9c']])
+  assert.equal(await page.inputValue('#'+id),v);
+ await click('save');await page.waitForFunction(()=>document.querySelector('#alert').textContent.includes('salvo'));
+ await click('pilot');await click('open');await page.waitForFunction(()=>document.querySelector('#scale').value==='155');
+ assert.deepEqual(await getPieces(),[2,3,0,1]);
+ await click('refsTab');assert.equal(await page.locator('#sources img').count(),4);
+ await click('looksTab');await click('restore');
+ if(await page.getAttribute('#play','aria-pressed')==='true')await click('play');
  const pose=n=>page.locator('#joint').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'))},n);
  await pose(-100);assert.match(await page.locator('#jointN').innerText(),/Dir/);
  await pose(100);assert.match(await page.locator('#jointN').innerText(),/Esq/);

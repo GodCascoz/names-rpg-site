@@ -22,3 +22,17 @@ test('Contrato local de estudo preserva metros e não aprova publicação',()=>{
  assert.equal(meta.approved,false);assert.equal(meta.meters,1.2);
  assert.deepEqual(meta.gameIndices,[4,5,6,7,0,1,2,3]);
 });
+
+import {suit,readSuit,generate,tailorUV} from './wardrobe.js';
+test('Combinações não guardam medidas corporais nem aceitam cores inválidas',()=>{
+ const a=suit(1),b=generate(a,()=>.5);
+ assert.notEqual(b.parts[0],a.parts[0]);
+ assert.deepEqual(readSuit({...b,scale:210,depth:72}),b);
+ assert.deepEqual(readSuit({...a,colors:['x','y','z']}),suit());
+ assert.deepEqual(readSuit({...a,parts:[0,5,2,3]}),suit());
+});
+test('Costuras das mangas usam o limite da projeção lateral',()=>{
+ const p=tailorUV(1,20,24,1,.5),q=tailorUV(1,20,24,2,.5);
+ assert.equal(p[0],5/1024);assert.equal(q[0],507/1024);
+ assert.equal(p[1],q[1]);
+});

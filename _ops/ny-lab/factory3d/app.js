@@ -1,3 +1,5 @@
+import {dressing} from './dressing.js';
+import {suit,readSuit} from './wardrobe.js';
 import * as T from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {reconstruct} from './axio.js';
@@ -30,7 +32,7 @@ for(const [r,t,c,o] of [[.32,.003,0xf9d291,.78],[.34,.0018,0xb4d5f0,.35],[.43,.0
 }
 let model,mixer,board,refs=[],isPilot=false,playing=false,wire=false,compare=false,dirty=true,locked=false;
 let zoom=1,yaw=0,elevation=8,drag,previous=0;
-const defaults=()=>({depth:100,scale:120,tol:38,hidden:[]});
+const defaults=()=>({depth:100,scale:120,tol:38,hidden:[],look:suit()});
 let settings=defaults(),history=[];
 function resize(){
  const w=Math.max(view.clientWidth,1),h=Math.max(view.clientHeight,1),aspect=w/h;
@@ -126,6 +128,7 @@ $('wire').onclick=()=>{wire=!wire;pressed('wire',wire);refresh()};
 function dispose(){
  if(!model)return;
  mixer?.stopAllAction();display.remove(model.root);
+ model.wardrobe?.dispose();
  const resources=new Set();
  model.root.traverse(m=>{if(m.isMesh)for(const item of [m.geometry,m.material,m.material.map,m.skeleton])resources.add(item)});
  resources.forEach(r=>r?.dispose());
@@ -147,6 +150,13 @@ function controls(){
  refresh();
 }
 function remember(){history.push(structuredClone(settings));if(history.length>20)history.shift()}
+const closet=dressing({get:()=>settings.look,apply:changeLook,store:storeDraft,notice});
+function changeLook(look){
+ if(!isPilot||locked)return;
+ if(JSON.stringify(look)===JSON.stringify(settings.look))return;
+ remember();settings.look=look;model.wardrobe.apply(look);
+ closet.sync();refresh();
+}
 let slot=-1;
 function matchReference(){
  if(!compare||!isPilot)return;
@@ -175,7 +185,9 @@ function thumbnails(){
 }
 function build(pilot,images,next=defaults(),action='new'){
  if(locked)throw Error('Aguarde o término da exportação.');
+ next.look=pilot?readSuit(next.look):suit();
  const target=pilot?reconstruct(board,next.depth/100,next.scale/100):volume(images,next.depth/100,next.tol);
+ if(pilot)target.wardrobe.apply(next.look);
  if(!pilot){target.root.scale.setScalar(next.scale/120);target.root.userData.meters=next.scale/100}
  if(action==='edit')remember();
  if(action==='new')history=[];
@@ -197,6 +209,7 @@ function build(pilot,images,next=defaults(),action='new'){
  $('explain').textContent=pilot?'Deslize o teste para flexionar cada lado. O GLB inclui o repouso e os componentes visíveis. A pose de teste é temporária.':'Estimativa por silhueta, sem esqueleto. Revise o volume, a anatomia e a textura antes de usar.';
  $('help').textContent=pilot?'Selecione uma vista para comparar. Importe um PNG, JPG ou WebP de corpo inteiro com fundo liso.':'Clique nas vistas para substituir. Importe na ordem frente, costas e perfil voltado à direita. Até 8 MB por imagem.';
  for(const id of ['save','compare','wire','play','restore','scale','depth'])$(id).disabled=false;
+ if(action==='new')closet.mount(pilot);else closet.sync();
  controls();resize();
 }
 for(const k of ['scale','depth','tol']){
@@ -204,7 +217,12 @@ for(const k of ['scale','depth','tol']){
  if(k!=='tol')$(k).onchange=safe(()=>{try{build(isPilot,refs,{...settings,[k]:+$(k).value},'edit')}finally{controls()}});
 }
 $('make').onclick=safe(()=>build(false,refs,{...settings,tol:+$('tol').value},'edit'));
-$('undo').onclick=safe(()=>{if(history.length){build(isPilot,refs,history.at(-1),'undo');history.pop();refresh()}});
+$('undo').onclick=safe(()=>{if(!history.length||locked)return;
+ const prev=history.at(-1);
+ if(isPilot&&prev.scale===settings.scale&&prev.depth===settings.depth){
+  settings=prev;model.wardrobe.apply(prev.look);controls();closet.sync();
+ }else build(isPilot,refs,prev,'undo');
+ history.pop();refresh();});
 $('restore').onclick=safe(()=>build(isPilot,refs,defaults(),'edit'));
 $('add').onclick=()=>{slot=-1;$('file').click()};
 $('file').onchange=safe(async()=>{
@@ -227,14 +245,14 @@ function pilot(){
  return images;
 }
 $('pilot').onclick=safe(()=>build(true,pilot()));
-function storeDraft(value){
+function storeDraft(value,key='latest'){
  return new Promise((resolve,reject)=>{
   const db=indexedDB.open('names.avatar.lab.v1',1);
   db.onupgradeneeded=()=>db.result.createObjectStore('studies');
   db.onerror=()=>reject(Error('O navegador bloqueou o armazenamento local.'));
   db.onsuccess=()=>{
    const tx=db.result.transaction('studies',value?'readwrite':'readonly'),store=tx.objectStore('studies');
-   const req=value?store.put(value,'latest'):store.get('latest');
+   const req=value?store.put(value,key):store.get(key);
    tx.oncomplete=()=>{db.result.close();resolve(req.result)};
    tx.onabort=()=>{db.result.close();reject(Error('Não foi possível acessar o estudo local.'))};
   };
@@ -259,11 +277,13 @@ $('export').onclick=safe(async()=>{
   const output=new T.Scene();
   output.children=isPilot?model.root.children.slice():[model.root];
   output.userData={...model.root.userData,hidden:settings.hidden,depth:settings.depth};
+  const alternate=isPilot&&settings.look.parts.some(Boolean);
+  if(alternate)output.userData.outfit=readSuit(settings.look);
   const data=await new GLTFExporter().parseAsync(output,{binary:true,onlyVisible:true,
    animations:model.clip?[model.clip]:[],maxTextureSize:2048});
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([data],{type:'model/gltf-binary'}));
-  link.download=isPilot?'Dr-Axio.glb':'Estudo.glb';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  link.download=alternate?'Dr-Axio-Visual.glb':isPilot?'Dr-Axio.glb':'Estudo.glb';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   notice('GLB exportado com os componentes visíveis.');
  }finally{
   $('joint').disabled=false;

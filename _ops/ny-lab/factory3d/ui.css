@@ -43,3 +43,28 @@ footer{padding:10px 22px;border-top:1px solid var(--line);font-size:11px;color:v
 @media(min-width:961px){body{height:100dvh;min-height:560px}main{overflow:hidden}}
 @media(max-width:960px){main{grid-template-columns:1fr 1fr}#stage{grid-column:1/-1;grid-row:1;height:66svh;min-height:475px}aside{overflow:visible}.brand{margin:0;padding-right:10px}.tag{display:none}header{flex-wrap:wrap;padding:10px 12px;gap:7px}header h1{font-size:19px}header button{padding:9px}.corner h2{max-width:46vw}}
 @media(max-width:640px){main{display:flex;flex-direction:column}#stage{order:-1}#rev,header .grow{display:none}header h1{flex:1}.brand{font-size:17px;gap:4px}.brand small{font-size:6px}.brand svg{width:30px}header button{flex:1 0 44%}.tools{top:14px;right:10px}.corner{top:12px;left:14px}.tools button{padding:8px;font-size:11px}.transport{gap:2px;bottom:11px;padding:4px}#play{min-width:74px;padding:8px 5px;font-size:11px}#dirs button{width:clamp(22px,7vw,34px)}.caption{bottom:65px}.controls{right:8px;bottom:78px}footer{padding:10px;font-size:10px}#az{white-space:nowrap}#sources{grid-template-columns:repeat(4,1fr)}.source span{font-size:10px}#original{bottom:96px}}
+
+#sections,#styles,#partSelectors,#lookForm{display:grid;gap:7px}
+#sections{grid-template-columns:1fr 1.15fr;padding:4px;background:#0d1016;border:1px solid #353a44;border-radius:9px;gap:3px;margin-bottom:18px}
+#sections button{padding:7px 2px;border:0;color:#b7bfce;background:transparent}
+#sections button[aria-pressed=true]{color:var(--gold);background:#2c2b2c;box-shadow:0 1px 5px #0006}
+#styles,#partSelectors{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+#styles button{padding:8px 4px 6px;background:radial-gradient(ellipse at 50% 35%,#343d4b,#181c25);font-size:11px;color:#e9edf4}
+#styles button[aria-pressed=true]{border-color:var(--gold);background:radial-gradient(ellipse at 50% 35%,#51463a,#292326);color:var(--gold)}
+#styles svg{display:block;margin:0 auto 4px;width:54px;height:45px;filter:drop-shadow(0 4px 3px #0006)}
+.partTitle{margin:15px 0 7px}.partTitle button{font-size:11px;color:var(--gold);padding:3px 7px}
+#partSelectors label,#dyes label{font-size:11px;color:#c1c5d0}
+#partSelectors select,#lookName{width:100%;min-width:0;padding:7px 6px;margin-top:4px;font:500 12px Manrope}
+#dyes label{flex:1}#dyes input{width:100%;height:28px;margin:5px 0 0;padding:2px;border:1px solid #454754;border-radius:5px;cursor:pointer;background:#1d2027}
+#dyes input:disabled{cursor:default;opacity:.35}
+#dyes input::-webkit-color-swatch-wrapper{padding:0}
+#dyes input::-webkit-color-swatch{border-radius:3px;border:0}
+#lookForm{grid-template-columns:1fr auto;margin:10px 0}
+#lookName{margin:0;background:#10131a;color:var(--ink);border:1px solid #383d49;border-radius:6px}
+#keep{padding:8px 9px;color:var(--gold)}
+#collection{display:grid;gap:5px}#collection button{display:flex;align-items:center;text-align:left;gap:10px;overflow-wrap:anywhere;padding:8px;font-size:12px}
+#collection button span{flex-shrink:0;width:44px;height:17px;border:1px solid #ffffff54;border-radius:3px}
+#collection button[aria-pressed=true]{background:#302821;color:var(--gold)}
+#looks h2{margin-bottom:11px}#looks .rule{margin:12px 0}#looks .note{font-size:11px;margin:9px 0}
+#lookBadge{max-width:clamp(104px,15vw,220px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#d7ddea;font:600 15px var(--display);margin-top:7px;letter-spacing:.7px}
+@media(max-width:640px){#styles{grid-template-columns:repeat(4,minmax(0,1fr))}#styles svg{width:46px}#lookBadge{font-size:13px}}

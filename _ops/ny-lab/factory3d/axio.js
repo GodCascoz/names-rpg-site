@@ -1,3 +1,4 @@
+import {slots,tailorUV,wardrobe} from './wardrobe.js';
 import {bareHead,bootSurface,trousers,handGeometry} from './surfaces.js';
 import * as T from 'three';
 import {axio,projectInfo} from './contract.js';
@@ -27,7 +28,7 @@ export function reconstruct(sheet,depth=1,height=axio.height){
  const steel=new T.MeshStandardMaterial({name:'Grafite',color:0x22212a,metalness:.42,roughness:.42});
  const face=bareHead(rgba),leather=bootSurface(),cloth=trousers(rgba);
  const hands=new T.MeshStandardMaterial({name:'Pele_maos',vertexColors:true,roughness:.78});
- const bones=[],base=[],groups={};
+ const bones=[],base=[],groups={},coordinates=new WeakMap();
  function bone(name,parent,x,y,z){
   const b=new T.Bone();b.name=name;
   const pos=v(x,y,z);b.position.copy(pos);if(parent!=null)b.position.sub(base[parent]);
@@ -77,7 +78,7 @@ export function reconstruct(sheet,depth=1,height=axio.height){
  }
  // Ring normals are averaged before splitting seams for planar UV projections.
  function loft(label,name,rows,n,make,uvw,weight,material=ink){
-  const pts=[],faces=[],uv=[],weights=[];
+  const pts=[],faces=[],uv=[],weights=[],fit=[],slot=slots.indexOf(label);
   for(let i=0;i<rows.length;i++)for(let j=0;j<n;j++){
    const a=2*Math.PI*j/n;
    pts.push(make(rows[i],Math.sin(a),Math.cos(a),i));
@@ -106,6 +107,7 @@ export function reconstruct(sheet,depth=1,height=axio.height){
       t=Math.min(y,596);
      }
      uv.push(u/material.map.image.width,1-t/material.map.image.height);
+     if(slot>=0)fit.push(...tailorUV(slot,id%n,n,sector,(y-rows[0][0])/(rows.at(-1)[0]-rows[0][0])));
      pos.push(p.x,p.y,p.z);
      const nor=tmp.attributes.normal;normals.push(nor.getX(id),nor.getY(id),nor.getZ(id));
      weights.push(weight(y,r));
@@ -116,7 +118,8 @@ export function reconstruct(sheet,depth=1,height=axio.height){
   tmp.dispose();
   const g=new T.BufferGeometry();g.setIndex(index);
   for(const [k,a,n] of [['position',pos,3],['normal',normals,3],['uv',uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));
-  skin(g,weights);part(label,name,g,material);
+  skin(g,weights);const mesh=part(label,name,g,material);
+  if(slot>=0)coordinates.set(mesh,new Float32Array(fit));
  }
  const mix=(y,b,c,center,span=16)=>[b,c,T.MathUtils.smoothstep(y,center-span,center+span)];
  const fb=(x,y,z,f)=>[f?200+x:590-x,y];
@@ -248,5 +251,5 @@ export function reconstruct(sheet,depth=1,height=axio.height){
  for(const [i,b] of bones.entries())if(b.name.startsWith('Branquia'))rotate(i,[1,0,0],.08,i*.43);
  for(const s of [-1,1])rotate(chains[s].shoulder,[0,0,1],s*.032);
  const clip=new T.AnimationClip('Respiracao_e_cauda',4,tracks);
- return {root,groups,clip,bones};
+ return {root,groups,clip,bones,wardrobe:wardrobe(groups,coordinates)};
 }

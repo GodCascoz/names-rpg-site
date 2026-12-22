@@ -36,4 +36,5 @@ def measure(name, size, animated):
     print(name, 'OK')
 
 measure('Dr-Axio', 1.2, True)
+measure('Dr-Axio-Visual', 1.2, True)
 measure('Estudo', 1.8, False)

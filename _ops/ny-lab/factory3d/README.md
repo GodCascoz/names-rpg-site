@@ -28,6 +28,15 @@ O HTML resultante contém as dependências, as licenças e a arte quando forneci
 4. Para uma nova referência importe uma frente de corpo inteiro em PNG, JPEG ou WebP. Acrescente costas e perfil voltado à direita nos espaços correspondentes. Use transparência ou fundo plano e posturas coincidentes. O limite é de 8 MiB e 16 megapixels por entrada. A reconstrução por silhuetas estima a superfície, repete a frente na ausência de costas e não identifica articulações automaticamente. Ajuste o fundo e use Reconstruir volume.
 5. Reabra o piloto em Dr. Axio · original. Só o piloto conta com rig assistido. Trocar as referências inicia outro estudo e limpa a pilha de desfazer. Nenhuma operação local aprova ou publica um personagem.
 
+## Visuais · Van Dyne’s
+
+Abra a edição do piloto. Na aba Visuais, selecione Abissal, Órbita ou Vigília. Gerar visual mistura novos cortes e uma paleta local. Personalize tronco, mangas, calça e botas separadamente. Original reverte apenas a roupa. O botão Dr. Axio · original na Biblioteca local recarrega o piloto inteiro. A aba Referências reúne os controles anteriores de importação.
+
+Em Meus visuais, dê um nome ao traje e clique em Guardar. A coleção local armazena só cortes e cores no IndexedDB do navegador. Ela é separada de Salvar local, que guarda o último estudo com os parâmetros corporais e a visibilidade das peças. Clique em um nome para reaplicá-lo à pose, altura e profundidade atuais. A exportação grava a aparência em Dr-Axio-Visual.glb com o rig e o repouso.
+
+O sistema atua em superfícies ajustadas já calibradas. O caimento acompanha os mesmos vértices da anatomia por meio de um mapa UV por parte. Volumes de roupas soltas, simulação física de tecidos e segmentação de referências genéricas não estão incluídos. Para outro avatar, calibrar os componentes e as costuras do seu modelo antes de ativar o provador. Nenhum serviço de IA é chamado.
+
+
 ## Validação opcional com a edição do piloto
 
 ```sh
@@ -36,7 +45,7 @@ node smoke.cjs
 blender -b --factory-startup --python-exit-code 1 -P check_blender.py
 ```
 
-Para usar um Chromium instalado, defina a variável CHROME com o caminho do executável antes do teste. O teste gera capturas e duas exportações em dist, somente com a referência do piloto. O script do Blender usa um processo separado e vazio. Não execute dentro de uma sessão de edição.
+Para usar um Chromium instalado, defina a variável CHROME com o caminho do executável antes do teste. O teste gera capturas e exportações em dist, somente com a referência do piloto. O script do Blender usa um processo separado e vazio. Não execute dentro de uma sessão de edição.
 
 ## Portabilidade
 
